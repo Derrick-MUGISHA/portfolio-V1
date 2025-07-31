@@ -49,6 +49,12 @@ export default function AboutPage() {
       caption:
         "Proud to be a part of VidariPay, where these was my speech on the conference.",
     },
+    {
+      src: "https://res.cloudinary.com/dvl1iht4u/image/upload/v1753995654/1000034024_bek6gm.jpg",
+      alt: "Vidaripay",
+      caption:
+        "Proud to be a part of VidariPay, where these was my speech on the conference.",
+    },
   ]
 
   const nextImage = () => {
