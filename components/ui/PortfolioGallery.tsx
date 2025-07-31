@@ -52,6 +52,12 @@ export const MobileCarousel = () => {
       alt: "Vidaripay",
       caption: "Conference",
     },
+    {
+      id: "9",
+      src: "https://res.cloudinary.com/dvl1iht4u/image/upload/v1753995654/1000034024_bek6gm.jpg",
+      alt: "Vidaripay",
+      caption: "Vidaripay Team meeting",
+    }
   ];
 
   const duplicatedImages = [...personalPhotos, ...personalPhotos];
