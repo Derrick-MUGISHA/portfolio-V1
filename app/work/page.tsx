@@ -202,13 +202,25 @@ export default function WorkPage() {
     },
     {
       id: "project7",
-      title: "M2You",
+      title: "DeveQuiz",
       description:
         "A Quiz guidance and Taking and mastering the programming language",
       image:
         "https://res.cloudinary.com/dvl1iht4u/image/upload/v1756327948/ChatGPT_Image_Aug_27_2025_10_18_31_PM_xrbmge.png",
       technologies: ["React", "Javascript", "Redux", "Material UI","Nextjs", "Tailwind CSS", "shadcnUi", "node.js", "Express.js", "MongoDB"],
-      demoLink: "https://quiz-five-rho-90.vercel.app//",
+      demoLink: "https://quiz-five-rho-90.vercel.app/",
+      githubLink: "https://github.com/Derrick-MUGISHA/Quiz",
+      featured: true,
+    },
+        {
+      id: "project7",
+      title: "Vidari Pay",
+      description:
+        "A payment and purchase , send money across the globe",
+      image:
+        "https://res.cloudinary.com/dvl1iht4u/image/upload/v1756382599/banner-home_jusmdw.png",
+      technologies: ["React", "Javascript", "Redux", "Material UI","Nextjs", "Tailwind CSS", "shadcnUi", "node.js"],
+      demoLink: "https://vidaripay.com/",
       githubLink: "https://github.com/Derrick-MUGISHA/Quiz",
       featured: true,
     }
