@@ -199,6 +199,18 @@ export default function WorkPage() {
       demoLink: "https://m2-y.vercel.app/",
       githubLink: "https://github.com/Derrick-MUGISHA/M2Y",
       featured: true,
+    },
+    {
+      id: "project7",
+      title: "M2You",
+      description:
+        "A Quiz guidance and Taking and mastering the programming language",
+      image:
+        "https://res.cloudinary.com/dvl1iht4u/image/upload/v1756327948/ChatGPT_Image_Aug_27_2025_10_18_31_PM_xrbmge.png",
+      technologies: ["React", "Javascript", "Redux", "Material UI","Nextjs", "Tailwind CSS", "shadcnUi", "node.js", "Express.js", "MongoDB"],
+      demoLink: "https://quiz-five-rho-90.vercel.app//",
+      githubLink: "https://github.com/Derrick-MUGISHA/Quiz",
+      featured: true,
     }
   ];
 
