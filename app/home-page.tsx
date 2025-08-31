@@ -3,16 +3,13 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowDown, Github, MessageCircle } from "lucide-react";
+import { ArrowDown, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GitHubActivity from "@/components/github-activity";
 import Timeline from "@/components/timeline";
 import TestimonialCarousel from "@/components/testimonial-carousel";
 import { fetchGitHubData } from "@/lib/github";
 import type { GitHubData } from "@/types/github";
-import SimpleCodingBackground from "@/components/simple-coding-background";
-import AnimatedBackground from "@/components/animated-background";
-import ThreeBackground from "@/components/three-background";
 import { DemoOne } from "@/components/Newbg";
 import { MobileCarousel } from "@/components/ui/PortfolioGallery";
 
@@ -217,7 +214,7 @@ export default function Homepage() {
             className="flex gap-2 mb-8 justify-center items-center"
           >
             {[
-              { value: "1+", label: "Years Exp", color: "text-green-400" },
+              { value: "1.5+", label: "Years Exp", color: "text-green-400" },
               { value: "10+", label: "Projects", color: "text-blue-400" },
               { value: "100%", label: "Passion", color: "text-purple-400" },
             ].map(({ value, label, color }, index) => (
@@ -727,9 +724,9 @@ export default function Homepage() {
             <p className="text-white/70">
               © {new Date().getFullYear()} DERRICK MUGISHA. All rights reserved.
             </p>
-            <p className="text-white/50 text-sm mt-2 font-mono">
+            {/* <p className="text-white/50 text-sm mt-2 font-mono">
               // This portfolio runs on caffeine and good vibes
-            </p>
+            </p> */}
           </div>
         </div>
 
