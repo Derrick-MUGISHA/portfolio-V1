@@ -5,7 +5,7 @@ export const metadata = {
   description:
     "Welcome to the portfolio of Derrick Mugisha, a creative software engineer focused on building beautiful digital solutions.",
   openGraph: {
-    title: "DERRICK MUGISHA - Full Stack Developer & Designer",
+    title: "DERRICK MUGISHA - Stack Developer & Designer",
     description:
       "Creative software engineer building sleek user interfaces and robust backend systems.",
     url: "https://derrickmugisha.vercel.app",
