@@ -11,20 +11,20 @@ import { SpeedInsights } from "@vercel/speed-insights/next";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "DERRICK MUGISHA - Full Stack Software Developer",
+  title: "DERRICK MUGISHA - Software Developer",
   description:
-    "Derrick Mugisha, a Full Stack Software Developer specializing in creating exceptional digital experiences.",
-  metadataBase: new URL("https://derrickmugisha.vercel.app"),
+    "Derrick Mugisha, a Software Developer specializing in creating exceptional digital experiences.",
+  metadataBase: new URL("https://derr1ck.vercel.app"),
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.svg",
     apple: "/apple-touch-icon.png",
   },
   openGraph: {
-    title: "DERRICK MUGISHA - Full Stack Software Developer",
+    title: "DERRICK MUGISHA - Software Developer",
     description:
       "Explore the portfolio of Derrick Mugisha – Developer, Designer, and Tech Visionary.",
-    url: "https://derrickmugisha.vercel.app",
+    url: "https://derr1ck.vercel.app",
     siteName: "Derrick Mugisha Portfolio",
     images: [
       {
@@ -34,7 +34,8 @@ export const metadata: Metadata = {
         alt: "Derrick Mugisha Portfolio Preview",
       },
     ],
-    locale: "en_US",
+
+    locale: "Kigali, Rwanda",
     type: "website",
   },
   twitter: {
