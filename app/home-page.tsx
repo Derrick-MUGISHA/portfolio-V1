@@ -249,7 +249,7 @@ export default function Homepage() {
                 onClick={scrollToContent}
                 variant="outline"
                 size="lg"
-                className="rounded-full border-white text-black hover:bg-white hover:text-black transition-all duration-300 px-6 group"
+                className="rounded-full border-white text-white hover:bg-white hover:text-black transition-all duration-300 px-6 group"
               >
                 <motion.div
                   animate={{ y: [0, -2, 0] }}
