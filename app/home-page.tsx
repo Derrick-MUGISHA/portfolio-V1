@@ -60,19 +60,19 @@ export default function Homepage() {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 0.1, scale: 1 }}
             transition={{ duration: 2, ease: "easeOut" }}
-            className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-xl"
+            className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-black to-white rounded-full blur-xl"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 0.1, scale: 1 }}
             transition={{ duration: 2, ease: "easeOut", delay: 0.3 }}
-            className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-green-400 to-blue-500 rounded-full blur-xl"
+            className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-black to-white rounded-full blur-xl"
           />
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 0.05, scale: 1 }}
             transition={{ duration: 2, ease: "easeOut", delay: 0.6 }}
-            className="absolute top-1/2 left-1/4 w-24 h-24 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full blur-xl"
+            className="absolute top-1/2 left-1/4 w-24 h-24 bg-gradient-to-r from-black to-white rounded-full blur-xl"
           />
         </div>
 
@@ -182,7 +182,7 @@ export default function Homepage() {
                 repeat: Infinity,
                 repeatType: "reverse",
               }}
-              className="bg-gradient-to-r from-blue-400 via-purple-500 to-green-400 bg-clip-text text-transparent bg-300% bg-size-300"
+              className="bg-gradient-to-r from-gray-800 via-gray-600 to-white bg-clip-text text-transparent bg-300% bg-size-300"
               style={{ backgroundSize: "300% 300%" }}
             >
               A Software Developer and a UI/UX Designer
@@ -203,7 +203,7 @@ export default function Homepage() {
               transition={{ duration: 0.5, delay: 1.2 }}
               className="block mt-2 text-green-400 font-mono text-xs sm:text-base"
             >
-              // Yes, I speak fluent JavaScript, Python, and Java even more!
+              Yes, I speak fluent JavaScript, Python, and Java even more!
             </motion.span>
           </motion.p>
 
@@ -236,53 +236,20 @@ export default function Homepage() {
             ))}
           </motion.div>
 
-          <main className="min-h-screen" ref={scrollRef}>
-            <motion.section
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 2.4 }}
-              className="w-full max-w-4xl mx-auto px-4 py-1"
-            >
-              <motion.h2
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.5, delay: 2.6 }}
-                className="text-lg sm:text-2xl font-bold mb-4 sm:mb-6"
-              >
-                My Story
-              </motion.h2>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 2.8 }}
-                className="text-sm sm:text-lg leading-relaxed"
-              >
-                I'm a passionate designer and developer with over a year of hands-on experience crafting engaging digital experiences, combining creativity with technical expertise to bring innovative ideas to life
-              </motion.p>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, delay: 3 }}
-              >
-                <MobileCarousel />
-              </motion.div>
-            </motion.section>
-          </main>
 
           {/* Removed bottom margin here to close the gap */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.8 }}
-            className=""
+            className="p-6 mt-48"
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button
                 onClick={scrollToContent}
                 variant="outline"
                 size="lg"
-                className="rounded-full border-white text-white hover:bg-white hover:text-black transition-all duration-300 px-6 group"
+                className="rounded-full border-white text-black hover:bg-white hover:text-black transition-all duration-300 px-6 group"
               >
                 <motion.div
                   animate={{ y: [0, -2, 0] }}
