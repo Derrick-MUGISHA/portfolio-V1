@@ -87,6 +87,19 @@ export default function RootLayout({
     gtag('config', 'G-0Z7K6WH4RH');
   `}
         </Script>
+      <Script
+          src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
+          strategy="afterInteractive"
+      />
+        <Script id="google-tag" strategy="afterInteractive">
+          {`
+     window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-0Z7K6WH4RH');
+  `}
+        </Script>
 
       </body>
     </html>
