@@ -20,6 +20,15 @@ const nextConfig = {
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,
     parallelServerCompiles: true,
+    modernBrowsers: true,
+  },
+
+  i18n: {
+    locales: ["en", "fr", "rw", "sw"],
+    defaultLocale: "en",
+  },
+  compiler: {
+    removeConsole: true,
   },
 }
 
