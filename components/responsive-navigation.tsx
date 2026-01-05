@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MobileMenu from "./mobile-menu";
+import Image from "next/image";
 
 export default function ResponsiveNavigation() {
   const [isOpen, setIsOpen] = useState(false);
@@ -98,10 +99,13 @@ export default function ResponsiveNavigation() {
               transition={{ duration: 0.5 }}
               className="mr-2"
             >
-              <img
-                src="https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png"
+              <Image
+                src="/images/188050182.png"
                 alt="Derrick Mugisha"
+                width={32}
+                height={35}
                 className="rounded-full w-8 h-8 object-cover"
+                priority={false}
               />
             </motion.div>
             <motion.span

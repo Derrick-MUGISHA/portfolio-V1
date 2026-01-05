@@ -16,7 +16,6 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next()
     }
 
-    // No session, redirect to login
     if (!session) {
       return NextResponse.redirect(new URL("/admin/login", request.url))
     }
