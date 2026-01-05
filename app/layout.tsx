@@ -19,6 +19,9 @@ export const metadata: Metadata = {
   keywords: "Derrick-MUGISHA, DERRICK,derrick mugisha, mugisha, mugisha derrick, MUGISHA-DERRICK",
 
   metadataBase: new URL("https://derr1ck.vercel.app"),
+  verification: {
+    google: "dIz5T8N4WLx8VeWF01M2IA1-MU3QmOrj0WWqAX5hcXE",
+  },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.svg",
@@ -60,7 +63,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-
+    <meta name="google-site-verification" content="dIz5T8N4WLx8VeWF01M2IA1-MU3QmOrj0WWqAX5hcXE" />
       <body className={`${inter.className} bg-black text-white`}>
         <ThemeProvider
           attribute="class"
