@@ -72,7 +72,7 @@ export default function TestimonialCarousel() {
        
       <div className="overflow-hidden">
         <div
-          className="relative h-[400px] md:h-[300px]"
+          className="relative h-[500px] md:h-[300px]"
           onMouseEnter={() => setAutoplay(false)}
           onMouseLeave={() => setAutoplay(true)}
         >
