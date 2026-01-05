@@ -14,6 +14,9 @@ export const metadata: Metadata = {
   title: "DERRICK MUGISHA - Software Developer",
   description:
     "Derrick Mugisha, a Software Developer specializing in creating exceptional digital experiences.",
+
+  keywords: "Derrick-MUGISHA, DERRICK,derrick mugisha, mugisha, mugisha derrick, MUGISHA-DERRICK",
+
   metadataBase: new URL("https://derr1ck.vercel.app"),
   icons: {
     icon: "/favicon.ico",
@@ -28,7 +31,7 @@ export const metadata: Metadata = {
     siteName: "Derrick Mugisha Portfolio",
     images: [
       {
-        url: "https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png",
+        url: "/images/188050182.png",
         width: 1200,
         height: 630,
         alt: "Derrick Mugisha Portfolio Preview",
