@@ -72,9 +72,9 @@ export default function Timeline() {
               <div className="md:hidden text-white font-bold text-lg mb-2 ml-6">{event.year}</div>
 
               {/* Content */}
-              <div className={`w-full md:w-[calc(50%-20px)] ${index % 2 === 0 ? "md:pr-12" : "md:pl-12"}`}>
+              <div className={`w-full md:w-[calc(50%-20px)] p-4 ${index % 2 === 0 ? "md:pr-12" : "md:pl-12"}`}>
                 <Card
-                  className={`bg-white/5 backdrop-blur-sm border ${
+                  className={`bg-white/5 backdrop-blur-sm border  ${
                     event.highlight ? "border-white/30 shadow-lg shadow-white/5" : "border-white/10"
                   }`}
                 >
