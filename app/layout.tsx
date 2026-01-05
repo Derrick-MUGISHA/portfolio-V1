@@ -7,6 +7,7 @@ import LoadingScreen from "@/components/loading-screen";
 import WhatsAppContact from "@/components/whatsapp-contact";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import 'remixicon/fonts/remixicon.css';
+import Script from "next/script"
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -73,7 +74,22 @@ export default function RootLayout({
           <WhatsAppContact />
           {/* <ContentPress /> */}
         </ThemeProvider>
+        <Script
+            src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
+            strategy="afterInteractive"
+        />
+
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-0Z7K6WH4RH');
+  `}
+        </Script>
+
       </body>
     </html>
+
   );
 }
