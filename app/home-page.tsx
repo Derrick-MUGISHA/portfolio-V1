@@ -208,10 +208,10 @@ export default function Homepage() {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 1.8 }}
-            className="flex gap-2 mb-8 justify-center items-center"
+            className="flex gap-2 mb-2 justify-center items-center"
           >
             {[
-              { value: "1.5+", label: "Years Exp", color: "text-green-400" },
+              { value: "2+", label: "Years Exp", color: "text-green-400" },
               { value: "10+", label: "Projects", color: "text-blue-400" },
               { value: "100%", label: "Passion", color: "text-purple-400" },
             ].map(({ value, label, color }, index) => (
@@ -239,7 +239,7 @@ export default function Homepage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.8 }}
-            className="p-6 mt-48"
+            className="p-6 mt-24"
           >
             <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
               <Button
@@ -348,7 +348,7 @@ export default function Homepage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
                 viewport={{ once: true }}
-                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-colors"
+                className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 shadow-lg shadow-white/20 hover:bg-white/10 transition-colors"
               >
                 <div className="text-4xl mb-4">{service.icon}</div>
                 <h3 className="text-xl font-bold text-white mb-3">
@@ -434,7 +434,7 @@ export default function Homepage() {
             </p>
           </div>
 
-          <div className="max-w-5xl mx-auto">
+          <div className="max-w-5xl mx-auto p-6">
             <Timeline />
           </div>
         </div>
@@ -455,7 +455,7 @@ export default function Homepage() {
             </p>
           </div>
 
-          <div className="max-w-5xl mx-auto h-[300px]">
+          <div className="max-w-5xl mx-auto  md:h-[300px]">
             <TestimonialCarousel />
           </div>
         </div>

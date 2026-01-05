@@ -182,15 +182,14 @@ export default function ResponsiveNavigation() {
           </div>
 
           {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
+          <button
+              type="button"
             onClick={() => setIsOpen(true)}
             className="md:hidden text-white"
             aria-label="Open menu"
           >
-            <Menu className="h-6 w-6" />
-          </Button>
+            <Menu className="h-8 w-8" />
+          </button>
         </div>
       </header>
 
