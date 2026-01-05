@@ -77,7 +77,7 @@ export default function ServicesPage() {
       const data = await response.json();
 
       if (response.ok) {
-        // Set success message with green notification
+        // Set success messages with green notification
         setSuccessMessage("Email successfully sent to Derrick!");
         
         toast({
@@ -350,7 +350,7 @@ export default function ServicesPage() {
 
             <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
               <CardContent className="p-6">
-                {/* Success message notification */}
+                {/* Success messages notification */}
                 {successMessage && (
                   <div className="mb-6 p-4 bg-green-500/20 border border-green-500/30 rounded-md flex items-center">
                     <svg 

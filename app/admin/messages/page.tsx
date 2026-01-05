@@ -66,7 +66,7 @@ export default function MessagesManagement() {
       setMessages(messages.filter((message) => message.id !== deleteMessageId))
       setDeleteMessageId(null)
     } catch (error) {
-      console.error("Error deleting message:", error)
+      console.error("Error deleting messages:", error)
     }
   }
 
@@ -79,7 +79,7 @@ export default function MessagesManagement() {
         setViewMessage({ ...viewMessage, status })
       }
     } catch (error) {
-      console.error("Error updating message status:", error)
+      console.error("Error updating messages status:", error)
     }
   }
 
@@ -248,7 +248,7 @@ export default function MessagesManagement() {
         </AlertDialogContent>
       </AlertDialog>
 
-      {/* View message dialog */}
+      {/* View messages dialog */}
       <Dialog open={!!viewMessage} onOpenChange={() => setViewMessage(null)}>
         <DialogContent className="bg-gray-900 border-white/10 text-white max-w-3xl">
           <DialogHeader>
