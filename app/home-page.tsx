@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { useReducedMotion, motion } from "framer-motion";
 import { ArrowDown, Github } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import GitHubActivity from "@/components/github-activity";
@@ -11,19 +11,19 @@ import TestimonialCarousel from "@/components/testimonial-carousel";
 import { fetchGitHubData } from "@/lib/github";
 import type { GitHubData } from "@/types/github";
 import { DemoOne } from "@/components/Newbg";
-import { MobileCarousel } from "@/components/ui/PortfolioGallery";
+
 
 export default function Homepage() {
   const [gitHubData, setGitHubData] = useState<GitHubData | null>(null);
   const [loading, setLoading] = useState(true);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion()
+
+  // const t = useTranslations("Home")
 
   useEffect(() => {
-    // Apply smooth scrolling to the entire page
     document.documentElement.style.scrollBehavior = "smooth";
 
-    // Apply polyfill for browsers that don't support smooth scrolling
-    // smoothscroll.polyfill();
     const getGitHubData = async () => {
       try {
         const data = await fetchGitHubData("Derrick-MUGISHA");
@@ -34,7 +34,6 @@ export default function Homepage() {
         setLoading(false);
       }
     };
-
     getGitHubData();
   }, []);
 
@@ -44,12 +43,9 @@ export default function Homepage() {
 
   return (
     <div className="relative min-h-screen">
-      {/* Three.js Animated Background */}
+
       <div className="fixed inset-0 -z-10">
-        {/* <SimpleCodingBackground /> */}
-        {/* <AnimatedBackground /> */}
         <DemoOne />
-        {/* <ThreeBackground /> */}
       </div>
 
       {/* Hero Section */}
@@ -57,8 +53,9 @@ export default function Homepage() {
         {/* Animated background elements */}
         <div className="absolute inset-0 overflow-hidden">
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.8 }}
             animate={{ opacity: 0.1, scale: 1 }}
+
             transition={{ duration: 2, ease: "easeOut" }}
             className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-black to-white rounded-full blur-xl"
           />

@@ -5,8 +5,8 @@ import { ThemeProvider } from "@/components/theme-provider";
 import ResponsiveNavigation from "@/components/responsive-navigation";
 import LoadingScreen from "@/components/loading-screen";
 import WhatsAppContact from "@/components/whatsapp-contact";
-import ContentPress from "@/components/content-press";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import 'remixicon/fonts/remixicon.css';
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -56,12 +56,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <link
-          href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css"
-          rel="stylesheet"
-        />
-      </head>
 
       <body className={`${inter.className} bg-black text-white`}>
         <ThemeProvider

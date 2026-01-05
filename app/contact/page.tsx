@@ -69,7 +69,7 @@ export default function ContactPage() {
           className: "bg-green-600 text-white border-green-700",
         });
 
-        // Show success message in form
+        // Show success messages in form
         setShowSuccess(true);
         setTimeout(() => setShowSuccess(false), 5000);
 
@@ -82,14 +82,14 @@ export default function ContactPage() {
         });
       } else {
         toast({
-          title: "Error sending message",
+          title: "Error sending messages",
           description: data.error || "Something went wrong. Please try again.",
           variant: "destructive",
         });
       }
     } catch (error) {
       toast({
-        title: "Error sending message",
+        title: "Error sending messages",
         description: "An unexpected error occurred. Please try again later.",
         variant: "destructive",
       });
