@@ -1,6 +1,7 @@
 import Homepage from "./home-page";
+import type {Metadata} from "next/types";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Home | Derrick Mugisha",
   description:
     "Welcome to the portfolio of Derrick Mugisha, a creative software engineer focused on building beautiful digital solutions.",
@@ -8,11 +9,11 @@ export const metadata = {
     title: "DERRICK MUGISHA - Stack Developer & Designer",
     description:
       "Creative software engineer building sleek user interfaces and robust backend systems.",
-    url: "https://derrickmugisha.vercel.app",
+    url: "https://derr1ck.vercel.app/",
     siteName: "Derrick Mugisha Portfolio",
     images: [
       {
-        url: "https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png",
+        url: "/images/188050182.png",
         width: 1200,
         height: 630,
         alt: "Derrick Mugisha OG image",
