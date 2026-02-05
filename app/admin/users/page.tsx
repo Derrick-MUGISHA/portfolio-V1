@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react"
 import { db } from "@/lib/firebase"
 import { collection, query, orderBy, getDocs, doc, deleteDoc } from "firebase/firestore"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button } from "@/app/(visitors)/components/ui/button"
+import { Input } from "@/app/(visitors)/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/(visitors)/components/ui/table"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/(visitors)/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/app/(visitors)/components/ui/alert-dialog"
 import {
   Dialog,
   DialogContent,
@@ -24,13 +24,13 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Label } from "@/components/ui/label"
+} from "@/app/(visitors)/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/(visitors)/components/ui/select"
+import { Label } from "@/app/(visitors)/components/ui/label"
 import { MoreVertical, Trash, UserPlus, Search, Edit, Key } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/app/(visitors)/components/ui/badge"
 import { createUser, resetPassword, updateUserProfile } from "@/lib/auth"
-import { useToast } from "@/components/ui/use-toast"
+import { useToast } from "@/app/(visitors)/components/ui/use-toast"
 
 export default function UsersManagement() {
   const [users, setUsers] = useState<any[]>([])

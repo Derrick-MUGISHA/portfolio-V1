@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react"
 import { AnimatePresence } from "framer-motion"
-import PageTransition from "@/components/page-transition"
+import PageTransition from "@/app/(visitors)/components/page-transition"
 
 export default function Template({ children }: { children: ReactNode }) {
   return (
