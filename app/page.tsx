@@ -1,5 +1,5 @@
-import Homepage from "./home-page";
 import type {Metadata} from "next/types";
+import Homepage from "./(visitors)/home-page";
 
 export const metadata: Metadata = {
   title: "Home | Derrick Mugisha",

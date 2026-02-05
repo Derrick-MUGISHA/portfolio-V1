@@ -7,7 +7,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { auth } from "@/lib/firebase"
 import { signOut } from "@/lib/auth"
-import { Button } from "@/components/ui/button"
+import { Button } from "@/app/(visitors)/components/ui/button"
 import { LayoutDashboard, FileText, MessageSquare, Users, Settings, LogOut, Menu, X } from "lucide-react"
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
