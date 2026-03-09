@@ -3,10 +3,10 @@
 import { useState, useEffect } from "react"
 import { db } from "@/lib/firebase"
 import { collection, query, orderBy, getDocs, doc, updateDoc, deleteDoc } from "firebase/firestore"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Button } from "@/app/(visitors)/components/ui/button"
+import { Input } from "@/app/(visitors)/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/(visitors)/components/ui/table"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/(visitors)/components/ui/dropdown-menu"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
+} from "@/app/(visitors)/components/ui/alert-dialog"
 import {
   Dialog,
   DialogContent,
@@ -24,10 +24,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+} from "@/app/(visitors)/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/(visitors)/components/ui/select"
 import { MoreVertical, Trash, Mail, Search, CheckCircle, XCircle } from "lucide-react"
-import { Badge } from "@/components/ui/badge"
+import { Badge } from "@/app/(visitors)/components/ui/badge"
 
 export default function MessagesManagement() {
   const [messages, setMessages] = useState<any[]>([])

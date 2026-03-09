@@ -1,22 +1,23 @@
 import type { Metadata } from "next/types";
 import { Inter } from "next/font/google";
 import "@/app/globals.css";
-import { ThemeProvider } from "@/components/theme-provider";
-import ResponsiveNavigation from "@/components/responsive-navigation";
-import LoadingScreen from "@/components/loading-screen";
-import WhatsAppContact from "@/components/whatsapp-contact";
-import { SpeedInsights } from "@vercel/speed-insights/next";
-import 'remixicon/fonts/remixicon.css';
-import Script from "next/script"
+import { ThemeProvider } from "@/app/(visitors)/components/theme-provider";
+import ResponsiveNavigation from "@/app/(visitors)/components/shared/responsive-navigation";
+import LoadingScreen from "@/app/(visitors)/components/loading-screen";
+import WhatsAppContact from "@/app/(visitors)/components/whatsapp-contact";
+import "remixicon/fonts/remixicon.css";
+import Script from "next/script";
 
 const inter = Inter({ subsets: ["latin"] });
+
 
 export const metadata: Metadata = {
   title: "DERRICK MUGISHA - Software Developer",
   description:
     "Derrick Mugisha, a Software Developer specializing in creating exceptional digital experiences.",
 
-  keywords: "Derrick-MUGISHA, DERRICK,derrick mugisha, mugisha, mugisha derrick, MUGISHA-DERRICK",
+  keywords:
+    "Derrick-MUGISHA, DERRICK,derrick mugisha, mugisha, mugisha derrick, MUGISHA-DERRICK",
 
   metadataBase: new URL("https://derr1ck.vercel.app"),
   verification: {
@@ -63,7 +64,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-    <meta name="google-site-verification" content="dIz5T8N4WLx8VeWF01M2IA1-MU3QmOrj0WWqAX5hcXE" />
+      <meta
+        name="google-site-verification"
+        content="dIz5T8N4WLx8VeWF01M2IA1-MU3QmOrj0WWqAX5hcXE"
+      />
       <body className={`${inter.className} bg-black text-white`}>
         <ThemeProvider
           attribute="class"
@@ -73,13 +77,13 @@ export default function RootLayout({
           <LoadingScreen />
           <ResponsiveNavigation />
           {children}
-          <SpeedInsights />
+          {/* <SpeedInsights /> */}
           <WhatsAppContact />
           {/* <ContentPress /> */}
         </ThemeProvider>
         <Script
-            src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
-            strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
+          strategy="afterInteractive"
         />
 
         <Script id="google-analytics" strategy="afterInteractive">
@@ -90,10 +94,10 @@ export default function RootLayout({
     gtag('config', 'G-0Z7K6WH4RH');
   `}
         </Script>
-      <Script
+        <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
           strategy="afterInteractive"
-      />
+        />
         <Script id="google-tag" strategy="afterInteractive">
           {`
      window.dataLayer = window.dataLayer || [];
@@ -103,9 +107,7 @@ export default function RootLayout({
   gtag('config', 'G-0Z7K6WH4RH');
   `}
         </Script>
-
       </body>
     </html>
-
   );
 }
