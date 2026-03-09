@@ -39,7 +39,7 @@ export default function ResponsiveNavigation() {
     {
       name: "LinkedIn",
       icon: <Linkedin className="h-6 w-6" />,
-      url: "www.linkedin.com/in/derrickmugisha",
+      url: "https://www.linkedin.com/in/derrickmugisha",
     },
   ];
 
@@ -56,7 +56,6 @@ export default function ResponsiveNavigation() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Check if a path is active (exact match or starts with for nested routes)
   const isActive = (path: string) => {
     if (path === "/") {
       return pathname === path;
@@ -67,13 +66,13 @@ export default function ResponsiveNavigation() {
   return (
     <>
       <header
-        className={`fixed top-5 left-0 right-0 z-50 transition-all duration-300 w-1/2 align-middle mx-auto rounded-full shadow-md space-x-1  ${
+        className={`fixed top-5 left-0 right-0 z-50 transition-all duration-300 w-1/8 md:w-[50%] sm:w-[90%] align-middle mx-auto items-center justify-between rounded-full shadow-md space-x-4 ${
           scrolled
             ? "bg-[#27272A]/80 backdrop-blur-md shadow-md"
             : "bg-black/30 backdrop-blur-sm"
-        }`}
+        }`} 
       >
-        <div className="mx-auto rounded-lg px-2 py-2 flex items-center justify-around">
+        <div className="rounded-lg px-6 py-2 flex items-center justify-between">
           <Link
             href="/"
             className="text-xl font-bold text-white flex items-center"
