@@ -73,7 +73,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 top-16 z-40 bg-black/95 backdrop-blur-md md:hidden"
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-md md:hidden"
             onClick={onClose}
           />
 
@@ -83,11 +83,11 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed inset-y-0 right-0 top-16 z-50 w-full max-w-sm bg-black/95 backdrop-blur-md md:hidden overflow-auto"
+            className="fixed inset-y-0 right-0 z-50 w-80% max-w-sm bg-black/40 backdrop-blur-md md:hidden overflow-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-6">
-              <h2 className="text-lg font-semibold text-white">Menu</h2>
+              <h2 className="text-2xl font-semibold text-white">Menu</h2>
               <Button variant="ghost" size="icon" onClick={onClose} className="text-white">
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close</span>
@@ -149,9 +149,9 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="mt-8"
+                  className="mt-4"
                 >
-                  <Button asChild className="w-full bg-white text-black hover:bg-white/90">
+                  <Button asChild className="w-full bg-white text-black hover:bg-white/90 rounded-full">
                     <Link href="/contact" onClick={onClose}>
                       LET'S TALK
                     </Link>
