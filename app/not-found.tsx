@@ -1,6 +1,6 @@
 "use client";
 
-import { DemoOne } from "@/components/Newbg";
+import { DemoOne } from "@/app/(visitors)/components/Newbg";
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { usePathname } from "next/navigation";

@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react"
 import { db } from "@/lib/firebase"
 import { collection, query, orderBy, limit, getDocs } from "firebase/firestore"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/app/(visitors)/components/ui/card"
 import {
   BarChart,
   Bar,
