@@ -1,5 +1,5 @@
 
-# 💼 Derrick Mugisha – Portfolio V1
+# Derrick Mugisha – Portfolio V1
 
 [![Live Site](https://res.cloudinary.com/dvl1iht4u/image/upload/v1752015956/Screenshot_2025-07-09_010404_sqcu7s.png)](https://derrickmugisha.vercel.app)
 [![GitHub Repo](https://img.shields.io/badge/GitHub-Repo-black?style=for-the-badge&logo=github)](https://github.com/Derrick-MUGISHA/portfolio-V1)
