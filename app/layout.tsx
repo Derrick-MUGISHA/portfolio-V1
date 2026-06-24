@@ -2,6 +2,7 @@ import type { Metadata } from "next/types";
 import { Inter } from "next/font/google";
 import "@/app/globals.css";
 import { ThemeProvider } from "@/app/(visitors)/components/theme-provider";
+import { QueryProvider } from "@/app/(visitors)/components/query-provider";
 import ResponsiveNavigation from "@/app/(visitors)/components/shared/responsive-navigation";
 import LoadingScreen from "@/app/(visitors)/components/loading-screen";
 import WhatsAppContact from "@/app/(visitors)/components/whatsapp-contact";
@@ -56,7 +57,6 @@ export const metadata: Metadata = {
   },
 };
 
-const isDarkMode = true;
 export default function RootLayout({
   children,
 }: {
@@ -68,18 +68,21 @@ export default function RootLayout({
         name="google-site-verification"
         content="dIz5T8N4WLx8VeWF01M2IA1-MU3QmOrj0WWqAX5hcXE"
       />
-      <body className={`${inter.className} bg-black text-white`}>
+      <body className={inter.className}>
         <ThemeProvider
           attribute="class"
-          defaultTheme={isDarkMode ? "dark" : "light"}
-          disableTransitionOnChange
+          defaultTheme="dark"
+          enableSystem
+          themes={["light", "dark"]}
         >
-          <LoadingScreen />
-          <ResponsiveNavigation />
-          {children}
-          {/* <SpeedInsights /> */}
-          <WhatsAppContact />
-          {/* <ContentPress /> */}
+          <QueryProvider>
+            <LoadingScreen />
+            <ResponsiveNavigation />
+            {children}
+            {/* <SpeedInsights /> */}
+            <WhatsAppContact />
+            {/* <ContentPress /> */}
+          </QueryProvider>
         </ThemeProvider>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
