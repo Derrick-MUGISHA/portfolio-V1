@@ -1,14 +1,33 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { db } from "@/lib/firebase"
-import { collection, query, orderBy, getDocs, doc, deleteDoc } from "firebase/firestore"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { Input } from "@/app/(visitors)/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/(visitors)/components/ui/table"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/(visitors)/components/ui/dropdown-menu"
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { db } from '@/lib/firebase';
+import {
+  collection,
+  query,
+  orderBy,
+  getDocs,
+  doc,
+  deleteDoc,
+} from 'firebase/firestore';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/app/(visitors)/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/app/(visitors)/components/ui/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,46 +37,49 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/app/(visitors)/components/ui/alert-dialog"
-import { Plus, MoreVertical, Pencil, Trash, Eye, Search } from "lucide-react"
+} from '@/app/(visitors)/components/ui/alert-dialog';
+import { Plus, MoreVertical, Pencil, Trash, Eye, Search } from 'lucide-react';
 
 export default function BlogManagement() {
-  const [posts, setPosts] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [deletePostId, setDeletePostId] = useState<string | null>(null)
-  const router = useRouter()
+  const [posts, setPosts] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [deletePostId, setDeletePostId] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    fetchPosts()
-  }, [])
+    fetchPosts();
+  }, []);
 
   async function fetchPosts() {
     try {
-      const postsQuery = query(collection(db, "posts"), orderBy("createdAt", "desc"))
-      const snapshot = await getDocs(postsQuery)
+      const postsQuery = query(
+        collection(db, 'posts'),
+        orderBy('createdAt', 'desc'),
+      );
+      const snapshot = await getDocs(postsQuery);
       const postsData = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-      }))
+      }));
 
-      setPosts(postsData)
-      setLoading(false)
+      setPosts(postsData);
+      setLoading(false);
     } catch (error) {
-      console.error("Error fetching posts:", error)
-      setLoading(false)
+      console.error('Error fetching posts:', error);
+      setLoading(false);
     }
   }
 
   async function handleDeletePost() {
-    if (!deletePostId) return
+    if (!deletePostId) return;
 
     try {
-      await deleteDoc(doc(db, "posts", deletePostId))
-      setPosts(posts.filter((post) => post.id !== deletePostId))
-      setDeletePostId(null)
+      await deleteDoc(doc(db, 'posts', deletePostId));
+      setPosts(posts.filter((post) => post.id !== deletePostId));
+      setDeletePostId(null);
     } catch (error) {
-      console.error("Error deleting post:", error)
+      console.error('Error deleting post:', error);
     }
   }
 
@@ -66,7 +88,7 @@ export default function BlogManagement() {
     (post) =>
       post.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       post.excerpt?.toLowerCase().includes(searchQuery.toLowerCase()),
-  )
+  );
 
   return (
     <div className="space-y-6">
@@ -113,31 +135,43 @@ export default function BlogManagement() {
                 <TableRow key={post.id} className="border-white/10">
                   <TableCell className="font-medium text-white">
                     {post.title}
-                    {post.excerpt && <p className="text-sm text-white/70 truncate max-w-md">{post.excerpt}</p>}
+                    {post.excerpt && (
+                      <p className="text-sm text-white/70 truncate max-w-md">
+                        {post.excerpt}
+                      </p>
+                    )}
                   </TableCell>
                   <TableCell>
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        post.published ? "bg-green-100 text-green-800" : "bg-yellow-100 text-yellow-800"
+                        post.published
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-yellow-100 text-yellow-800'
                       }`}
                     >
-                      {post.published ? "Published" : "Draft"}
+                      {post.published ? 'Published' : 'Draft'}
                     </span>
                   </TableCell>
                   <TableCell className="text-white/70">
                     {post.createdAt && post.createdAt.toDate
                       ? new Date(post.createdAt.toDate()).toLocaleDateString()
-                      : "Unknown date"}
+                      : 'Unknown date'}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0 text-white">
+                        <Button
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-white"
+                        >
                           <span className="sr-only">Open menu</span>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="bg-gray-900 border-white/10 text-white">
+                      <DropdownMenuContent
+                        align="end"
+                        className="bg-gray-900 border-white/10 text-white"
+                      >
                         <DropdownMenuItem
                           onClick={() => router.push(`/admin/blog/${post.id}`)}
                           className="cursor-pointer hover:bg-white/10"
@@ -146,7 +180,9 @@ export default function BlogManagement() {
                           Edit
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => router.push(`/blog/${post.slug || post.id}`)}
+                          onClick={() =>
+                            router.push(`/blog/${post.slug || post.id}`)
+                          }
                           className="cursor-pointer hover:bg-white/10"
                         >
                           <Eye className="mr-2 h-4 w-4" />
@@ -168,31 +204,37 @@ export default function BlogManagement() {
           </Table>
         ) : (
           <div className="text-center py-8 text-white/50">
-            {searchQuery ? "No posts match your search" : "No posts yet"}
+            {searchQuery ? 'No posts match your search' : 'No posts yet'}
           </div>
         )}
       </div>
 
       {/* Delete confirmation dialog */}
-      <AlertDialog open={!!deletePostId} onOpenChange={() => setDeletePostId(null)}>
+      <AlertDialog
+        open={!!deletePostId}
+        onOpenChange={() => setDeletePostId(null)}
+      >
         <AlertDialogContent className="bg-gray-900 border-white/10 text-white">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription className="text-white/70">
-              This action cannot be undone. This will permanently delete the post.
+              This action cannot be undone. This will permanently delete the
+              post.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-transparent border-white/10 text-white hover:bg-white/10">
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePost} className="bg-red-600 text-white hover:bg-red-700">
+            <AlertDialogAction
+              onClick={handleDeletePost}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }
-

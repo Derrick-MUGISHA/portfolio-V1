@@ -1,128 +1,132 @@
-"use client"
+'use client';
 
-import { useEffect, useRef } from "react"
+import { useEffect, useRef } from 'react';
 
 export default function AnimatedBackground() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    // Set canvas dimensions
+    let animFrameId: number;
+    let isVisible = true;
+
     const setCanvasDimensions = () => {
-      canvas.width = window.innerWidth
-      canvas.height = window.innerHeight
-    }
-    setCanvasDimensions()
-    window.addEventListener("resize", setCanvasDimensions)
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    };
+    setCanvasDimensions();
+    window.addEventListener('resize', setCanvasDimensions);
 
-    // Particle class
+    document.addEventListener('visibilitychange', () => {
+      isVisible = !document.hidden;
+    });
+
+    const colors = [
+      '#61dafb',
+      '#3178c6',
+      '#f0db4f',
+      '#41b883',
+      '#ff3e00',
+      '#663399',
+      '#764abc',
+      '#339933',
+    ];
+
     class Particle {
-      x: number
-      y: number
-      size: number
-      speedX: number
-      speedY: number
-      color: string
-
+      x: number;
+      y: number;
+      size: number;
+      speedX: number;
+      speedY: number;
+      color: string;
       constructor() {
-        this.x = Math.random() * canvas!.width
-        this.y = Math.random() * canvas!.height
-        this.size = Math.random() * 3 + 1
-        this.speedX = Math.random() * 1 - 0.5
-        this.speedY = Math.random() * 1 - 0.5
-
-        // Colors representing different programming languages
-        const colors = [
-          "#61dafb", // React blue
-          "#3178c6", // TypeScript blue
-          "#f0db4f", // JavaScript yellow
-          "#41b883", // Vue green
-          "#ff3e00", // Svelte orange
-          "#663399", // Gatsby purple
-          "#764abc", // Redux purple
-          "#339933", // Node.js green
-        ]
-        this.color = colors[Math.floor(Math.random() * colors.length)]
+        this.x = Math.random() * canvas!.width;
+        this.y = Math.random() * canvas!.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = Math.random() * 0.6 - 0.3;
+        this.speedY = Math.random() * 0.6 - 0.3;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
       }
-
       update() {
-        this.x += this.speedX
-        this.y += this.speedY
-
-        if (this.x > canvas!.width) this.x = 0
-        else if (this.x < 0) this.x = canvas!.width
-
-        if (this.y > canvas!.height) this.y = 0
-        else if (this.y < 0) this.y = canvas!.height
+        this.x += this.speedX;
+        this.y += this.speedY;
+        if (this.x > canvas!.width) this.x = 0;
+        else if (this.x < 0) this.x = canvas!.width;
+        if (this.y > canvas!.height) this.y = 0;
+        else if (this.y < 0) this.y = canvas!.height;
       }
-
       draw() {
-        if (!ctx) return
-        ctx.fillStyle = this.color
-        ctx.beginPath()
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2)
-        ctx.fill()
+        if (!ctx) return;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
-    // Create particles
-    const particlesArray: Particle[] = []
-    const numberOfParticles = Math.min(100, Math.floor((canvas.width * canvas.height) / 9000))
+    const particleCount = Math.min(60, Math.floor((canvas.width * canvas.height) / 15000));
+    const particles: Particle[] = Array.from({ length: particleCount }, () => new Particle());
 
-    for (let i = 0; i < numberOfParticles; i++) {
-      particlesArray.push(new Particle())
-    }
+    let skipFrame = false;
+    function animate() {
+      if (!isVisible) {
+        animFrameId = requestAnimationFrame(animate);
+        return;
+      }
+      skipFrame = !skipFrame;
+      if (!skipFrame) {
+        animFrameId = requestAnimationFrame(animate);
+        return;
+      }
 
-    // Connect particles with lines
-    function connect() {
-      if (!ctx) return
-      const maxDistance = 150
+      if (!ctx) return;
+      ctx.clearRect(0, 0, canvas!.width, canvas!.height);
 
-      for (let a = 0; a < particlesArray.length; a++) {
-        for (let b = a; b < particlesArray.length; b++) {
-          const dx = particlesArray[a].x - particlesArray[b].x
-          const dy = particlesArray[a].y - particlesArray[b].y
-          const distance = Math.sqrt(dx * dx + dy * dy)
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+      }
 
-          if (distance < maxDistance) {
-            const opacity = 1 - distance / maxDistance
-            ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.2})`
-            ctx.lineWidth = 1
-            ctx.beginPath()
-            ctx.moveTo(particlesArray[a].x, particlesArray[a].y)
-            ctx.lineTo(particlesArray[b].x, particlesArray[b].y)
-            ctx.stroke()
+      const maxDist = 150;
+      const maxDistSq = maxDist * maxDist;
+      for (let a = 0; a < particles.length; a++) {
+        for (let b = a + 1; b < particles.length; b++) {
+          const dx = particles[a].x - particles[b].x;
+          const dy = particles[a].y - particles[b].y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < maxDistSq) {
+            const opacity = 1 - Math.sqrt(distSq) / maxDist;
+            ctx.strokeStyle = `rgba(255, 255, 255, ${opacity * 0.15})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(particles[a].x, particles[a].y);
+            ctx.lineTo(particles[b].x, particles[b].y);
+            ctx.stroke();
           }
         }
       }
+
+      animFrameId = requestAnimationFrame(animate);
     }
 
-    // Animation loop
-    function animate() {
-      if (!ctx) return
-      ctx.clearRect(0, 0, canvas!.width, canvas!.height)
+    animFrameId = requestAnimationFrame(animate);
 
-      for (let i = 0; i < particlesArray.length; i++) {
-        particlesArray[i].update()
-        particlesArray[i].draw()
-      }
-      connect()
-      requestAnimationFrame(animate)
-    }
-
-    animate()
-
-    // Cleanup
     return () => {
-      window.removeEventListener("resize", setCanvasDimensions)
-    }
-  }, [])
+      cancelAnimationFrame(animFrameId);
+      window.removeEventListener('resize', setCanvasDimensions);
+      document.removeEventListener('visibilitychange', () => {});
+    };
+  }, []);
 
-  return <canvas ref={canvasRef} className="fixed inset-0 -z-10 bg-gradient-to-b from-black to-gray-900" />
+  return (
+    <canvas
+      ref={canvasRef}
+      className="fixed inset-0 -z-10 bg-gradient-to-b from-black to-gray-900"
+    />
+  );
 }
-

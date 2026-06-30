@@ -8,13 +8,13 @@ The hero section should create a strong first impression through modern design, 
 
 The experience should feel comparable to:
 
-* Stripe
-* Vercel
-* Linear
-* Framer
-* OpenAI
-* Raycast
-* Notion
+- Stripe
+- Vercel
+- Linear
+- Framer
+- OpenAI
+- Raycast
+- Notion
 
 The hero must be highly responsive, SEO optimized, accessible, and performance-focused.
 
@@ -82,12 +82,12 @@ Grow Without Limits.
 
 ### Requirements
 
-* Maximum 3 lines
-* Strong visual hierarchy
-* Font weight 800–900
-* Responsive typography
-* Optimized readability
-* High contrast
+- Maximum 3 lines
+- Strong visual hierarchy
+- Font weight 800–900
+- Responsive typography
+- Optimized readability
+- High contrast
 
 ---
 
@@ -105,9 +105,9 @@ security, and sustainable growth.
 
 ### Requirements
 
-* Maximum width 600px
-* Easy to scan
-* Accessibility compliant
+- Maximum width 600px
+- Easy to scan
+- Accessibility compliant
 
 ---
 
@@ -127,11 +127,11 @@ Learn More
 
 ### Requirements
 
-* Hover effects
-* Smooth transitions
-* Magnetic interaction
-* Animated borders
-* Focus states for accessibility
+- Hover effects
+- Smooth transitions
+- Magnetic interaction
+- Animated borders
+- Focus states for accessibility
 
 ---
 
@@ -149,10 +149,10 @@ Example:
 
 ### Animation
 
-* Counter animation
-* Scroll-triggered reveal
-* Fade-up motion
-* Staggered appearance
+- Counter animation
+- Scroll-triggered reveal
+- Fade-up motion
+- Staggered appearance
 
 ---
 
@@ -160,10 +160,10 @@ Example:
 
 Display:
 
-* Partner logos
-* Client logos
-* Security badges
-* Certifications
+- Partner logos
+- Client logos
+- Security badges
+- Certifications
 
 Example:
 
@@ -179,12 +179,12 @@ This area should feel alive and interactive.
 
 The design should include:
 
-* Floating glass cards
-* Analytics dashboards
-* Gradient glows
-* Motion graphics
-* Dynamic background effects
-* Depth-based parallax layers
+- Floating glass cards
+- Analytics dashboards
+- Gradient glows
+- Motion graphics
+- Dynamic background effects
+- Depth-based parallax layers
 
 ---
 
@@ -238,18 +238,18 @@ Use the provided React Bits `<Beams />` component as the visual background layer
 
 ### Purpose
 
-* Add depth
-* Create futuristic motion
-* Improve visual richness
-* Support hero atmosphere
+- Add depth
+- Create futuristic motion
+- Improve visual richness
+- Support hero atmosphere
 
 ### Requirements
 
-* Low opacity
-* Smooth animation
-* Positioned behind all content
-* Non-interactive
-* Performance optimized
+- Low opacity
+- Smooth animation
+- Positioned behind all content
+- Non-interactive
+- Performance optimized
 
 ---
 
@@ -261,14 +261,17 @@ Example:
 
 ```css
 background:
-radial-gradient(circle at top left, rgba(59,130,246,.25), transparent 50%),
-radial-gradient(circle at bottom right, rgba(139,92,246,.25), transparent 50%),
-linear-gradient(
-180deg,
-#020617 0%,
-#07111f 50%,
-#020617 100%
-);
+  radial-gradient(
+    circle at top left,
+    rgba(59, 130, 246, 0.25),
+    transparent 50%
+  ),
+  radial-gradient(
+    circle at bottom right,
+    rgba(139, 92, 246, 0.25),
+    transparent 50%
+  ),
+  linear-gradient(180deg, #020617 0%, #07111f 50%, #020617 100%);
 ```
 
 ---
@@ -277,11 +280,11 @@ linear-gradient(
 
 Include:
 
-* Blur blobs
-* Gradient glows
-* Floating particles
-* Soft shadows
-* Dynamic lighting
+- Blur blobs
+- Gradient glows
+- Floating particles
+- Soft shadows
+- Dynamic lighting
 
 ---
 
@@ -298,8 +301,8 @@ npm install gsap
 ## ScrollTrigger
 
 ```javascript
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 ```
@@ -312,11 +315,11 @@ gsap.registerPlugin(ScrollTrigger);
 
 Animate:
 
-* Headline
-* Description
-* Buttons
-* Statistics
-* Trust Section
+- Headline
+- Description
+- Buttons
+- Statistics
+- Trust Section
 
 ### Sequence
 
@@ -333,10 +336,10 @@ Stagger: 0.15s
 
 Animate:
 
-* Dashboard Cards
-* Background Glows
-* Floating Elements
-* Beams Overlay
+- Dashboard Cards
+- Background Glows
+- Floating Elements
+- Beams Overlay
 
 ### Sequence
 
@@ -466,10 +469,10 @@ animations.
 
 Lazy load:
 
-* Images
-* Dashboard illustrations
-* Heavy animations
-* Three.js effects
+- Images
+- Dashboard illustrations
+- Heavy animations
+- Three.js effects
 
 ---
 
@@ -491,12 +494,12 @@ where possible.
 
 Must support:
 
-* WCAG AA
-* Keyboard navigation
-* Focus states
-* Screen readers
-* Proper ARIA labels
-* Semantic HTML
+- WCAG AA
+- Keyboard navigation
+- Focus states
+- Screen readers
+- Proper ARIA labels
+- Semantic HTML
 
 ---
 
@@ -506,11 +509,16 @@ Use:
 
 ```html
 <header>
-<nav>
-<main>
-<section>
-<article>
-<footer>
+  <nav>
+    <main>
+      <section>
+        <article>
+          <footer></footer>
+        </article>
+      </section>
+    </main>
+  </nav>
+</header>
 ```
 
 ---
@@ -547,9 +555,9 @@ Add JSON-LD:
 
 Include:
 
-* Organization
-* Website
-* WebPage
+- Organization
+- Website
+- WebPage
 
 ---
 
@@ -584,21 +592,19 @@ Framer Motion (Optional)
 
 The final hero section should feel:
 
-* Premium
-* Modern
-* Enterprise-grade
-* Interactive
-* High-performance
-* Elegant
-* Futuristic
-* Conversion-focused
-* Accessible
-* SEO Optimized
+- Premium
+- Modern
+- Enterprise-grade
+- Interactive
+- High-performance
+- Elegant
+- Futuristic
+- Conversion-focused
+- Accessible
+- SEO Optimized
 
 The left side must communicate the product value clearly while the right side delivers an immersive visual experience using GSAP animations, floating dashboard cards, advanced parallax motion, gradient lighting effects, glassmorphism, and the React Bits Beams background system.
 
-
-
-here is the images 
+here is the images
 
 ![mobile](<Mobile Page.png>) ![desktop](<Landing page Pc.png>)

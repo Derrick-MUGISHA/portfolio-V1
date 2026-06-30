@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import type React from "react";
+import type React from 'react';
 
-import { useState } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import { useState } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Send,
@@ -12,27 +12,27 @@ import {
   MapPin,
   Phone,
   CheckCircle,
-} from "lucide-react";
-import { Button } from "@/app/(visitors)/components/ui/button";
-import { Input } from "@/app/(visitors)/components/ui/input";
-import { Textarea } from "@/app/(visitors)/components/ui/textarea";
-import { useToast } from "@/app/(visitors)/components/ui/use-toast";
-import AnimatedBackground from "@/app/(visitors)/components/animated-background";
-import { DemoOne } from "@/app/(visitors)/components/Newbg";
+} from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import { Textarea } from '@/app/(visitors)/components/ui/textarea';
+import { useToast } from '@/app/(visitors)/components/ui/use-toast';
+import AnimatedBackground from '@/app/(visitors)/components/animated-background';
+import { DemoOne } from '@/app/(visitors)/components/Newbg';
 
 export default function ContactPage() {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    subject: "",
-    message: "",
+    name: '',
+    email: '',
+    subject: '',
+    message: '',
   });
   const [loading, setLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -44,17 +44,17 @@ export default function ContactPage() {
 
     try {
       // Send data to API route
-      const response = await fetch("/api/send-email", {
-        method: "POST",
+      const response = await fetch('/api/send-email', {
+        method: 'POST',
         headers: {
-          "Content-Type": "application/json",
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           subject: formData.subject,
           message: formData.message,
-          to: "derrickmugisha169@gmail.com", // The recipient email
+          to: 'derrickmugisha169@gmail.com', // The recipient email
         }),
       });
 
@@ -63,10 +63,10 @@ export default function ContactPage() {
       if (response.ok) {
         // Show success notification
         toast({
-          title: "Message sent successfully!",
-          description: "Thank you! Your email has been sent to Derrick.",
-          variant: "default",
-          className: "bg-green-600 text-white border-green-700",
+          title: 'Message sent successfully!',
+          description: 'Thank you! Your email has been sent to Derrick.',
+          variant: 'default',
+          className: 'bg-green-600 text-white border-green-700',
         });
 
         // Show success messages in form
@@ -75,25 +75,25 @@ export default function ContactPage() {
 
         // Reset form after successful submission
         setFormData({
-          name: "",
-          email: "",
-          subject: "",
-          message: "",
+          name: '',
+          email: '',
+          subject: '',
+          message: '',
         });
       } else {
         toast({
-          title: "Error sending messages",
-          description: data.error || "Something went wrong. Please try again.",
-          variant: "destructive",
+          title: 'Error sending messages',
+          description: data.error || 'Something went wrong. Please try again.',
+          variant: 'destructive',
         });
       }
     } catch (error) {
       toast({
-        title: "Error sending messages",
-        description: "An unexpected error occurred. Please try again later.",
-        variant: "destructive",
+        title: 'Error sending messages',
+        description: 'An unexpected error occurred. Please try again later.',
+        variant: 'destructive',
       });
-      console.error("Error sending email:", error);
+      console.error('Error sending email:', error);
     } finally {
       setLoading(false);
     }
