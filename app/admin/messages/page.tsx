@@ -1,12 +1,32 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import { db } from "@/lib/firebase"
-import { collection, query, orderBy, getDocs, doc, updateDoc, deleteDoc } from "firebase/firestore"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { Input } from "@/app/(visitors)/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/(visitors)/components/ui/table"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/(visitors)/components/ui/dropdown-menu"
+import { useState, useEffect } from 'react';
+import { db } from '@/lib/firebase';
+import {
+  collection,
+  query,
+  orderBy,
+  getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
+} from 'firebase/firestore';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/app/(visitors)/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/app/(visitors)/components/ui/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +36,7 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/app/(visitors)/components/ui/alert-dialog"
+} from '@/app/(visitors)/components/ui/alert-dialog';
 import {
   Dialog,
   DialogContent,
@@ -24,62 +44,82 @@ import {
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@/app/(visitors)/components/ui/dialog"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/app/(visitors)/components/ui/select"
-import { MoreVertical, Trash, Mail, Search, CheckCircle, XCircle } from "lucide-react"
-import { Badge } from "@/app/(visitors)/components/ui/badge"
+} from '@/app/(visitors)/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/app/(visitors)/components/ui/select';
+import {
+  MoreVertical,
+  Trash,
+  Mail,
+  Search,
+  CheckCircle,
+  XCircle,
+} from 'lucide-react';
+import { Badge } from '@/app/(visitors)/components/ui/badge';
 
 export default function MessagesManagement() {
-  const [messages, setMessages] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [statusFilter, setStatusFilter] = useState<string>("all")
-  const [deleteMessageId, setDeleteMessageId] = useState<string | null>(null)
-  const [viewMessage, setViewMessage] = useState<any | null>(null)
+  const [messages, setMessages] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [deleteMessageId, setDeleteMessageId] = useState<string | null>(null);
+  const [viewMessage, setViewMessage] = useState<any | null>(null);
 
   useEffect(() => {
-    fetchMessages()
-  }, [])
+    fetchMessages();
+  }, []);
 
   async function fetchMessages() {
     try {
-      const messagesQuery = query(collection(db, "contacts"), orderBy("createdAt", "desc"))
-      const snapshot = await getDocs(messagesQuery)
+      const messagesQuery = query(
+        collection(db, 'contacts'),
+        orderBy('createdAt', 'desc'),
+      );
+      const snapshot = await getDocs(messagesQuery);
       const messagesData = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-      }))
+      }));
 
-      setMessages(messagesData)
-      setLoading(false)
+      setMessages(messagesData);
+      setLoading(false);
     } catch (error) {
-      console.error("Error fetching messages:", error)
-      setLoading(false)
+      console.error('Error fetching messages:', error);
+      setLoading(false);
     }
   }
 
   async function handleDeleteMessage() {
-    if (!deleteMessageId) return
+    if (!deleteMessageId) return;
 
     try {
-      await deleteDoc(doc(db, "contacts", deleteMessageId))
-      setMessages(messages.filter((message) => message.id !== deleteMessageId))
-      setDeleteMessageId(null)
+      await deleteDoc(doc(db, 'contacts', deleteMessageId));
+      setMessages(messages.filter((message) => message.id !== deleteMessageId));
+      setDeleteMessageId(null);
     } catch (error) {
-      console.error("Error deleting messages:", error)
+      console.error('Error deleting messages:', error);
     }
   }
 
   async function handleUpdateStatus(messageId: string, status: string) {
     try {
-      await updateDoc(doc(db, "contacts", messageId), { status })
-      setMessages(messages.map((message) => (message.id === messageId ? { ...message, status } : message)))
+      await updateDoc(doc(db, 'contacts', messageId), { status });
+      setMessages(
+        messages.map((message) =>
+          message.id === messageId ? { ...message, status } : message,
+        ),
+      );
 
       if (viewMessage && viewMessage.id === messageId) {
-        setViewMessage({ ...viewMessage, status })
+        setViewMessage({ ...viewMessage, status });
       }
     } catch (error) {
-      console.error("Error updating messages status:", error)
+      console.error('Error updating messages status:', error);
     }
   }
 
@@ -89,13 +129,15 @@ export default function MessagesManagement() {
       message.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       message.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       message.subject?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      message.message?.toLowerCase().includes(searchQuery.toLowerCase())
+      message.message?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesStatus =
-      statusFilter === "all" || message.status === statusFilter || (statusFilter === "unread" && !message.status)
+      statusFilter === 'all' ||
+      message.status === statusFilter ||
+      (statusFilter === 'unread' && !message.status);
 
-    return matchesSearch && matchesStatus
-  })
+    return matchesSearch && matchesStatus;
+  });
 
   return (
     <div className="space-y-6">
@@ -147,45 +189,55 @@ export default function MessagesManagement() {
               {filteredMessages.map((message) => (
                 <TableRow
                   key={message.id}
-                  className={`border-white/10 ${!message.status || message.status === "unread" ? "bg-white/5" : ""}`}
+                  className={`border-white/10 ${!message.status || message.status === 'unread' ? 'bg-white/5' : ''}`}
                 >
                   <TableCell className="font-medium text-white">
                     {message.name}
                     <p className="text-sm text-white/70">{message.email}</p>
                   </TableCell>
-                  <TableCell className="text-white">{message.subject || "No subject"}</TableCell>
+                  <TableCell className="text-white">
+                    {message.subject || 'No subject'}
+                  </TableCell>
                   <TableCell>
                     <Badge
                       variant="outline"
                       className={`
                         ${
-                          !message.status || message.status === "unread"
-                            ? "border-blue-500 text-blue-400"
-                            : message.status === "read"
-                              ? "border-green-500 text-green-400"
-                              : message.status === "replied"
-                                ? "border-purple-500 text-purple-400"
-                                : "border-gray-500 text-gray-400"
+                          !message.status || message.status === 'unread'
+                            ? 'border-blue-500 text-blue-400'
+                            : message.status === 'read'
+                              ? 'border-green-500 text-green-400'
+                              : message.status === 'replied'
+                                ? 'border-purple-500 text-purple-400'
+                                : 'border-gray-500 text-gray-400'
                         }
                       `}
                     >
-                      {message.status || "Unread"}
+                      {message.status || 'Unread'}
                     </Badge>
                   </TableCell>
                   <TableCell className="text-white/70">
                     {message.createdAt && message.createdAt.toDate
-                      ? new Date(message.createdAt.toDate()).toLocaleDateString()
-                      : "Unknown date"}
+                      ? new Date(
+                          message.createdAt.toDate(),
+                        ).toLocaleDateString()
+                      : 'Unknown date'}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0 text-white">
+                        <Button
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-white"
+                        >
                           <span className="sr-only">Open menu</span>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="bg-gray-900 border-white/10 text-white">
+                      <DropdownMenuContent
+                        align="end"
+                        className="bg-gray-900 border-white/10 text-white"
+                      >
                         <DropdownMenuItem
                           onClick={() => setViewMessage(message)}
                           className="cursor-pointer hover:bg-white/10"
@@ -194,14 +246,16 @@ export default function MessagesManagement() {
                           View
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => handleUpdateStatus(message.id, "read")}
+                          onClick={() => handleUpdateStatus(message.id, 'read')}
                           className="cursor-pointer hover:bg-white/10"
                         >
                           <CheckCircle className="mr-2 h-4 w-4" />
                           Mark as Read
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          onClick={() => handleUpdateStatus(message.id, "unread")}
+                          onClick={() =>
+                            handleUpdateStatus(message.id, 'unread')
+                          }
                           className="cursor-pointer hover:bg-white/10"
                         >
                           <XCircle className="mr-2 h-4 w-4" />
@@ -223,25 +277,34 @@ export default function MessagesManagement() {
           </Table>
         ) : (
           <div className="text-center py-8 text-white/50">
-            {searchQuery || statusFilter !== "all" ? "No messages match your filters" : "No messages yet"}
+            {searchQuery || statusFilter !== 'all'
+              ? 'No messages match your filters'
+              : 'No messages yet'}
           </div>
         )}
       </div>
 
       {/* Delete confirmation dialog */}
-      <AlertDialog open={!!deleteMessageId} onOpenChange={() => setDeleteMessageId(null)}>
+      <AlertDialog
+        open={!!deleteMessageId}
+        onOpenChange={() => setDeleteMessageId(null)}
+      >
         <AlertDialogContent className="bg-gray-900 border-white/10 text-white">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription className="text-white/70">
-              This action cannot be undone. This will permanently delete the message.
+              This action cannot be undone. This will permanently delete the
+              message.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-transparent border-white/10 text-white hover:bg-white/10">
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeleteMessage} className="bg-red-600 text-white hover:bg-red-700">
+            <AlertDialogAction
+              onClick={handleDeleteMessage}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -254,17 +317,19 @@ export default function MessagesManagement() {
           <DialogHeader>
             <DialogTitle>Message from {viewMessage?.name}</DialogTitle>
             <DialogDescription className="text-white/70">
-              {viewMessage?.email} •{" "}
+              {viewMessage?.email} •{' '}
               {viewMessage?.createdAt && viewMessage.createdAt.toDate
                 ? new Date(viewMessage.createdAt.toDate()).toLocaleString()
-                : "Unknown date"}
+                : 'Unknown date'}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
             <div>
               <h4 className="text-sm font-medium text-white/70">Subject</h4>
-              <p className="text-white">{viewMessage?.subject || "No subject"}</p>
+              <p className="text-white">
+                {viewMessage?.subject || 'No subject'}
+              </p>
             </div>
 
             <div>
@@ -277,8 +342,10 @@ export default function MessagesManagement() {
 
           <DialogFooter className="flex flex-col sm:flex-row gap-2">
             <Select
-              value={viewMessage?.status || "unread"}
-              onValueChange={(value) => viewMessage && handleUpdateStatus(viewMessage.id, value)}
+              value={viewMessage?.status || 'unread'}
+              onValueChange={(value) =>
+                viewMessage && handleUpdateStatus(viewMessage.id, value)
+              }
             >
               <SelectTrigger className="w-full sm:w-[180px] bg-white/5 border-white/10 text-white">
                 <SelectValue placeholder="Set status" />
@@ -302,6 +369,5 @@ export default function MessagesManagement() {
         </DialogContent>
       </Dialog>
     </div>
-  )
+  );
 }
-

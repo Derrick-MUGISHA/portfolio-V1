@@ -1,67 +1,87 @@
-"use client"
+'use client';
 
-import { useEffect } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
-import { X, Github, Linkedin, Twitter, Instagram, Youtube } from "lucide-react"
-import { Button } from "@/app/(visitors)/components/ui/button"
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, Github, Linkedin, Twitter, Instagram, Youtube } from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
 
 interface MobileMenuProps {
-  isOpen: boolean
-  onClose: () => void
+  isOpen: boolean;
+  onClose: () => void;
 }
 
 export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
-  const pathname = usePathname()
+  const pathname = usePathname();
 
   const navItems = [
-    { name: "Home", path: "/" },
-    { name: "Services", path: "/services" },
-    { name: "Work", path: "/work" },
-    { name: "About", path: "/about" },
-    { name: "Blog", path: "/blog" },
-    { name: "Contact", path: "/contact" },
-  ]
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: 'Work', path: '/work' },
+    { name: 'About', path: '/about' },
+    { name: 'Blog', path: '/blog' },
+    { name: 'Contact', path: '/contact' },
+  ];
 
   const socialLinks = [
-    { name: "GitHub", icon: <Github className="h-5 w-5" />, url: "https://github.com/Derrick-MUGISHA" },
-    { name: "LinkedIn", icon: <Linkedin className="h-5 w-5" />, url: "https://www.linkedin.com/in/derrickmugisha" },
-    { name: "Twitter", icon: <Twitter className="h-5 w-5" />, url: "https://x.com/__derr1ck__?t=IwhvURRPQKJQTS4HEbCsHQ&s=09" },
-    { name: "Instagram", icon: <Instagram className="h-5 w-5" />, url: "https://t.co/Cgt1FrrzGO" },
-    { name: "YouTube", icon: <Youtube className="h-5 w-5" />, url: "https://www.youtube.com/@mugishaderrick-g1z" },
-  ]
+    {
+      name: 'GitHub',
+      icon: <Github className="h-5 w-5" />,
+      url: 'https://github.com/Derrick-MUGISHA',
+    },
+    {
+      name: 'LinkedIn',
+      icon: <Linkedin className="h-5 w-5" />,
+      url: 'https://www.linkedin.com/in/derrickmugisha',
+    },
+    {
+      name: 'Twitter',
+      icon: <Twitter className="h-5 w-5" />,
+      url: 'https://x.com/__derr1ck__?t=IwhvURRPQKJQTS4HEbCsHQ&s=09',
+    },
+    {
+      name: 'Instagram',
+      icon: <Instagram className="h-5 w-5" />,
+      url: 'https://t.co/Cgt1FrrzGO',
+    },
+    {
+      name: 'YouTube',
+      icon: <Youtube className="h-5 w-5" />,
+      url: 'https://www.youtube.com/@mugishaderrick-g1z',
+    },
+  ];
 
   // Check if a path is active (exact match or starts with for nested routes)
   const isActive = (path: string) => {
-    if (path === "/") {
-      return pathname === path
+    if (path === '/') {
+      return pathname === path;
     }
-    return pathname === path || pathname.startsWith(`${path}/`)
-  }
+    return pathname === path || pathname.startsWith(`${path}/`);
+  };
 
   // Close on escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
+      if (e.key === 'Escape') onClose();
+    };
 
-    window.addEventListener("keydown", handleEscape)
-    return () => window.removeEventListener("keydown", handleEscape)
-  }, [onClose])
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [onClose]);
 
   // Prevent body scroll when menu is open
   useEffect(() => {
     if (isOpen) {
-      document.body.style.overflow = "hidden"
+      document.body.style.overflow = 'hidden';
     } else {
-      document.body.style.overflow = ""
+      document.body.style.overflow = '';
     }
 
     return () => {
-      document.body.style.overflow = ""
-    }
-  }, [isOpen])
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   return (
     <AnimatePresence>
@@ -79,16 +99,21 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
 
           {/* Menu Content */}
           <motion.div
-            initial={{ x: "100%" }}
+            initial={{ x: '100%' }}
             animate={{ x: 0 }}
-            exit={{ x: "100%" }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
             className="fixed inset-y-0 right-0 z-50 w-80% max-w-sm bg-black/40 backdrop-blur-md md:hidden overflow-auto"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex h-16 items-center justify-between border-b border-white/10 px-6">
               <h2 className="text-2xl font-semibold text-white">Menu</h2>
-              <Button variant="ghost" size="icon" onClick={onClose} className="text-white">
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={onClose}
+                className="text-white"
+              >
                 <X className="h-5 w-5" />
                 <span className="sr-only">Close</span>
               </Button>
@@ -107,7 +132,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                     <Link
                       href={item.path}
                       className={`text-2xl font-medium transition-colors hover:text-white flex items-center ${
-                        isActive(item.path) ? "text-white" : "text-white/70"
+                        isActive(item.path) ? 'text-white' : 'text-white/70'
                       }`}
                       onClick={onClose}
                     >
@@ -151,7 +176,10 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                   transition={{ delay: 0.6 }}
                   className="mt-4"
                 >
-                  <Button asChild className="w-full bg-white text-black hover:bg-white/90 rounded-full">
+                  <Button
+                    asChild
+                    className="w-full bg-white text-black hover:bg-white/90 rounded-full"
+                  >
                     <Link href="/contact" onClick={onClose}>
                       LET'S TALK
                     </Link>
@@ -163,6 +191,5 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
         </>
       )}
     </AnimatePresence>
-  )
+  );
 }
-

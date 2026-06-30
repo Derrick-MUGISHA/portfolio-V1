@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import { useState, useEffect, useMemo } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Github,
@@ -12,8 +12,8 @@ import {
   GitFork,
   Calendar,
   Award,
-} from "lucide-react";
-import { Button } from "@/app/(visitors)/components/ui/button";
+} from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
 import {
   Card,
   CardContent,
@@ -21,14 +21,19 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/app/(visitors)/components/ui/card";
-import { Badge } from "@/app/(visitors)/components/ui/badge";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/(visitors)/components/ui/tabs";
-import AnimatedBackground from "@/app/(visitors)/components/animated-background";
-import { fetchGitHubData } from "@/lib/github";
-import type { GitHubData } from "@/types/github";
-import { DemoOne } from "@/app/(visitors)/components/Newbg";
-import { featuredProjects } from "@/lib/projects";
+} from '@/app/(visitors)/components/ui/card';
+import { Badge } from '@/app/(visitors)/components/ui/badge';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/app/(visitors)/components/ui/tabs';
+import AnimatedBackground from '@/app/(visitors)/components/animated-background';
+import { fetchGitHubData } from '@/lib/github';
+import type { GitHubData } from '@/types/github';
+import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import { featuredProjects } from '@/lib/projects';
 
 interface Certificate {
   id: string;
@@ -43,16 +48,16 @@ interface Certificate {
 export default function WorkPage() {
   const [gitHubData, setGitHubData] = useState<GitHubData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState("projects");
-  const [id, setId] = useState<string>("");
+  const [activeTab, setActiveTab] = useState('projects');
+  const [id, setId] = useState<string>('');
 
   useEffect(() => {
     const getGitHubData = async () => {
       try {
-        const data = await fetchGitHubData("Derrick-MUGISHA");
+        const data = await fetchGitHubData('Derrick-MUGISHA');
         setGitHubData(data);
       } catch (error) {
-        console.error("Failed to fetch GitHub data:", error);
+        console.error('Failed to fetch GitHub data:', error);
       } finally {
         setLoading(false);
       }
@@ -63,75 +68,75 @@ export default function WorkPage() {
 
   const project = useMemo(
     () => featuredProjects.find((p) => p.id === id),
-    [id]
+    [id],
   );
 
   const certificates: Certificate[] = [
     {
-      id: "cert1",
-      title: "Web Development",
-      issuer: "SheCanCode",
-      date: "2022",
-      image: "https://i.postimg.cc/gkVp9S67/Derrick-MUGISHA.png",
-      link: "https://drive.google.com/file/d/1Fc9Cti9rRJ3ql_C4xCQYIfFjJG_SIswl/view?usp=drive_link",
+      id: 'cert1',
+      title: 'Web Development',
+      issuer: 'SheCanCode',
+      date: '2022',
+      image: 'https://i.postimg.cc/gkVp9S67/Derrick-MUGISHA.png',
+      link: 'https://drive.google.com/file/d/1Fc9Cti9rRJ3ql_C4xCQYIfFjJG_SIswl/view?usp=drive_link',
       skills: [
-        "JavaScript",
-        "React",
-        "Node.js",
-        "Express",
-        "MongoDB",
-        "TypeScript",
-        "Tailwind CSS",
-        "Git",
-        "GitHub",
-        "HTML",
-        "CSS",
+        'JavaScript',
+        'React',
+        'Node.js',
+        'Express',
+        'MongoDB',
+        'TypeScript',
+        'Tailwind CSS',
+        'Git',
+        'GitHub',
+        'HTML',
+        'CSS',
       ],
     },
     {
-      id: "cert2",
-      title: "Digital Skill certificate",
-      issuer: "Rwanda Eduction Board",
-      date: "2021",
-      image: "https://i.postimg.cc/sDhFYncX/0479290133-MD.png",
-      link: "https://drive.google.com/file/d/1-qEq9EoG8sGKAx1MdpZrQi2Sz73hC26u/view?usp=drive_link",
-      skills: ["React", "Redux", "React Hooks", "Context API"],
+      id: 'cert2',
+      title: 'Digital Skill certificate',
+      issuer: 'Rwanda Eduction Board',
+      date: '2021',
+      image: 'https://i.postimg.cc/sDhFYncX/0479290133-MD.png',
+      link: 'https://drive.google.com/file/d/1-qEq9EoG8sGKAx1MdpZrQi2Sz73hC26u/view?usp=drive_link',
+      skills: ['React', 'Redux', 'React Hooks', 'Context API'],
     },
     {
-      id: "cert3",
-      title: "freeCodeCamp frontend development",
-      issuer: "freeCodeCamp",
-      date: "2020",
+      id: 'cert3',
+      title: 'freeCodeCamp frontend development',
+      issuer: 'freeCodeCamp',
+      date: '2020',
       image:
-        "https://i.postimg.cc/C56qwhtF/www-freecodecamp-org-certification-MUGISHA-Derrick-responsive-web-design.png",
-      link: "https://www.freecodecamp.org/certification/MUGISHA__Derrick/responsive-web-design",
-      skills: ["React", "Redux", "JavaScript", "HTML", "CSS"],
+        'https://i.postimg.cc/C56qwhtF/www-freecodecamp-org-certification-MUGISHA-Derrick-responsive-web-design.png',
+      link: 'https://www.freecodecamp.org/certification/MUGISHA__Derrick/responsive-web-design',
+      skills: ['React', 'Redux', 'JavaScript', 'HTML', 'CSS'],
     },
     {
-      id: "cert4",
-      title: "javaScript Algorithms and Data Structures",
-      issuer: "freeCodeCamp",
-      date: "2021",
+      id: 'cert4',
+      title: 'javaScript Algorithms and Data Structures',
+      issuer: 'freeCodeCamp',
+      date: '2021',
       image:
-        "https://i.postimg.cc/XJsZgNnw/www-freecodecamp-org-certification-MUGISHA-Derrick-javascript-algorithms-and-data-structures-v8.png",
-      link: "https://www.freecodecamp.org/certification/MUGISHA__Derrick/javascript-algorithms-and-data-structures-v8",
-      skills: ["javascript", "Data Structures", "Algorithms"],
+        'https://i.postimg.cc/XJsZgNnw/www-freecodecamp-org-certification-MUGISHA-Derrick-javascript-algorithms-and-data-structures-v8.png',
+      link: 'https://www.freecodecamp.org/certification/MUGISHA__Derrick/javascript-algorithms-and-data-structures-v8',
+      skills: ['javascript', 'Data Structures', 'Algorithms'],
     },
     {
-      id: "cert5",
-      title: "Internship",
-      issuer: "Codveda Technology",
-      date: "2025",
-      image: "https://i.postimg.cc/BncDhf9V/internship-offer-letter.png",
-      link: "https://example.com/cert5",
+      id: 'cert5',
+      title: 'Internship',
+      issuer: 'Codveda Technology',
+      date: '2025',
+      image: 'https://i.postimg.cc/BncDhf9V/internship-offer-letter.png',
+      link: 'https://example.com/cert5',
       skills: [
-        "Frontend",
-        "Backend",
-        "Node.js",
-        "MongoDB",
-        "Express.js",
-        "React",
-        "Redux",
+        'Frontend',
+        'Backend',
+        'Node.js',
+        'MongoDB',
+        'Express.js',
+        'React',
+        'Redux',
       ],
     },
   ];
@@ -221,7 +226,7 @@ export default function WorkPage() {
                           <Card className="h-full bg-white/5 backdrop-blur-sm border border-white/10 overflow-hidden hover:border-white/30 transition-all duration-300">
                             <div className="relative h-48 overflow-hidden">
                               <img
-                                src={project.image || "/placeholder.svg"}
+                                src={project.image || '/placeholder.svg'}
                                 alt={project.title}
                                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
                               />
@@ -331,7 +336,7 @@ export default function WorkPage() {
                                 </CardTitle>
                                 <CardDescription className="text-white/70">
                                   {repo.description ||
-                                    "No description provided"}
+                                    'No description provided'}
                                 </CardDescription>
                               </CardHeader>
                               <CardContent>
@@ -358,7 +363,7 @@ export default function WorkPage() {
                                   <div className="flex items-center">
                                     <Calendar className="mr-1 h-4 w-4" />
                                     {new Date(
-                                      repo.updatedAt
+                                      repo.updatedAt,
                                     ).toLocaleDateString()}
                                   </div>
                                 </div>
@@ -429,7 +434,7 @@ export default function WorkPage() {
                               <div className="grid grid-cols-1 md:grid-cols-2">
                                 <div className="relative aspect-video md:aspect-auto">
                                   <img
-                                    src={cert.image || "/placeholder.svg"}
+                                    src={cert.image || '/placeholder.svg'}
                                     alt={cert.title}
                                     className="w-full h-full object-cover"
                                   />

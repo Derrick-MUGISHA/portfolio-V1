@@ -1,48 +1,70 @@
-"use client"
+'use client';
 
-import { useEffect, useState, use } from "react"
-import Link from "next/link"
-import { motion } from "framer-motion"
-import { ArrowLeft, Calendar, Clock, Tag, Share2, Bookmark, MessageSquare, ThumbsUp } from "lucide-react"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/app/(visitors)/components/ui/card"
-import { Badge } from "@/app/(visitors)/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/app/(visitors)/components/ui/avatar"
-import { Separator } from "@/app/(visitors)/components/ui/separator"
-import AnimatedBackground from "@/app/(visitors)/components/animated-background"
-import { DemoOne } from "@/app/(visitors)/components/Newbg"
+import { useEffect, useState, use } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import {
+  ArrowLeft,
+  Calendar,
+  Clock,
+  Tag,
+  Share2,
+  Bookmark,
+  MessageSquare,
+  ThumbsUp,
+} from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@/app/(visitors)/components/ui/card';
+import { Badge } from '@/app/(visitors)/components/ui/badge';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/app/(visitors)/components/ui/avatar';
+import { Separator } from '@/app/(visitors)/components/ui/separator';
+import AnimatedBackground from '@/app/(visitors)/components/animated-background';
+import { DemoOne } from '@/app/(visitors)/components/Newbg';
 
 interface BlogPost {
-  id: string
-  title: string
-  content: string
-  date: string
-  readTime: string
-  image: string
-  category: string
-  tags: string[]
+  id: string;
+  title: string;
+  content: string;
+  date: string;
+  readTime: string;
+  image: string;
+  category: string;
+  tags: string[];
   author: {
-    name: string
-    avatar: string
-    bio: string
-  }
+    name: string;
+    avatar: string;
+    bio: string;
+  };
 }
 
-export default function BlogPostPage({ params }: { params: Promise<{ id: string }> }) {
-  const [post, setPost] = useState<BlogPost | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [liked, setLiked] = useState(false)
-  const [bookmarked, setBookmarked] = useState(false)
+export default function BlogPostPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const [post, setPost] = useState<BlogPost | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [liked, setLiked] = useState(false);
+  const [bookmarked, setBookmarked] = useState(false);
 
   // Unwrap the params Promise
-  const resolvedParams = use(params)
+  const resolvedParams = use(params);
 
   useEffect(() => {
     // In a real app, you would fetch the post data from an API
     // For this example, we'll use mock data
     const mockPost: BlogPost = {
       id: resolvedParams.id,
-      title: "Building Responsive Web Applications with React and Tailwind CSS",
+      title: 'Building Responsive Web Applications with React and Tailwind CSS',
       content: `
         <p>In today's digital landscape, creating responsive web applications is no longer optional—it's essential. Users access websites from a variety of devices with different screen sizes, from smartphones and tablets to desktop computers and even large displays. A responsive design ensures that your application looks and functions well across all these devices.</p>
         
@@ -148,74 +170,98 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
         
         <p>By following the principles and techniques outlined in this article, you can create web applications that provide a great user experience across all devices.</p>
       `,
-      date: "2023-05-15",
-      readTime: "8 min read",
-      image: "/placeholder.svg?height=600&width=1200&text=React+and+Tailwind",
-      category: "Frontend",
-      tags: ["React", "Tailwind CSS", "Responsive Design", "Web Development", "CSS"],
+      date: '2023-05-15',
+      readTime: '8 min read',
+      image: '/placeholder.svg?height=600&width=1200&text=React+and+Tailwind',
+      category: 'Frontend',
+      tags: [
+        'React',
+        'Tailwind CSS',
+        'Responsive Design',
+        'Web Development',
+        'CSS',
+      ],
       author: {
-        name: "DERRICK MUGISHA",
-        avatar: "https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png",
-        bio: "Full Stack Developer specializing in React and Node.js. Passionate about creating beautiful, responsive web applications.",
+        name: 'DERRICK MUGISHA',
+        avatar:
+          'https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png',
+        bio: 'Full Stack Developer specializing in React and Node.js. Passionate about creating beautiful, responsive web applications.',
       },
-    }
+    };
 
-    setPost(mockPost)
-    setLoading(false)
-  }, [resolvedParams.id])
+    setPost(mockPost);
+    setLoading(false);
+  }, [resolvedParams.id]);
 
   const formatDate = (dateString: string) => {
-    const options: Intl.DateTimeFormatOptions = { year: "numeric", month: "long", day: "numeric" }
-    return new Date(dateString).toLocaleDateString("en-US", options)
-  }
+    const options: Intl.DateTimeFormatOptions = {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    };
+    return new Date(dateString).toLocaleDateString('en-US', options);
+  };
 
   if (loading) {
     return (
       <div className="relative min-h-screen w-full">
-                {/* Full Screen Background */}
-                <div className="fixed inset-0 w-full h-full -z-10">
-                  <DemoOne />
-                </div>
+        {/* Full Screen Background */}
+        <div className="fixed inset-0 w-full h-full -z-10">
+          <DemoOne />
+        </div>
         <div className="container mx-auto px-4 pt-24">
           <div className="flex justify-center items-center h-64">
             <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-white"></div>
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   if (!post) {
     return (
       <div className="relative min-h-screen w-full">
-                {/* Full Screen Background */}
-                <div className="fixed inset-0 w-full h-full -z-10">
-                  <DemoOne />
-                </div>
+        {/* Full Screen Background */}
+        <div className="fixed inset-0 w-full h-full -z-10">
+          <DemoOne />
+        </div>
         <div className="container mx-auto px-4 pt-24">
           <div className="text-center py-12 text-white/70">
-            <h2 className="text-2xl font-bold text-white mb-4">Post Not Found</h2>
-            <p>The blog post you're looking for doesn't exist or has been removed.</p>
-            <Button asChild variant="outline" className="mt-4 text-white border-white/20 hover:bg-white/10">
+            <h2 className="text-2xl font-bold text-white mb-4">
+              Post Not Found
+            </h2>
+            <p>
+              The blog post you're looking for doesn't exist or has been
+              removed.
+            </p>
+            <Button
+              asChild
+              variant="outline"
+              className="mt-4 text-white border-white/20 hover:bg-white/10"
+            >
               <Link href="/blog">Back to Blog</Link>
             </Button>
           </div>
         </div>
       </div>
-    )
+    );
   }
 
   return (
     <div className="relative min-h-screen w-full">
-                {/* Full Screen Background */}
-                <div className="fixed inset-0 w-full h-full -z-10">
-                  <DemoOne />
-                </div>
+      {/* Full Screen Background */}
+      <div className="fixed inset-0 w-full h-full -z-10">
+        <DemoOne />
+      </div>
 
       <main className="pt-24 pb-12">
         <div className="container mx-auto px-4">
           <div className="mb-8">
-            <Button asChild variant="ghost" className="text-white hover:text-white/80 -ml-4">
+            <Button
+              asChild
+              variant="ghost"
+              className="text-white hover:text-white/80 -ml-4"
+            >
               <Link href="/blog" className="flex items-center">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Blog
@@ -231,8 +277,12 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
               className="mb-16"
             >
               <div className="mb-8">
-                <Badge className="mb-4 bg-white/10 text-white hover:bg-white/20">{post.category}</Badge>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">{post.title}</h1>
+                <Badge className="mb-4 bg-white/10 text-white hover:bg-white/20">
+                  {post.category}
+                </Badge>
+                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
+                  {post.title}
+                </h1>
                 <div className="flex items-center space-x-4 text-white/70">
                   <span className="flex items-center">
                     <Calendar className="mr-1 h-4 w-4" />
@@ -246,16 +296,25 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
               </div>
 
               <div className="mb-8 rounded-lg overflow-hidden">
-                <img src={post.image || "/placeholder.svg"} alt={post.title} className="w-full h-auto object-cover" />
+                <img
+                  src={post.image || '/placeholder.svg'}
+                  alt={post.title}
+                  className="w-full h-auto object-cover"
+                />
               </div>
 
               <div className="flex items-center space-x-4 mb-8">
                 <Avatar>
-                  <AvatarImage src={post.author.avatar} alt={post.author.name} />
+                  <AvatarImage
+                    src={post.author.avatar}
+                    alt={post.author.name}
+                  />
                   <AvatarFallback>{post.author.name.charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <div className="font-medium text-white">{post.author.name}</div>
+                  <div className="font-medium text-white">
+                    {post.author.name}
+                  </div>
                   <div className="text-sm text-white/70">{post.author.bio}</div>
                 </div>
               </div>
@@ -266,7 +325,11 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
 
               <div className="flex flex-wrap gap-2 mb-8">
                 {post.tags.map((tag) => (
-                  <Badge key={tag} variant="outline" className="text-white/80 border-white/20">
+                  <Badge
+                    key={tag}
+                    variant="outline"
+                    className="text-white/80 border-white/20"
+                  >
                     <Tag className="mr-1 h-4 w-4" />
                     {tag}
                   </Badge>
@@ -280,13 +343,17 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`flex items-center gap-2 ${liked ? "text-blue-400" : "text-white/70"}`}
+                    className={`flex items-center gap-2 ${liked ? 'text-blue-400' : 'text-white/70'}`}
                     onClick={() => setLiked(!liked)}
                   >
                     <ThumbsUp className="h-4 w-4" />
-                    {liked ? "Liked" : "Like"}
+                    {liked ? 'Liked' : 'Like'}
                   </Button>
-                  <Button variant="ghost" size="sm" className="flex items-center gap-2 text-white/70">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="flex items-center gap-2 text-white/70"
+                  >
                     <MessageSquare className="h-4 w-4" />
                     Comment
                   </Button>
@@ -295,13 +362,17 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
                   <Button
                     variant="ghost"
                     size="sm"
-                    className={`flex items-center gap-2 ${bookmarked ? "text-yellow-400" : "text-white/70"}`}
+                    className={`flex items-center gap-2 ${bookmarked ? 'text-yellow-400' : 'text-white/70'}`}
                     onClick={() => setBookmarked(!bookmarked)}
                   >
                     <Bookmark className="h-4 w-4" />
-                    {bookmarked ? "Saved" : "Save"}
+                    {bookmarked ? 'Saved' : 'Save'}
                   </Button>
-                  <Button variant="ghost" size="sm" className="flex items-center gap-2 text-white/70">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="flex items-center gap-2 text-white/70"
+                  >
                     <Share2 className="h-4 w-4" />
                     Share
                   </Button>
@@ -330,7 +401,9 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
                             <h3 className="font-medium text-white group-hover:text-primary transition-colors">
                               Another Interesting Article Title {i}
                             </h3>
-                            <p className="text-sm text-white/70">{formatDate("2023-06-0" + i)}</p>
+                            <p className="text-sm text-white/70">
+                              {formatDate('2023-06-0' + i)}
+                            </p>
                           </div>
                         </div>
                       </Link>
@@ -343,5 +416,5 @@ export default function BlogPostPage({ params }: { params: Promise<{ id: string 
         </div>
       </main>
     </div>
-  )
+  );
 }

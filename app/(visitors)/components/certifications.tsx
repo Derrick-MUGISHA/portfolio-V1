@@ -1,79 +1,83 @@
-"use client"
+'use client';
 
-import { useState } from "react"
-import { Card, CardContent } from "@/app/(visitors)/components/ui/card"
-import { Badge } from "@/app/(visitors)/components/ui/badge"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { ChevronLeft, ChevronRight, Award, ExternalLink } from "lucide-react"
+import { useState } from 'react';
+import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
+import { Badge } from '@/app/(visitors)/components/ui/badge';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { ChevronLeft, ChevronRight, Award, ExternalLink } from 'lucide-react';
 
 interface Certification {
-  id: string
-  title: string
-  issuer: string
-  date: string
-  image: string
-  link: string
-  skills: string[]
+  id: string;
+  title: string;
+  issuer: string;
+  date: string;
+  image: string;
+  link: string;
+  skills: string[];
 }
 
 const certifications: Certification[] = [
   {
-    id: "cert1",
-    title: "Full Stack Web Development",
-    issuer: "Udacity",
-    date: "2022",
-    image: "/placeholder.svg?height=300&width=500&text=Web+Development+Certificate",
-    link: "https://example.com/cert1",
-    skills: ["JavaScript", "React", "Node.js", "Express", "MongoDB"],
+    id: 'cert1',
+    title: 'Full Stack Web Development',
+    issuer: 'Udacity',
+    date: '2022',
+    image:
+      '/placeholder.svg?height=300&width=500&text=Web+Development+Certificate',
+    link: 'https://example.com/cert1',
+    skills: ['JavaScript', 'React', 'Node.js', 'Express', 'MongoDB'],
   },
   {
-    id: "cert2",
-    title: "Advanced React & Redux",
-    issuer: "Coursera",
-    date: "2021",
-    image: "/placeholder.svg?height=300&width=500&text=React+Certificate",
-    link: "https://example.com/cert2",
-    skills: ["React", "Redux", "React Hooks", "Context API"],
+    id: 'cert2',
+    title: 'Advanced React & Redux',
+    issuer: 'Coursera',
+    date: '2021',
+    image: '/placeholder.svg?height=300&width=500&text=React+Certificate',
+    link: 'https://example.com/cert2',
+    skills: ['React', 'Redux', 'React Hooks', 'Context API'],
   },
   {
-    id: "cert3",
-    title: "Python for Data Science",
-    issuer: "DataCamp",
-    date: "2020",
-    image: "/placeholder.svg?height=300&width=500&text=Python+Certificate",
-    link: "https://example.com/cert3",
-    skills: ["Python", "NumPy", "Pandas", "Matplotlib"],
+    id: 'cert3',
+    title: 'Python for Data Science',
+    issuer: 'DataCamp',
+    date: '2020',
+    image: '/placeholder.svg?height=300&width=500&text=Python+Certificate',
+    link: 'https://example.com/cert3',
+    skills: ['Python', 'NumPy', 'Pandas', 'Matplotlib'],
   },
   {
-    id: "cert4",
-    title: "UI/UX Design Fundamentals",
-    issuer: "Interaction Design Foundation",
-    date: "2021",
-    image: "/placeholder.svg?height=300&width=500&text=UI/UX+Certificate",
-    link: "https://example.com/cert4",
-    skills: ["Figma", "User Research", "Wireframing", "Prototyping"],
+    id: 'cert4',
+    title: 'UI/UX Design Fundamentals',
+    issuer: 'Interaction Design Foundation',
+    date: '2021',
+    image: '/placeholder.svg?height=300&width=500&text=UI/UX+Certificate',
+    link: 'https://example.com/cert4',
+    skills: ['Figma', 'User Research', 'Wireframing', 'Prototyping'],
   },
   {
-    id: "cert5",
-    title: "AWS Certified Developer",
-    issuer: "Amazon Web Services",
-    date: "2022",
-    image: "/placeholder.svg?height=300&width=500&text=AWS+Certificate",
-    link: "https://example.com/cert5",
-    skills: ["AWS", "Lambda", "S3", "DynamoDB", "CloudFormation"],
+    id: 'cert5',
+    title: 'AWS Certified Developer',
+    issuer: 'Amazon Web Services',
+    date: '2022',
+    image: '/placeholder.svg?height=300&width=500&text=AWS+Certificate',
+    link: 'https://example.com/cert5',
+    skills: ['AWS', 'Lambda', 'S3', 'DynamoDB', 'CloudFormation'],
   },
-]
+];
 
 export default function Certifications() {
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [currentIndex, setCurrentIndex] = useState(0);
 
   const nextCertificate = () => {
-    setCurrentIndex((prevIndex) => (prevIndex + 1) % certifications.length)
-  }
+    setCurrentIndex((prevIndex) => (prevIndex + 1) % certifications.length);
+  };
 
   const prevCertificate = () => {
-    setCurrentIndex((prevIndex) => (prevIndex - 1 + certifications.length) % certifications.length)
-  }
+    setCurrentIndex(
+      (prevIndex) =>
+        (prevIndex - 1 + certifications.length) % certifications.length,
+    );
+  };
 
   return (
     <div className="w-full">
@@ -116,25 +120,38 @@ export default function Certifications() {
                   <div className="grid grid-cols-1 md:grid-cols-2">
                     <div className="relative aspect-video md:aspect-auto">
                       <img
-                        src={cert.image || "/placeholder.svg"}
+                        src={cert.image || '/placeholder.svg'}
                         alt={cert.title}
                         className="w-full h-full object-cover"
                       />
                       <div className="absolute top-2 right-2">
-                        <Badge variant="secondary" className="bg-black/50 text-white">
+                        <Badge
+                          variant="secondary"
+                          className="bg-black/50 text-white"
+                        >
                           {cert.date}
                         </Badge>
                       </div>
                     </div>
                     <div className="p-6 flex flex-col">
-                      <h3 className="text-xl font-bold text-white mb-1">{cert.title}</h3>
-                      <p className="text-white/70 mb-4">Issued by {cert.issuer}</p>
+                      <h3 className="text-xl font-bold text-white mb-1">
+                        {cert.title}
+                      </h3>
+                      <p className="text-white/70 mb-4">
+                        Issued by {cert.issuer}
+                      </p>
 
                       <div className="mb-4">
-                        <h4 className="text-sm font-medium text-white/70 mb-2">Skills</h4>
+                        <h4 className="text-sm font-medium text-white/70 mb-2">
+                          Skills
+                        </h4>
                         <div className="flex flex-wrap gap-2">
                           {cert.skills.map((skill) => (
-                            <Badge key={skill} variant="outline" className="bg-white/10">
+                            <Badge
+                              key={skill}
+                              variant="outline"
+                              className="bg-white/10"
+                            >
                               {skill}
                             </Badge>
                           ))}
@@ -142,8 +159,17 @@ export default function Certifications() {
                       </div>
 
                       <div className="mt-auto">
-                        <Button asChild variant="outline" size="sm" className="gap-2">
-                          <a href={cert.link} target="_blank" rel="noopener noreferrer">
+                        <Button
+                          asChild
+                          variant="outline"
+                          size="sm"
+                          className="gap-2"
+                        >
+                          <a
+                            href={cert.link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
                             <ExternalLink className="h-4 w-4" />
                             View Certificate
                           </a>
@@ -163,12 +189,11 @@ export default function Certifications() {
           <button
             key={index}
             onClick={() => setCurrentIndex(index)}
-            className={`w-2 h-2 rounded-full transition-all ${currentIndex === index ? "bg-white w-6" : "bg-white/30"}`}
+            className={`w-2 h-2 rounded-full transition-all ${currentIndex === index ? 'bg-white w-6' : 'bg-white/30'}`}
             aria-label={`Go to certificate ${index + 1}`}
           />
         ))}
       </div>
     </div>
-  )
+  );
 }
-

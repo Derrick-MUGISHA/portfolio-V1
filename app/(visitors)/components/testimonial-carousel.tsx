@@ -1,45 +1,49 @@
-"use client";
+'use client';
 
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Quote, Star } from "lucide-react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/app/(visitors)/components/ui/avatar";
+import { useState, useEffect, useCallback } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from '@/app/(visitors)/components/ui/avatar';
 
 const testimonials = [
   {
     id: 1,
-    name: "KENT",
-    role: "Full Stack Developer, Vidaripay",
-    image: "/placeholder.svg?height=100&width=100",
+    name: 'KENT',
+    role: 'Full Stack Developer, Vidaripay',
+    image: '/placeholder.svg?height=100&width=100',
     content:
-      "Working with Derrick was an absolute pleasure. His technical expertise and attention to detail resulted in a product that exceeded our expectations. He was communicative throughout the entire process and delivered on time.",
+      'Working with Derrick was an absolute pleasure. His technical expertise and attention to detail resulted in a product that exceeded our expectations. He was communicative throughout the entire process and delivered on time.',
     rating: 5,
   },
   {
     id: 2,
-    name: "Kevin",
-    role: "Product Manager, Vidaripay",
-    image: "/placeholder.svg?height=100&width=100",
+    name: 'Kevin',
+    role: 'Product Manager, Vidaripay',
+    image: '/placeholder.svg?height=100&width=100',
     content:
       "Derrick's ability to understand our business needs and translate them into elegant technical solutions was impressive. He's not just a developer, but a true problem solver who adds value to any project.",
     rating: 5,
   },
   {
     id: 3,
-    name: "Eric Hirwa",
-    role: "Full Stack Developer, Sonarwa Insurance",
-    image: "/placeholder.svg?height=100&width=100",
+    name: 'Eric Hirwa',
+    role: 'Full Stack Developer, Sonarwa Insurance',
+    image: '/placeholder.svg?height=100&width=100',
     content:
-      "We worked with Derrick to rebuild our company website and the results were outstanding. His technical skills combined with an eye for design created a website that perfectly represents our brand.",
+      'We worked with Derrick to rebuild our company website and the results were outstanding. His technical skills combined with an eye for design created a website that perfectly represents our brand.',
     rating: 5,
   },
   {
     id: 4,
-    name: "David Wilson",
-    role: "CTO, FinTech Solutions",
-    image: "/placeholder.svg?height=100&width=100",
+    name: 'David Wilson',
+    role: 'CTO, FinTech Solutions',
+    image: '/placeholder.svg?height=100&width=100',
     content:
-      "Derrick helped us develop a complex financial application with strict security requirements. His code quality and attention to security best practices were exceptional. Highly recommended.",
+      'Derrick helped us develop a complex financial application with strict security requirements. His code quality and attention to security best practices were exceptional. Highly recommended.',
     rating: 5,
   },
 ];
@@ -116,19 +120,29 @@ export default function TestimonialCarousel() {
                 <Avatar className="h-11 w-11 ring-2 ring-border">
                   <AvatarImage src={t.image} alt={t.name} />
                   <AvatarFallback className="bg-muted text-foreground text-sm font-semibold">
-                    {t.name.split(" ").map((n) => n[0]).join("")}
+                    {t.name
+                      .split(' ')
+                      .map((n) => n[0])
+                      .join('')}
                   </AvatarFallback>
                 </Avatar>
 
                 <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-bold text-foreground truncate">{t.name}</h4>
-                  <p className="text-xs text-muted-foreground truncate">{t.role}</p>
+                  <h4 className="text-sm font-bold text-foreground truncate">
+                    {t.name}
+                  </h4>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {t.role}
+                  </p>
                 </div>
 
                 {/* Stars */}
                 <div className="flex gap-0.5 shrink-0">
                   {Array.from({ length: t.rating }).map((_, i) => (
-                    <Star key={i} className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
+                    <Star
+                      key={i}
+                      className="h-3.5 w-3.5 text-amber-400 fill-amber-400"
+                    />
                   ))}
                 </div>
               </div>
@@ -155,12 +169,15 @@ export default function TestimonialCarousel() {
           {testimonials.map((_, i) => (
             <button
               key={i}
-              onClick={() => { setDirection(i > current ? 1 : -1); setCurrent(i); }}
+              onClick={() => {
+                setDirection(i > current ? 1 : -1);
+                setCurrent(i);
+              }}
               aria-label={`Go to testimonial ${i + 1}`}
               className={`rounded-full transition-all duration-300 ${
                 i === current
-                  ? "w-5 h-2 bg-foreground"
-                  : "w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/60"
+                  ? 'w-5 h-2 bg-foreground'
+                  : 'w-2 h-2 bg-muted-foreground/30 hover:bg-muted-foreground/60'
               }`}
             />
           ))}
