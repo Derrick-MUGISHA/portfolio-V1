@@ -1,10 +1,10 @@
-"use client";
+'use client';
 
-import type React from "react";
+import type React from 'react';
 
-import { useState } from "react";
-import Link from "next/link";
-import { motion } from "framer-motion";
+import { useState } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
 import {
   ArrowLeft,
   Send,
@@ -16,11 +16,11 @@ import {
   Smartphone,
   Cpu,
   Cloud,
-} from "lucide-react";
-import { Button } from "@/app/(visitors)/components/ui/button";
-import { Input } from "@/app/(visitors)/components/ui/input";
-import { Textarea } from "@/app/(visitors)/components/ui/textarea";
-import { useToast } from "@/app/(visitors)/components/ui/use-toast";
+} from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import { Textarea } from '@/app/(visitors)/components/ui/textarea';
+import { useToast } from '@/app/(visitors)/components/ui/use-toast';
 import {
   Card,
   CardContent,
@@ -28,25 +28,25 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/app/(visitors)/components/ui/card";
-import AnimatedBackground from "@/app/(visitors)/components/animated-background";
-import { DemoOne } from "@/app/(visitors)/components/Newbg";
+} from '@/app/(visitors)/components/ui/card';
+import AnimatedBackground from '@/app/(visitors)/components/animated-background';
+import { DemoOne } from '@/app/(visitors)/components/Newbg';
 
 export default function ServicesPage() {
   const { toast } = useToast();
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    service: "",
-    message: "",
+    name: '',
+    email: '',
+    service: '',
+    message: '',
   });
   const [loading, setLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState('');
 
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    >,
   ) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -55,7 +55,7 @@ export default function ServicesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setSuccessMessage("");
+    setSuccessMessage('');
 
     try {
       // Send data to API route
@@ -69,8 +69,8 @@ export default function ServicesPage() {
           email: formData.email,
           subject: `Service Inquiry: ${formData.service}`,
           message: formData.message,
-          to: "derrickmugisha169@gmail.com", // The recipient email
-          type: "service-inquiry" // Helps identify the form type
+          to: 'derrickmugisha169@gmail.com', // The recipient email
+          type: 'service-inquiry', // Helps identify the form type
         }),
       });
 
@@ -78,35 +78,36 @@ export default function ServicesPage() {
 
       if (response.ok) {
         // Set success messages with green notification
-        setSuccessMessage("Email successfully sent to Derrick!");
-        
+        setSuccessMessage('Email successfully sent to Derrick!');
+
         toast({
-          title: "Inquiry sent!",
-          description: "Thank you for your interest. I'll get back to you soon about your project.",
-          variant: "default", // Using default variant
+          title: 'Inquiry sent!',
+          description:
+            "Thank you for your interest. I'll get back to you soon about your project.",
+          variant: 'default', // Using default variant
         });
-        
+
         // Reset form after successful submission
         setFormData({
-          name: "",
-          email: "",
-          service: "",
-          message: "",
+          name: '',
+          email: '',
+          service: '',
+          message: '',
         });
       } else {
         toast({
-          title: "Error sending inquiry",
-          description: data.error || "Something went wrong. Please try again.",
-          variant: "destructive"
+          title: 'Error sending inquiry',
+          description: data.error || 'Something went wrong. Please try again.',
+          variant: 'destructive',
         });
       }
     } catch (error) {
       toast({
-        title: "Error sending inquiry",
-        description: "An unexpected error occurred. Please try again later.",
-        variant: "destructive"
+        title: 'Error sending inquiry',
+        description: 'An unexpected error occurred. Please try again later.',
+        variant: 'destructive',
       });
-      console.error("Error sending email:", error);
+      console.error('Error sending email:', error);
     } finally {
       setLoading(false);
     }
@@ -114,125 +115,125 @@ export default function ServicesPage() {
 
   const services = [
     {
-      title: "Frontend Development",
+      title: 'Frontend Development',
       description:
-        "Creating responsive, modern, and interactive user interfaces with React, Next.js, and Three.js.",
+        'Creating responsive, modern, and interactive user interfaces with React, Next.js, and Three.js.',
       icon: <Code className="h-10 w-10 text-blue-400" />,
       features: [
-        "Responsive web design",
-        "Interactive 3D experiences",
-        "Single page applications",
-        "Progressive web apps",
-        "Animations and transitions",
+        'Responsive web design',
+        'Interactive 3D experiences',
+        'Single page applications',
+        'Progressive web apps',
+        'Animations and transitions',
       ],
-      color: "from-blue-500/20 to-purple-500/20",
+      color: 'from-blue-500/20 to-purple-500/20',
     },
     {
-      title: "Backend Development",
+      title: 'Backend Development',
       description:
-        "Building robust, scalable, and secure server-side applications with Node.js and various databases.",
+        'Building robust, scalable, and secure server-side applications with Node.js and various databases.',
       icon: <Server className="h-10 w-10 text-green-400" />,
       features: [
-        "RESTful API development",
-        "GraphQL implementation",
-        "Authentication & authorization",
-        "Database design",
-        "Performance optimization",
+        'RESTful API development',
+        'GraphQL implementation',
+        'Authentication & authorization',
+        'Database design',
+        'Performance optimization',
       ],
-      color: "from-green-500/20 to-teal-500/20",
+      color: 'from-green-500/20 to-teal-500/20',
     },
     {
-      title: "UI/UX Design",
+      title: 'UI/UX Design',
       description:
-        "Designing intuitive and engaging user interfaces and experiences that delight users and achieve business goals.",
+        'Designing intuitive and engaging user interfaces and experiences that delight users and achieve business goals.',
       icon: <Palette className="h-10 w-10 text-pink-400" />,
       features: [
-        "User research",
-        "Wireframing & prototyping",
-        "Visual design",
-        "Usability testing",
-        "Design systems",
+        'User research',
+        'Wireframing & prototyping',
+        'Visual design',
+        'Usability testing',
+        'Design systems',
       ],
-      color: "from-pink-500/20 to-red-500/20",
+      color: 'from-pink-500/20 to-red-500/20',
     },
     {
-      title: "Database Design",
+      title: 'Database Design',
       description:
-        "Creating efficient and secure database structures for optimal data management and retrieval.",
+        'Creating efficient and secure database structures for optimal data management and retrieval.',
       icon: <Database className="h-10 w-10 text-yellow-400" />,
       features: [
-        "Schema design",
-        "Data modeling",
-        "Query optimization",
-        "Migration strategies",
-        "NoSQL & SQL databases",
+        'Schema design',
+        'Data modeling',
+        'Query optimization',
+        'Migration strategies',
+        'NoSQL & SQL databases',
       ],
-      color: "from-yellow-500/20 to-orange-500/20",
+      color: 'from-yellow-500/20 to-orange-500/20',
     },
     {
-      title: "Web Performance",
+      title: 'Web Performance',
       description:
-        "Optimizing websites and applications for speed, efficiency, and better user experience.",
+        'Optimizing websites and applications for speed, efficiency, and better user experience.',
       icon: <Globe className="h-10 w-10 text-cyan-400" />,
       features: [
-        "Performance auditing",
-        "Load time optimization",
-        "Code splitting",
-        "Asset optimization",
-        "Caching strategies",
+        'Performance auditing',
+        'Load time optimization',
+        'Code splitting',
+        'Asset optimization',
+        'Caching strategies',
       ],
-      color: "from-cyan-500/20 to-blue-500/20",
+      color: 'from-cyan-500/20 to-blue-500/20',
     },
     {
-      title: "Mobile Development",
+      title: 'Mobile Development',
       description:
-        "Building native and cross-platform mobile applications for iOS and Android.",
+        'Building native and cross-platform mobile applications for iOS and Android.',
       icon: <Smartphone className="h-10 w-10 text-violet-400" />,
       features: [
-        "React Native development",
-        "Progressive web apps",
-        "Mobile-first design",
-        "App store deployment",
-        "Push notifications",
+        'React Native development',
+        'Progressive web apps',
+        'Mobile-first design',
+        'App store deployment',
+        'Push notifications',
       ],
-      color: "from-violet-500/20 to-purple-500/20",
+      color: 'from-violet-500/20 to-purple-500/20',
     },
     {
-      title: "System Architecture",
+      title: 'System Architecture',
       description:
-        "Designing scalable and maintainable system architectures for complex applications.",
+        'Designing scalable and maintainable system architectures for complex applications.',
       icon: <Cpu className="h-10 w-10 text-red-400" />,
       features: [
-        "Microservices design",
-        "Serverless architecture",
-        "Distributed systems",
-        "High availability systems",
-        "Scalability planning",
+        'Microservices design',
+        'Serverless architecture',
+        'Distributed systems',
+        'High availability systems',
+        'Scalability planning',
       ],
-      color: "from-red-500/20 to-orange-500/20",
+      color: 'from-red-500/20 to-orange-500/20',
     },
     {
-      title: "Cloud Services",
+      title: 'Cloud Services',
       description:
-        "Deploying and managing applications on cloud platforms like AWS, Azure, and Google Cloud.",
+        'Deploying and managing applications on cloud platforms like AWS, Azure, and Google Cloud.',
       icon: <Cloud className="h-10 w-10 text-indigo-400" />,
       features: [
-        "Cloud migration",
-        "Infrastructure as code",
-        "Serverless deployment",
-        "CI/CD pipelines",
-        "Cost optimization",
+        'Cloud migration',
+        'Infrastructure as code',
+        'Serverless deployment',
+        'CI/CD pipelines',
+        'Cost optimization',
       ],
-      color: "from-indigo-500/20 to-blue-500/20",
+      color: 'from-indigo-500/20 to-blue-500/20',
     },
   ];
 
   return (
     <div className="relative min-h-screen w-full">
-          {/* Full Screen Background */}
-          <div className="fixed inset-0 w-full h-full -z-10">
-            <DemoOne />
-          </div>
+      {/* Full Screen Background */}
+      <div className="fixed inset-0 w-full h-full -z-10">
+        <DemoOne />
+      </div>
 
       <main className="pt-24 pb-12">
         <div className="container mx-auto px-4">
@@ -322,7 +323,10 @@ export default function ServicesPage() {
                           className="flex items-center justify-center"
                           onClick={() => {
                             // Pre-select the service in the form when clicking this button
-                            setFormData(prev => ({...prev, service: service.title}));
+                            setFormData((prev) => ({
+                              ...prev,
+                              service: service.title,
+                            }));
                           }}
                         >
                           Inquire About This Service
@@ -353,11 +357,11 @@ export default function ServicesPage() {
                 {/* Success messages notification */}
                 {successMessage && (
                   <div className="mb-6 p-4 bg-green-500/20 border border-green-500/30 rounded-md flex items-center">
-                    <svg 
-                      xmlns="http://www.w3.org/2000/svg" 
-                      width="20" 
-                      height="20" 
-                      viewBox="0 0 24 24" 
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
                       strokeWidth="2"
@@ -530,32 +534,32 @@ export default function ServicesPage() {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
               {[
                 {
-                  step: "01",
-                  title: "Discovery",
+                  step: '01',
+                  title: 'Discovery',
                   description:
-                    "Understanding your requirements, goals, and vision for the project.",
-                  icon: "🔍",
+                    'Understanding your requirements, goals, and vision for the project.',
+                  icon: '🔍',
                 },
                 {
-                  step: "02",
-                  title: "Planning",
+                  step: '02',
+                  title: 'Planning',
                   description:
-                    "Creating a detailed roadmap and technical specifications for implementation.",
-                  icon: "📝",
+                    'Creating a detailed roadmap and technical specifications for implementation.',
+                  icon: '📝',
                 },
                 {
-                  step: "03",
-                  title: "Development",
+                  step: '03',
+                  title: 'Development',
                   description:
-                    "Building the solution with regular updates and feedback integration.",
-                  icon: "💻",
+                    'Building the solution with regular updates and feedback integration.',
+                  icon: '💻',
                 },
                 {
-                  step: "04",
-                  title: "Delivery",
+                  step: '04',
+                  title: 'Delivery',
                   description:
-                    "Final testing, deployment, and knowledge transfer to ensure success.",
-                  icon: "🚀",
+                    'Final testing, deployment, and knowledge transfer to ensure success.',
+                  icon: '🚀',
                 },
               ].map((item, index) => (
                 <motion.div

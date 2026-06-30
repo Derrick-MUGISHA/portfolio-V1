@@ -1,13 +1,13 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import Image from "next/image";
-import { useMemo } from "react";
-import { ArrowLeft, Github, ExternalLink } from "lucide-react";
-import { Button } from "@/app/(visitors)/components/ui/button";
+import Link from 'next/link';
+import Image from 'next/image';
+import { useMemo } from 'react';
+import { ArrowLeft, Github, ExternalLink } from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
 
 // 🟢 Move your featuredProjects array into a shared file
-import { featuredProjects } from "@/lib/projects"; 
+import { featuredProjects } from '@/lib/projects';
 
 export default function ProjectPage({ params }: { params: { id: string } }) {
   const { id } = params;
@@ -15,7 +15,7 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
   // Find the project based on ID
   const project = useMemo(
     () => featuredProjects.find((p) => p.id === id),
-    [id]
+    [id],
   );
 
   if (!project) {
@@ -55,7 +55,7 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
           {/* Hero Image */}
           <div className="overflow-hidden rounded-lg border">
             <Image
-              src={project.image || "/placeholder.svg"}
+              src={project.image || '/placeholder.svg'}
               width={1200}
               height={600}
               alt={project.title}
@@ -69,9 +69,7 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
             <div className="space-y-8">
               <div className="space-y-4">
                 <h2 className="text-2xl font-bold">Project Overview</h2>
-                <p className="text-muted-foreground">
-                  {project.description}
-                </p>
+                <p className="text-muted-foreground">{project.description}</p>
               </div>
 
               <div className="space-y-4">

@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { Button } from "@/app/(visitors)/components/ui/button";
-import { ArrowRight, Sparkles } from "lucide-react";
+import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function ContactCTASection() {
   const prefersReducedMotion = useReducedMotion();
@@ -14,24 +14,27 @@ export default function ContactCTASection() {
 
       {/* Decorative orbs */}
       {!prefersReducedMotion && (
-        <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+        <div
+          className="absolute inset-0 overflow-hidden pointer-events-none"
+          aria-hidden
+        >
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-violet-500/5 dark:bg-violet-500/8 blur-3xl" />
         </div>
       )}
 
       <div className="container mx-auto px-4 relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-80px" }}
-          transition={{ duration: 0.7 }}
+          viewport={{ once: true, margin: '-80px' }}
+          transition={{ duration: 0.5 }}
           className="max-w-2xl mx-auto text-center"
         >
           <motion.div
-            initial={{ scale: 0.7, opacity: 0 }}
+            initial={{ scale: 0.8, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ type: "spring", stiffness: 200, delay: 0.1 }}
+            transition={{ duration: 0.35, delay: 0.1 }}
             className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6 text-sm text-muted-foreground"
           >
             <Sparkles className="h-4 w-4 text-violet-500" />
@@ -39,7 +42,7 @@ export default function ContactCTASection() {
           </motion.div>
 
           <h2 className="text-3xl md:text-5xl font-black mb-4 tracking-tight text-foreground">
-            Ready to Start Your{" "}
+            Ready to Start Your{' '}
             <span className="gradient-text-accent">Project?</span>
           </h2>
 
@@ -52,16 +55,13 @@ export default function ContactCTASection() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.3 }}
+            transition={{ duration: 0.4, delay: 0.25 }}
             className="font-mono text-xs text-cyan-500 dark:text-cyan-400 mb-10"
           >
             await project.start(yourIdea);
           </motion.p>
 
-          <motion.div
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.97 }}
-          >
+          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
             <Button
               asChild
               size="lg"
