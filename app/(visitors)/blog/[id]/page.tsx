@@ -27,8 +27,8 @@ import {
   AvatarImage,
 } from '@/app/(visitors)/components/ui/avatar';
 import { Separator } from '@/app/(visitors)/components/ui/separator';
-import AnimatedBackground from '@/app/(visitors)/components/animated-background';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 interface BlogPost {
   id: string;
@@ -415,6 +415,7 @@ export default function BlogPostPage({
           </div>
         </div>
       </main>
+      <FooterSection />
     </div>
   );
 }

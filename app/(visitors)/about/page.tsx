@@ -23,8 +23,8 @@ import {
   TabsTrigger,
 } from '@/app/(visitors)/components/ui/tabs';
 import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
-import AnimatedBackground from '@/app/(visitors)/components/animated-background';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 export default function AboutPage() {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -546,6 +546,7 @@ export default function AboutPage() {
           </div>
         </div>
       </main>
+      <FooterSection />
     </div>
   );
 }

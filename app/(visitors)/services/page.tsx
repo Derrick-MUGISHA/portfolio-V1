@@ -29,8 +29,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/app/(visitors)/components/ui/card';
-import AnimatedBackground from '@/app/(visitors)/components/animated-background';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 export default function ServicesPage() {
   const { toast } = useToast();
@@ -598,6 +598,7 @@ export default function ServicesPage() {
           </div>
         </div>
       </main>
+      <FooterSection />
     </div>
   );
 }

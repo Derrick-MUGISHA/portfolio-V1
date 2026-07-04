@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -503,6 +504,7 @@ export default function WorkPage() {
           </div>
         </div>
       </main>
+      <FooterSection />
     </div>
   );
 }
