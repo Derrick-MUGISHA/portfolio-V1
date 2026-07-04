@@ -17,8 +17,8 @@ import { Button } from '@/app/(visitors)/components/ui/button';
 import { Input } from '@/app/(visitors)/components/ui/input';
 import { Textarea } from '@/app/(visitors)/components/ui/textarea';
 import { useToast } from '@/app/(visitors)/components/ui/use-toast';
-import AnimatedBackground from '@/app/(visitors)/components/animated-background';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -391,13 +391,7 @@ export default function ContactPage() {
         </div>
       </main>
 
-      <footer className="py-8 bg-black/90 backdrop-blur-md border-t border-white/10">
-        <div className="container mx-auto px-4 text-center">
-          <p className="text-white/70">
-            © {new Date().getFullYear()} DERRICK MUGISHA. All rights reserved.
-          </p>
-        </div>
-      </footer>
+      <FooterSection />
     </div>
   );
 }

@@ -15,8 +15,8 @@ import {
 } from '@/app/(visitors)/components/ui/card';
 import { Badge } from '@/app/(visitors)/components/ui/badge';
 import { Input } from '@/app/(visitors)/components/ui/input';
-import AnimatedBackground from '@/app/(visitors)/components/animated-background';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 interface BlogPost {
   id: string;
@@ -367,6 +367,7 @@ export default function BlogPage() {
           </div>
         </div>
       </main>
+      <FooterSection />
     </div>
   );
 }
