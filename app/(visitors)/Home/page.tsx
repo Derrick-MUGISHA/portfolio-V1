@@ -1,6 +1,7 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import Hero from '../components/Home/Hero';
+import FooterSection from '../components/sections/FooterSection';
 
 export const metadata: Metadata = {
   title:
@@ -52,6 +53,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero />
+      <FooterSection />
     </>
   );
 }
