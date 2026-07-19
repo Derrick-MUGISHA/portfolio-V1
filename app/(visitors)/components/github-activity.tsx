@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatDistanceToNow } from 'date-fns';
-import { Github, Star, GitFork, Calendar, Clock, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Github, Star, GitFork, Calendar, Clock, GitBranch, ArrowUpRight } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -21,20 +22,81 @@ interface GitHubActivityProps {
   data: GitHubData | null;
 }
 
+// Monochrome card styling — black / dark gray / light gray only
+const CARD_STYLE = {
+  chip: 'bg-secondary/60 border-border/60 text-muted-foreground group-hover:text-foreground',
+  badge: 'bg-secondary/50 border border-border/50 text-muted-foreground',
+  card: 'hover:border-foreground/25 hover:shadow-black/20',
+  bar: 'from-foreground/30',
+};
+
 export default function GitHubActivity({ data }: GitHubActivityProps) {
   const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const scroll = (dir: 'left' | 'right') => {
-    const el = scrollRef.current;
-    if (!el) return;
-    el.scrollBy({ left: dir === 'right' ? 300 : -300, behavior: 'smooth' });
-  };
+  // GSAP — staggered scroll entrance + interactive 3D tilt on each card
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !data) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-repo-card]'));
+    const cleanups: Array<() => void> = [];
+
+    const ctx = gsap.context(() => {
+      if (!reduceMotion) {
+        gsap.fromTo(
+          cards,
+          { autoAlpha: 0, y: 36 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            stagger: 0.08,
+            scrollTrigger: { trigger: grid, start: 'top 85%' },
+          },
+        );
+      }
+
+      cards.forEach((card) => {
+        if (reduceMotion) return;
+        const handleMove = (e: PointerEvent) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width - 0.5;
+          const py = (e.clientY - rect.top) / rect.height - 0.5;
+          gsap.to(card, {
+            rotateY: px * 8,
+            rotateX: -py * 8,
+            transformPerspective: 900,
+            scale: 1.02,
+            duration: 0.4,
+            ease: 'power2.out',
+          });
+        };
+        const handleLeave = () => {
+          gsap.to(card, { rotateX: 0, rotateY: 0, scale: 1, duration: 0.6, ease: 'power3.out' });
+        };
+        card.addEventListener('pointermove', handleMove);
+        card.addEventListener('pointerleave', handleLeave);
+        cleanups.push(() => {
+          card.removeEventListener('pointermove', handleMove);
+          card.removeEventListener('pointerleave', handleLeave);
+        });
+      });
+    }, grid);
+
+    return () => {
+      cleanups.forEach((fn) => fn());
+      ctx.revert();
+    };
+  }, [data]);
 
   const isDark = mounted && (theme === 'dark' || resolvedTheme === 'dark');
 
@@ -55,13 +117,13 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
       {/* 1. Contributions Calendar First */}
       <div>
         <div className="flex items-center gap-2 mb-6">
-          <Calendar className="h-5 w-5 text-emerald-500" />
+          <Calendar className="h-5 w-5 text-muted-foreground" />
           <h3 className="text-2xl font-bold">GitHub Contributions</h3>
         </div>
 
         <Card className="bg-card/40 backdrop-blur-sm border-border overflow-hidden">
-          <CardContent className="p-4 sm:p-6 flex justify-center overflow-x-auto">
-            <div className="min-w-fit">
+          <CardContent className="p-4 sm:p-6 overflow-x-auto min-h-[210px]">
+            <div className="w-full min-w-[640px] [&_svg]:w-full [&_svg]:h-auto">
               {mounted && (
                 <GitHubCalendar
                   username={data.username}
@@ -76,99 +138,87 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
         </Card>
       </div>
 
-      {/* 2. Top Repositories — horizontal scroll */}
+      {/* 2. Top Repositories — full-width grid */}
       <div>
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2">
-            <Github className="h-5 w-5 text-muted-foreground" />
-            <h3 className="text-2xl font-bold">Top Repositories</h3>
-          </div>
-          {/* Scroll arrows */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => scroll('left')}
-              className="w-8 h-8 rounded-full glass flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Scroll left"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => scroll('right')}
-              className="w-8 h-8 rounded-full glass flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Scroll right"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          </div>
+        <div className="flex items-center gap-2 mb-6">
+          <Github className="h-5 w-5 text-muted-foreground" />
+          <h3 className="text-2xl font-bold">Top Repositories</h3>
         </div>
 
-        {/* Horizontal scroll container */}
-        <div
-          ref={scrollRef}
-          className="flex gap-4 overflow-x-auto pb-3 snap-x snap-mandatory scroll-smooth"
-          style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-        >
-          <style>{`.hide-scroll::-webkit-scrollbar { display: none; }`}</style>
-          {data.repositories.slice(0, 9).map((repo, index) => (
-            <motion.div
-              key={repo.id}
-              initial={{ opacity: 0, x: 30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.06 }}
-              className="flex-shrink-0 w-72 snap-start"
-            >
-              <Card className="h-full bg-card/40 backdrop-blur-sm border-border hover:bg-muted/50 hover:border-border/80 transition-all flex flex-col group">
-                <CardHeader className="pb-2">
-                  <CardTitle className="flex items-center text-base">
-                    <Github className="mr-2 h-4 w-4 shrink-0 text-muted-foreground group-hover:text-foreground transition-colors" />
-                    <a
-                      href={repo.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:underline hover:text-primary transition-colors line-clamp-1 text-sm font-semibold"
-                    >
-                      {repo.name}
-                    </a>
-                  </CardTitle>
-                  <CardDescription className="line-clamp-2 text-xs mt-1.5 min-h-[32px]">
-                    {repo.description || 'No description provided'}
-                  </CardDescription>
-                </CardHeader>
+        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" style={{ perspective: 1200 }}>
+          {data.repositories.slice(0, 3).map((repo) => {
+            const accent = CARD_STYLE;
+            return (
+              <div key={repo.id} data-repo-card className="will-change-transform">
+                <a
+                  href={repo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="block h-full group"
+                  aria-label={`${repo.name} on GitHub`}
+                >
+                  <Card className={`relative h-full overflow-hidden bg-card/40 backdrop-blur-sm border-border hover:shadow-lg transition-colors duration-300 flex flex-col ${accent.card}`}>
+                    {/* Accent top bar */}
+                    <span
+                      className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.bar} to-transparent opacity-60 group-hover:opacity-100 transition-opacity`}
+                    />
+                    <CardHeader className="pb-3">
+                      <CardTitle className="flex items-start justify-between gap-2 text-base">
+                        <span className="flex items-center gap-2 min-w-0">
+                          <span className={`w-9 h-9 shrink-0 rounded-lg border flex items-center justify-center ${accent.chip}`}>
+                            <Github className="h-4 w-4" />
+                          </span>
+                          <span className="font-semibold truncate">
+                            {repo.name}
+                          </span>
+                        </span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-muted-foreground/50 opacity-0 group-hover:opacity-100 group-hover:text-foreground transition-all" />
+                      </CardTitle>
+                      <CardDescription className="line-clamp-3 text-sm leading-relaxed mt-2 min-h-[60px]">
+                        {repo.description || 'No description provided'}
+                      </CardDescription>
+                    </CardHeader>
 
-                <CardContent className="flex-grow pb-2">
-                  <div className="flex flex-wrap gap-1.5">
-                    {repo.topics.slice(0, 3).map((topic) => (
-                      <Badge key={topic} variant="secondary" className="bg-secondary/50 text-[10px] px-1.5 py-0">
-                        {topic}
-                      </Badge>
-                    ))}
-                    {repo.topics.length > 3 && (
-                      <Badge variant="secondary" className="bg-secondary/50 text-[10px] px-1.5 py-0">
-                        +{repo.topics.length - 3}
-                      </Badge>
-                    )}
-                  </div>
-                </CardContent>
+                    <CardContent className="flex-grow pb-3">
+                      <div className="flex flex-wrap gap-1.5">
+                        {repo.topics.slice(0, 4).map((topic) => (
+                          <Badge key={topic} variant="secondary" className={`text-[11px] px-2 py-0.5 font-normal ${accent.badge}`}>
+                            {topic}
+                          </Badge>
+                        ))}
+                        {repo.topics.length > 4 && (
+                          <Badge variant="secondary" className={`text-[11px] px-2 py-0.5 font-normal ${accent.badge}`}>
+                            +{repo.topics.length - 4}
+                          </Badge>
+                        )}
+                      </div>
+                    </CardContent>
 
-                <CardFooter className="flex items-center justify-between border-t border-border/50 pt-3 mt-auto">
-                  <div className="flex items-center text-muted-foreground text-xs gap-3">
-                    <div className="flex items-center gap-1 font-medium">
-                      <Star className="h-3 w-3 text-amber-500" />
-                      {repo.stars}
-                    </div>
-                    <div className="flex items-center gap-1 font-medium">
-                      <GitFork className="h-3 w-3" />
-                      {repo.forks}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1 text-[11px] text-muted-foreground/70">
-                    <Clock className="h-3 w-3" />
-                    {formatDistanceToNow(new Date(repo.updatedAt))} ago
-                  </div>
-                </CardFooter>
-              </Card>
-            </motion.div>
-          ))}
+                    <CardFooter className="flex items-center justify-between border-t border-border/50 pt-3 mt-auto">
+                      <div className="flex items-center text-muted-foreground text-xs gap-4">
+                        <span className="flex items-center gap-1.5 font-medium" title="Stars">
+                          <Star className="h-3.5 w-3.5" />
+                          {repo.stars}
+                        </span>
+                        <span className="flex items-center gap-1.5 font-medium" title="Forks">
+                          <GitFork className="h-3.5 w-3.5" />
+                          {repo.forks}
+                        </span>
+                        <span className="hidden xl:flex items-center gap-1.5" title="Default branch">
+                          <GitBranch className="h-3.5 w-3.5" />
+                          {repo.defaultBranch}
+                        </span>
+                      </div>
+                      <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground/70">
+                        <Clock className="h-3.5 w-3.5" />
+                        {formatDistanceToNow(new Date(repo.updatedAt))} ago
+                      </span>
+                    </CardFooter>
+                  </Card>
+                </a>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/app/(visitors)/components/ui/button';
+import { InteractiveGridPattern } from '@/components/ui/interactive-grid-pattern';
 import { ArrowRight, Sparkles } from 'lucide-react';
 
 export default function ContactCTASection() {
@@ -12,13 +13,22 @@ export default function ContactCTASection() {
     <section className="py-24 relative overflow-hidden">
       <div className="absolute inset-0 bg-background/70 backdrop-blur-md" />
 
+      {/* Interactive grid background — fades toward the edges */}
+      <InteractiveGridPattern
+        width={44}
+        height={44}
+        squares={[44, 14]}
+        className="absolute inset-0 h-full w-full border-none [mask-image:radial-gradient(600px_circle_at_center,white,transparent)]"
+        squaresClassName="stroke-foreground/10 hover:fill-foreground/15"
+      />
+
       {/* Decorative orbs */}
       {!prefersReducedMotion && (
         <div
           className="absolute inset-0 overflow-hidden pointer-events-none"
           aria-hidden
         >
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-violet-500/5 dark:bg-violet-500/8 blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-foreground/5 blur-3xl" />
         </div>
       )}
 
@@ -37,7 +47,7 @@ export default function ContactCTASection() {
             transition={{ duration: 0.35, delay: 0.1 }}
             className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6 text-sm text-muted-foreground"
           >
-            <Sparkles className="h-4 w-4 text-violet-500" />
+            <Sparkles className="h-4 w-4 text-muted-foreground" />
             Available for new projects
           </motion.div>
 
@@ -56,7 +66,7 @@ export default function ContactCTASection() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-cyan-500 dark:text-cyan-400 mb-10"
+            className="font-mono text-xs text-muted-foreground mb-10"
           >
             await project.start(yourIdea);
           </motion.p>

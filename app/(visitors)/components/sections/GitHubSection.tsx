@@ -57,7 +57,7 @@ export default function GitHubSection({ data, loading }: GitHubSectionProps) {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-amber-500 dark:text-yellow-400 mt-3"
+            className="font-mono text-xs text-muted-foreground mt-3"
           >
             {`git commit -m "Fixed bugs that shouldn't exist in parallel universes"`}
           </motion.p>
@@ -69,7 +69,7 @@ export default function GitHubSection({ data, loading }: GitHubSectionProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-60px' }}
           transition={{ duration: 0.5, delay: 0.15 }}
-          className="max-w-5xl mx-auto"
+          className="max-w-7xl mx-auto"
         >
           {loading ? <GitHubSkeleton /> : <GitHubActivity data={data} />}
 
