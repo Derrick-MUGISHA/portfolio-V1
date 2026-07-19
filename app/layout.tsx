@@ -6,8 +6,7 @@ import { QueryProvider } from '@/app/(visitors)/components/query-provider';
 import { ReduxProvider } from '@/app/(visitors)/components/redux-provider';
 import ResponsiveNavigation from '@/app/(visitors)/components/shared/responsive-navigation';
 import LoadingScreen from '@/app/(visitors)/components/loading-screen';
-import WhatsAppContact from '@/app/(visitors)/components/whatsapp-contact';
-import { FloatingThemeToggle } from '@/app/(visitors)/components/theme-toggle';
+import FloatingSettings from '@/app/(visitors)/components/floating-settings';
 import 'remixicon/fonts/remixicon.css';
 import Script from 'next/script';
 
@@ -144,9 +143,8 @@ export default function RootLayout({
             <QueryProvider>
               <LoadingScreen />
               <ResponsiveNavigation />
-              <FloatingThemeToggle />
               {children}
-              <WhatsAppContact />
+              <FloatingSettings />
             </QueryProvider>
           </ThemeProvider>
         </ReduxProvider>

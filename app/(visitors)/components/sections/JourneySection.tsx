@@ -35,7 +35,7 @@ export default function JourneySection() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-violet-500 dark:text-violet-400 mt-3"
+            className="font-mono text-xs text-muted-foreground mt-3"
           >
             {`for (let year = startYear; year <= currentYear; year++) { levelUp(); }`}
           </motion.p>

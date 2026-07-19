@@ -2,11 +2,12 @@
 
 import type React from 'react';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
-  ArrowLeft,
   Send,
   Code,
   Server,
@@ -34,6 +35,7 @@ import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 export default function ServicesPage() {
   const { toast } = useToast();
+  const stackRef = useRef<HTMLDivElement>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -42,6 +44,35 @@ export default function ServicesPage() {
   });
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
+
+  // GSAP — as the next card scrolls up to cover a stuck card, ease the covered one back
+  useEffect(() => {
+    const stack = stackRef.current;
+    if (!stack) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray<HTMLElement>('[data-stack-card]');
+      cards.forEach((card, i) => {
+        if (i === cards.length - 1) return;
+        gsap.to(card.querySelector('[data-stack-inner]'), {
+          scale: 0.94,
+          filter: 'brightness(0.55)',
+          transformOrigin: 'center top',
+          ease: 'none',
+          scrollTrigger: {
+            trigger: cards[i + 1],
+            start: 'top 65%',
+            end: 'top 140px',
+            scrub: 0.5,
+          },
+        });
+      });
+    }, stack);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -118,7 +149,9 @@ export default function ServicesPage() {
       title: 'Frontend Development',
       description:
         'Creating responsive, modern, and interactive user interfaces with React, Next.js, and Three.js.',
-      icon: <Code className="h-10 w-10 text-blue-400" />,
+      details:
+        'From a static landing page to a rich interactive product, I build interfaces that load fast, feel smooth, and work on every screen size. I use React and Next.js for structure and performance, Tailwind for consistent styling, and Three.js or GSAP where motion and 3D genuinely add value — never as decoration for its own sake.',
+      icon: <Code className="h-7 w-7 text-white/80" />,
       features: [
         'Responsive web design',
         'Interactive 3D experiences',
@@ -126,13 +159,14 @@ export default function ServicesPage() {
         'Progressive web apps',
         'Animations and transitions',
       ],
-      color: 'from-blue-500/20 to-purple-500/20',
     },
     {
       title: 'Backend Development',
       description:
         'Building robust, scalable, and secure server-side applications with Node.js and various databases.',
-      icon: <Server className="h-10 w-10 text-green-400" />,
+      details:
+        'I design and build the server side that keeps your product reliable under real traffic: clean REST or GraphQL APIs, sensible authentication and authorization, and data layers that stay fast as they grow. Everything ships with validation, error handling, and logging so problems surface early instead of in production.',
+      icon: <Server className="h-7 w-7 text-white/80" />,
       features: [
         'RESTful API development',
         'GraphQL implementation',
@@ -140,13 +174,14 @@ export default function ServicesPage() {
         'Database design',
         'Performance optimization',
       ],
-      color: 'from-green-500/20 to-teal-500/20',
     },
     {
       title: 'UI/UX Design',
       description:
         'Designing intuitive and engaging user interfaces and experiences that delight users and achieve business goals.',
-      icon: <Palette className="h-10 w-10 text-pink-400" />,
+      details:
+        'Good design is invisible: users just get where they need to go. I start from user research and flows, wireframe and prototype in Figma, and iterate with real feedback before a line of code is written. The result is a coherent design system your product can grow with, not a one-off set of screens.',
+      icon: <Palette className="h-7 w-7 text-white/80" />,
       features: [
         'User research',
         'Wireframing & prototyping',
@@ -154,13 +189,14 @@ export default function ServicesPage() {
         'Usability testing',
         'Design systems',
       ],
-      color: 'from-pink-500/20 to-red-500/20',
     },
     {
       title: 'Database Design',
       description:
         'Creating efficient and secure database structures for optimal data management and retrieval.',
-      icon: <Database className="h-10 w-10 text-yellow-400" />,
+      details:
+        'The database is the foundation everything else stands on. I model your domain carefully — SQL or NoSQL depending on the problem — index for the queries you actually run, and plan migrations so schema changes never take your product down. Data integrity and backup strategy are part of the design, not an afterthought.',
+      icon: <Database className="h-7 w-7 text-white/80" />,
       features: [
         'Schema design',
         'Data modeling',
@@ -168,13 +204,14 @@ export default function ServicesPage() {
         'Migration strategies',
         'NoSQL & SQL databases',
       ],
-      color: 'from-yellow-500/20 to-orange-500/20',
     },
     {
       title: 'Web Performance',
       description:
         'Optimizing websites and applications for speed, efficiency, and better user experience.',
-      icon: <Globe className="h-10 w-10 text-cyan-400" />,
+      details:
+        'Every second of load time costs you users. I audit with real metrics — Core Web Vitals, bundle analysis, waterfall traces — then fix what actually matters: code splitting, image and asset optimization, caching, and rendering strategy. You get measurable before/after numbers, not vague promises.',
+      icon: <Globe className="h-7 w-7 text-white/80" />,
       features: [
         'Performance auditing',
         'Load time optimization',
@@ -182,13 +219,14 @@ export default function ServicesPage() {
         'Asset optimization',
         'Caching strategies',
       ],
-      color: 'from-cyan-500/20 to-blue-500/20',
     },
     {
       title: 'Mobile Development',
       description:
         'Building native and cross-platform mobile applications for iOS and Android.',
-      icon: <Smartphone className="h-10 w-10 text-violet-400" />,
+      details:
+        'One codebase, both platforms: with React Native and progressive web app techniques I ship mobile experiences that feel native — smooth gestures, offline support, push notifications — without the cost of maintaining two separate apps. I handle the full path from first build to app store release.',
+      icon: <Smartphone className="h-7 w-7 text-white/80" />,
       features: [
         'React Native development',
         'Progressive web apps',
@@ -196,13 +234,14 @@ export default function ServicesPage() {
         'App store deployment',
         'Push notifications',
       ],
-      color: 'from-violet-500/20 to-purple-500/20',
     },
     {
       title: 'System Architecture',
       description:
         'Designing scalable and maintainable system architectures for complex applications.',
-      icon: <Cpu className="h-10 w-10 text-red-400" />,
+      details:
+        'Before code comes structure. I map your requirements to an architecture that fits — monolith, microservices, or serverless — and document the trade-offs so the team understands why. The goal is a system that a growing team can work on without stepping on each other, and that scales when traffic does.',
+      icon: <Cpu className="h-7 w-7 text-white/80" />,
       features: [
         'Microservices design',
         'Serverless architecture',
@@ -210,13 +249,14 @@ export default function ServicesPage() {
         'High availability systems',
         'Scalability planning',
       ],
-      color: 'from-red-500/20 to-orange-500/20',
     },
     {
       title: 'Cloud Services',
       description:
         'Deploying and managing applications on cloud platforms like AWS, Azure, and Google Cloud.',
-      icon: <Cloud className="h-10 w-10 text-indigo-400" />,
+      details:
+        'I take your application from “works on my machine” to running reliably in the cloud: infrastructure as code, CI/CD pipelines that deploy on every merge, and monitoring so you know about issues before your users do. I also keep an eye on the bill — cost optimization is part of the job.',
+      icon: <Cloud className="h-7 w-7 text-white/80" />,
       features: [
         'Cloud migration',
         'Infrastructure as code',
@@ -224,124 +264,122 @@ export default function ServicesPage() {
         'CI/CD pipelines',
         'Cost optimization',
       ],
-      color: 'from-indigo-500/20 to-blue-500/20',
     },
   ];
 
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10">
+      {/* Full Screen Background — brightened so the texture stays clearly visible */}
+      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
         <DemoOne />
       </div>
 
       <main className="pt-24 pb-12">
         <div className="container mx-auto px-4">
-          <div className="mb-8">
-            <Button
-              asChild
-              variant="ghost"
-              className="text-white hover:text-white/80 -ml-4"
-            >
-              <Link href="/" className="flex items-center">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Link>
-            </Button>
-          </div>
-
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="max-w-6xl mx-auto mb-16"
+            className="max-w-6xl mx-auto mb-32 mt-20"
           >
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6 text-center">
               My Services
             </h1>
-            <p className="text-xl text-white/70 mb-8">
+            <p className="text-xl text-white/70 mb-12 text-center max-w-3xl mx-auto">
               I offer a comprehensive range of development and design services
               to help bring your digital vision to life.
             </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {/* Stacking cards — each service sticks and the next slides over it */}
+            <div ref={stackRef} className="relative max-w-6xl mx-auto">
               {services.map((service, index) => (
-                <motion.div
+                <div
                   key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
+                  data-stack-card
+                  className="sticky mb-14"
+                  style={{ top: `${104 + index * 12}px` }}
                 >
-                  <Card className="h-full bg-white/5 backdrop-blur-sm border border-white/10 overflow-hidden group hover:border-white/30 transition-all duration-300">
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${service.color} opacity-20 group-hover:opacity-30 transition-opacity`}
-                    ></div>
-                    <CardHeader className="relative">
-                      <div className="mb-4">{service.icon}</div>
-                      <CardTitle className="text-white text-xl">
-                        {service.title}
-                      </CardTitle>
-                      <CardDescription className="text-white/70">
-                        {service.description}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="relative">
-                      <ul className="space-y-2">
-                        {service.features.map((feature, i) => (
-                          <li
-                            key={i}
-                            className="flex items-center text-white/80"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              width="16"
-                              height="16"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              className="mr-2 text-white"
+                  <div data-stack-inner>
+                    <Card
+                      className="border border-white/15 overflow-hidden shadow-2xl shadow-black/40 flex flex-col md:min-h-[520px]"
+                      style={{ backgroundColor: 'rgb(10, 10, 12)' }}
+                    >
+                      <CardHeader>
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mb-4">
+                            {service.icon}
+                          </div>
+                          <span className="text-white/20 font-black text-4xl leading-none select-none">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                        </div>
+                        <CardTitle className="text-white text-2xl md:text-3xl mt-4">
+                          {service.title}
+                        </CardTitle>
+                        <CardDescription className="text-white/70 text-base">
+                          {service.description}
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-6">
+                        <p className="text-white/80 leading-relaxed">
+                          {service.details}
+                        </p>
+                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                          {service.features.map((feature, i) => (
+                            <li
+                              key={i}
+                              className="flex items-center text-white/80"
                             >
-                              <polyline points="20 6 9 17 4 12"></polyline>
-                            </svg>
-                            {feature}
-                          </li>
-                        ))}
-                      </ul>
-                    </CardContent>
-                    <CardFooter className="relative">
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="w-full text-white border-white/20 hover:bg-white/10"
-                      >
-                        <Link
-                          href="#contact-form"
-                          className="flex items-center justify-center"
-                          onClick={() => {
-                            // Pre-select the service in the form when clicking this button
-                            setFormData((prev) => ({
-                              ...prev,
-                              service: service.title,
-                            }));
-                          }}
+                              <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="mr-2 shrink-0 text-white"
+                              >
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                              </svg>
+                              {feature}
+                            </li>
+                          ))}
+                        </ul>
+                      </CardContent>
+                      <CardFooter className="mt-auto">
+                        <Button
+                          asChild
+                          variant="outline"
+                          className="w-full text-white border-white/20 hover:bg-white/10"
                         >
-                          Inquire About This Service
-                        </Link>
-                      </Button>
-                    </CardFooter>
-                  </Card>
-                </motion.div>
+                          <Link
+                            href="#contact-form"
+                            className="flex items-center justify-center"
+                            onClick={() => {
+                              // Pre-select the service in the form when clicking this button
+                              setFormData((prev) => ({
+                                ...prev,
+                                service: service.title,
+                              }));
+                            }}
+                          >
+                            Inquire About This Service
+                          </Link>
+                        </Button>
+                      </CardFooter>
+                    </Card>
+                  </div>
+                </div>
               ))}
             </div>
           </motion.div>
 
           <div
             id="contact-form"
-            className="max-w-3xl mx-auto mb-16 scroll-mt-24"
+            className="max-w-3xl mx-auto mt-32 mb-24 scroll-mt-24"
           >
             <h2 className="text-3xl font-bold text-white mb-6">
               Request a Service
@@ -522,79 +560,6 @@ export default function ServicesPage() {
                 </form>
               </CardContent>
             </Card>
-          </div>
-
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-white mb-6">My Process</h2>
-            <p className="text-white/70 mb-12">
-              I follow a structured approach to ensure your project is delivered
-              successfully.
-            </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              {[
-                {
-                  step: '01',
-                  title: 'Discovery',
-                  description:
-                    'Understanding your requirements, goals, and vision for the project.',
-                  icon: '🔍',
-                },
-                {
-                  step: '02',
-                  title: 'Planning',
-                  description:
-                    'Creating a detailed roadmap and technical specifications for implementation.',
-                  icon: '📝',
-                },
-                {
-                  step: '03',
-                  title: 'Development',
-                  description:
-                    'Building the solution with regular updates and feedback integration.',
-                  icon: '💻',
-                },
-                {
-                  step: '04',
-                  title: 'Delivery',
-                  description:
-                    'Final testing, deployment, and knowledge transfer to ensure success.',
-                  icon: '🚀',
-                },
-              ].map((item, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  viewport={{ once: true }}
-                  className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 relative"
-                >
-                  <div className="text-4xl mb-4">{item.icon}</div>
-                  <div className="absolute top-4 right-4 text-white/30 font-bold text-xl">
-                    {item.step}
-                  </div>
-                  <h3 className="text-xl font-bold text-white mb-2">
-                    {item.title}
-                  </h3>
-                  <p className="text-white/70">{item.description}</p>
-                </motion.div>
-              ))}
-            </div>
-
-            <div className="mt-16">
-              <p className="text-white/70 mb-6">
-                Ready to start your project? Let's create something amazing
-                together!
-              </p>
-              <Button
-                asChild
-                size="lg"
-                className="bg-white text-black hover:bg-white/90"
-              >
-                <Link href="/contact">Get In Touch</Link>
-              </Button>
-            </div>
           </div>
         </div>
       </main>
