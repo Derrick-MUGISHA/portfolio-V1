@@ -4,7 +4,14 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Github, Linkedin, Twitter, Instagram, Youtube, MessageCircle } from 'lucide-react';
+import {
+  Github,
+  Linkedin,
+  Twitter,
+  Instagram,
+  Youtube,
+  MessageCircle,
+} from 'lucide-react';
 import { ThemeToggle } from '@/app/(visitors)/components/theme-toggle';
 import Image from 'next/image';
 
@@ -14,12 +21,16 @@ const navItems = [
   { name: 'Work', path: '/work' },
   { name: 'About', path: '/about' },
   { name: 'Blog', path: '/blog' },
-  { name: 'Contact', path: '/contact' },
+  // { name: 'Contact', path: '/contact' },
 ];
 
 const socialLinks = [
   { name: 'GitHub', icon: Github, url: 'https://github.com/Derrick-MUGISHA' },
-  { name: 'LinkedIn', icon: Linkedin, url: 'https://www.linkedin.com/in/mugisha-derrick-479788332' },
+  {
+    name: 'LinkedIn',
+    icon: Linkedin,
+    url: 'https://www.linkedin.com/in/mugisha-derrick-479788332',
+  },
   { name: 'Twitter', icon: Twitter, url: 'https://twitter.com' },
   { name: 'Instagram', icon: Instagram, url: 'https://instagram.com' },
   { name: 'YouTube', icon: Youtube, url: 'https://youtube.com' },
@@ -32,7 +43,15 @@ const menuVariants = {
 
 const itemVariants = {
   closed: { opacity: 0, x: -24 },
-  open: (i: number) => ({ opacity: 1, x: 0, transition: { delay: 0.08 + i * 0.06, duration: 0.35, ease: [0.22, 1, 0.36, 1] } }),
+  open: (i: number) => ({
+    opacity: 1,
+    x: 0,
+    transition: {
+      delay: 0.08 + i * 0.06,
+      duration: 0.35,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  }),
 };
 
 export default function ResponsiveNavigation() {
@@ -45,31 +64,40 @@ export default function ResponsiveNavigation() {
   useEffect(() => {
     const handleScroll = () => {
       const s = window.scrollY > 20;
-      if (s !== scrolledRef.current) { scrolledRef.current = s; setScrolled(s); }
+      if (s !== scrolledRef.current) {
+        scrolledRef.current = s;
+        setScrolled(s);
+      }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => { setIsOpen(false); }, [pathname]);
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [isOpen]);
 
   const isActive = (path: string) =>
-    path === '/' ? pathname === path : pathname === path || pathname.startsWith(`${path}/`);
+    path === '/'
+      ? pathname === path
+      : pathname === path || pathname.startsWith(`${path}/`);
 
   return (
     <>
-      {/* ── Desktop nav — centered pill (unchanged) ── */}
-      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block w-[88%] lg:w-[82%] max-w-7xl">
+      {/* ── Desktop nav — compact centered pill ── */}
+      <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block">
         <motion.header
           initial={{ y: -80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={`rounded-full w-full ${scrolled ? 'shadow-xl shadow-black/10 dark:shadow-black/40' : 'shadow-md shadow-black/5 dark:shadow-black/20'}`}
+          className={`rounded-full ${scrolled ? 'shadow-xl shadow-black/10 dark:shadow-black/40' : 'shadow-md shadow-black/5 dark:shadow-black/20'}`}
           style={{
             background: scrolled ? 'var(--nav-bg)' : 'var(--glass-bg)',
             backdropFilter: 'blur(20px)',
@@ -77,23 +105,30 @@ export default function ResponsiveNavigation() {
             border: '1px solid var(--glass-border)',
           }}
         >
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center px-4 lg:px-8 py-3">
-            {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-4 lg:gap-6 pl-3 pr-3 py-2.5">
+            {/* Avatar */}
+            <Link href="/" className="shrink-0" aria-label="Home">
               <motion.div
                 whileHover={{ rotate: 5, scale: 1.05 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className="w-10 h-10 relative rounded-full overflow-hidden border border-border flex items-center justify-center bg-card"
+                className="w-11 h-11 relative rounded-full overflow-hidden border-2 border-border/50"
               >
-                <Image src="/favicon.svg" alt="Derrick" width={40} height={40} className="object-contain" priority />
+                <Image
+                  src="/images/188050182.png"
+                  alt="Derrick Mugisha"
+                  width={44}
+                  height={44}
+                  className="object-cover w-full h-full"
+                  priority
+                />
               </motion.div>
-              <span className="hidden sm:block text-sm font-semibold tracking-tight">
-                Derrick<span className="text-muted-foreground">.dev</span>
-              </span>
             </Link>
 
-            {/* Center nav links */}
-            <nav className="flex items-center justify-center gap-1" aria-label="Main navigation">
+            {/* Nav links */}
+            <nav
+              className="flex items-center gap-1 lg:gap-2"
+              aria-label="Main navigation"
+            >
               {navItems.map((item, i) => (
                 <motion.div
                   key={item.path}
@@ -103,29 +138,50 @@ export default function ResponsiveNavigation() {
                 >
                   <Link
                     href={item.path}
-                    className={`relative px-4 py-2 text-sm font-medium rounded-full transition-colors duration-200 ${
-                      isActive(item.path) ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
+                    className={`relative px-2.5 lg:px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors duration-200 ${
+                      isActive(item.path)
+                        ? 'text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
+                    {item.name}
                     {isActive(item.path) && (
                       <motion.span
-                        layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full bg-foreground/8 dark:bg-foreground/10"
-                        transition={{ type: 'spring', stiffness: 350, damping: 30 }}
+                        layoutId="nav-underline"
+                        className="absolute left-2.5 right-2.5 lg:left-3 lg:right-3 -bottom-0.5 h-0.5 rounded-full bg-foreground"
+                        transition={{
+                          type: 'spring',
+                          stiffness: 350,
+                          damping: 30,
+                        }}
                       />
                     )}
-                    <span className="relative">{item.name}</span>
                   </Link>
                 </motion.div>
               ))}
             </nav>
 
-            {/* Right — Let's Talk */}
-            <div className="flex items-center gap-3 justify-self-end">
-              <motion.div whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}>
+            {/* Right — socials + Let's Talk */}
+            <div className="flex items-center gap-2 lg:gap-3">
+              {socialLinks.slice(0, 2).map(({ name, icon: Icon, url }) => (
+                <a
+                  key={name}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className="p-1.5 text-foreground/80 hover:text-foreground transition-colors"
+                >
+                  <Icon className="w-5 h-5" />
+                </a>
+              ))}
+              <motion.div
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+              >
                 <Link
                   href="/contact"
-                  className="rounded-full bg-foreground text-background hover:bg-foreground/90 text-xs font-semibold px-4 py-2 transition-colors"
+                  className="rounded-full bg-foreground text-background hover:bg-foreground/90 text-sm font-semibold uppercase tracking-wide px-5 py-2.5 transition-colors whitespace-nowrap"
                 >
                   Let&apos;s Talk
                 </Link>
@@ -141,13 +197,15 @@ export default function ResponsiveNavigation() {
           initial={{ y: -80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className="flex items-center justify-between px-4 py-3 rounded-2xl"
+          className="flex items-center justify-between px-4 py-3 rounded-full"
           style={{
             background: 'var(--nav-bg)',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
             border: '1px solid var(--glass-border)',
-            boxShadow: scrolled ? '0 8px 32px rgba(0,0,0,0.2)' : '0 4px 12px rgba(0,0,0,0.1)',
+            boxShadow: scrolled
+              ? '0 8px 32px rgba(0,0,0,0.2)'
+              : '0 4px 12px rgba(0,0,0,0.1)',
           }}
         >
           {/* Avatar */}
@@ -173,7 +231,7 @@ export default function ResponsiveNavigation() {
           >
             <span className="w-6 h-0.5 bg-current rounded-full block" />
             <span className="w-6 h-0.5 bg-current rounded-full block" />
-            <span className="w-4 h-0.5 bg-current rounded-full block self-end" />
+            <span className="w-6 h-0.5 bg-current rounded-full block" />
           </button>
         </motion.div>
       </div>
@@ -183,9 +241,13 @@ export default function ResponsiveNavigation() {
         {isOpen && (
           <motion.div
             key="fullscreen-menu"
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '-100%' }}
+            initial={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '-100%' }
+            }
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '-100%' }}
+            exit={
+              prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '-100%' }
+            }
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="fixed inset-0 z-[60] md:hidden flex flex-col"
             style={{
@@ -196,14 +258,31 @@ export default function ResponsiveNavigation() {
           >
             {/* Top bar */}
             <div className="flex items-center justify-between px-7 pt-7 pb-5 border-b border-white/8">
-              <motion.span
+              <motion.div
                 initial={{ opacity: 0, x: -12 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.12, duration: 0.3 }}
-                className="text-xl font-bold text-white tracking-tight"
+                className="flex items-center gap-3"
               >
-                Menu
-              </motion.span>
+                <Link
+                  href="/"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Home"
+                >
+                  <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-white/20">
+                    <Image
+                      src="/images/188050182.png"
+                      alt="Derrick Mugisha"
+                      width={40}
+                      height={40}
+                      className="object-cover w-full h-full"
+                    />
+                  </div>
+                </Link>
+                <span className="text-xl font-bold text-white tracking-tight">
+                  Menu
+                </span>
+              </motion.div>
               <motion.button
                 initial={{ opacity: 0, rotate: -45 }}
                 animate={{ opacity: 1, rotate: 0 }}
@@ -240,7 +319,7 @@ export default function ResponsiveNavigation() {
                       {isActive(item.path) && (
                         <motion.span
                           layoutId="mobile-active-bar"
-                          className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-full bg-emerald-400"
+                          className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-full bg-white"
                         />
                       )}
                       {item.name}

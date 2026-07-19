@@ -13,11 +13,6 @@ type TimelineEvent = {
   technologies: string[];
   highlight: boolean;
   Icon: LucideIcon;
-  dotBg: string;
-  dotText: string;
-  dotRing: string;
-  tagStyle: string;
-  hex: string;
 };
 
 const timelineEvents: TimelineEvent[] = [
@@ -30,11 +25,6 @@ const timelineEvents: TimelineEvent[] = [
     technologies: ['React', 'Node.js', 'Express', 'TypeScript', 'MongoDB'],
     highlight: true,
     Icon: GraduationCap,
-    dotBg: 'bg-violet-600 dark:bg-violet-500',
-    dotText: 'text-white',
-    dotRing: 'ring-violet-400/35',
-    tagStyle: 'bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/25',
-    hex: '#7c3aed',
   },
   {
     year: '2023',
@@ -45,11 +35,6 @@ const timelineEvents: TimelineEvent[] = [
     technologies: ['Figma', 'Adobe XD', 'Sketch', 'InVision'],
     highlight: false,
     Icon: Palette,
-    dotBg: 'bg-pink-600 dark:bg-pink-500',
-    dotText: 'text-white',
-    dotRing: 'ring-pink-400/35',
-    tagStyle: 'bg-pink-500/10 text-pink-700 dark:text-pink-300 border-pink-500/25',
-    hex: '#db2777',
   },
   {
     year: '2024',
@@ -60,11 +45,6 @@ const timelineEvents: TimelineEvent[] = [
     technologies: ['React', 'Redux', 'SASS', 'Webpack'],
     highlight: true,
     Icon: Code2,
-    dotBg: 'bg-sky-600 dark:bg-sky-500',
-    dotText: 'text-white',
-    dotRing: 'ring-sky-400/35',
-    tagStyle: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25',
-    hex: '#0284c7',
   },
   {
     year: '2025',
@@ -75,11 +55,6 @@ const timelineEvents: TimelineEvent[] = [
     technologies: ['Node.js', 'Express', 'PostgreSQL', 'GraphQL', 'REST API'],
     highlight: false,
     Icon: Server,
-    dotBg: 'bg-amber-500 dark:bg-amber-400',
-    dotText: 'text-white',
-    dotRing: 'ring-amber-400/35',
-    tagStyle: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25',
-    hex: '#d97706',
   },
   {
     year: '2025',
@@ -90,26 +65,16 @@ const timelineEvents: TimelineEvent[] = [
     technologies: ['Next.js', 'React', 'Tailwind CSS', 'Framer Motion', 'TypeScript', 'Shadcn UI'],
     highlight: true,
     Icon: Layers,
-    dotBg: 'bg-emerald-600 dark:bg-emerald-500',
-    dotText: 'text-white',
-    dotRing: 'ring-emerald-400/35',
-    tagStyle: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25',
-    hex: '#059669',
   },
 ];
-
-const lineGradient = `linear-gradient(to bottom, ${timelineEvents.map((e) => e.hex).join(', ')})`;
 
 export default function Timeline() {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <div className="relative">
-      {/* Vertical line — gradient flows through all brand colors */}
-      <div
-        className="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 md:-translate-x-px opacity-70"
-        style={{ background: lineGradient }}
-      />
+      {/* Vertical line */}
+      <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 md:-translate-x-px bg-gradient-to-b from-border/20 via-border to-border/20" />
 
       <div className="space-y-10">
         {timelineEvents.map((event, index) => {
@@ -125,21 +90,20 @@ export default function Timeline() {
                   index % 2 === 0 ? 'md:flex-row-reverse' : ''
                 }`}
               >
-                {/* Icon circle — brand colored with glow */}
+                {/* Icon circle */}
                 <div
-                  className={`
+                  className="
                     absolute left-0 md:left-1/2 md:-translate-x-[22px] top-3 z-10
                     w-12 h-12 rounded-full flex items-center justify-center shrink-0
-                    ring-4 ring-offset-2 ring-offset-background
-                    ${event.dotBg} ${event.dotRing}
-                  `}
-                  style={{ boxShadow: `0 0 18px ${event.hex}60` }}
+                    bg-secondary border border-border ring-4 ring-border/30 ring-offset-2 ring-offset-background
+                    shadow-lg shadow-black/20
+                  "
                 >
-                  <Icon className={`w-5 h-5 ${event.dotText}`} />
+                  <Icon className="w-5 h-5 text-foreground/80" />
                 </div>
 
                 {/* Year (mobile) */}
-                <div className="md:hidden text-xs font-bold tracking-widest uppercase mb-1.5 ml-16" style={{ color: event.hex }}>
+                <div className="md:hidden text-xs font-bold tracking-widest uppercase mb-1.5 ml-16 text-muted-foreground">
                   {event.year}
                 </div>
 
@@ -154,17 +118,14 @@ export default function Timeline() {
                     transition={{ duration: 0.25 }}
                   >
                     <Card
-                      className={`glass border transition-shadow duration-300 hover:shadow-lg ${
-                        event.highlight ? 'shadow-sm' : 'border-border/30'
+                      className={`glass transition-shadow duration-300 hover:shadow-lg hover:shadow-black/20 ${
+                        event.highlight ? 'border-border/70 shadow-sm' : 'border-border/40'
                       }`}
-                      style={{
-                        borderColor: `${event.hex}30`,
-                      }}
                     >
                       <CardContent className="p-5">
                         {/* Year + company row (desktop) */}
                         <div className="hidden md:flex items-center justify-between mb-2.5">
-                          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: event.hex }}>
+                          <span className="text-xs font-bold tracking-widest uppercase text-muted-foreground">
                             {event.year}
                           </span>
                           <span className="text-[11px] font-medium text-muted-foreground/70 bg-muted/60 px-2.5 py-0.5 rounded-full border border-border/40">
@@ -191,7 +152,7 @@ export default function Timeline() {
                             {event.technologies.map((tech) => (
                               <span
                                 key={tech}
-                                className={`inline-block px-2.5 py-0.5 text-[11px] font-medium rounded-full border ${event.tagStyle}`}
+                                className="inline-block px-2.5 py-0.5 text-[11px] font-medium rounded-full border bg-secondary/50 text-muted-foreground border-border/50"
                               >
                                 {tech}
                               </span>
