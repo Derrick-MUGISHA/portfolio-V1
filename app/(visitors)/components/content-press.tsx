@@ -1,7 +1,5 @@
-import React from 'react'
+import React from 'react';
 
 export default function ContentPress() {
-  return (
-    <div>Content Press</div>
-  )
+  return <div>Content Press</div>;
 }

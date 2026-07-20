@@ -1,88 +1,82 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 export default function LoadingScreen() {
-  const [isLoading, setIsLoading] = useState(false)
-  const [showIcon, setShowIcon] = useState(false)
+  // Start true so there's no flash of content on first visit
+  const [isLoading, setIsLoading] = useState(true);
+  const [showIcon, setShowIcon] = useState(false);
 
   useEffect(() => {
-    // Check if user has already seen the loading screen
-    const hasVisited = localStorage.getItem("hasVisitedPortfolio")
+    const hasVisited = localStorage.getItem('hasVisitedPortfolio');
 
-    // If already visited, skip loading screen
     if (hasVisited) {
-      setIsLoading(false)
-      return
+      setIsLoading(false);
+      return;
     }
 
-    // Otherwise, show loading screen
-    setIsLoading(true)
+    const iconTimer = setTimeout(() => setShowIcon(true), 200);
 
     const slowNetwork =
-      (navigator as any).connection?.effectiveType === "2g" ||
-      (navigator as any).connection?.saveData
+      (navigator as any).connection?.effectiveType === '2g' ||
+      (navigator as any).connection?.saveData;
 
-    const iconTimer = setTimeout(() => {
-      setShowIcon(true)
-    }, 300)
-
-    const delay = slowNetwork ? 4000 : 2500
+    const delay = slowNetwork ? 3000 : 1800;
     const loadingTimer = setTimeout(() => {
-      setIsLoading(false)
-      localStorage.setItem("hasVisitedPortfolio", "true") // Mark as visited
-    }, delay)
+      setIsLoading(false);
+      localStorage.setItem('hasVisitedPortfolio', 'true');
+    }, delay);
 
     return () => {
-      clearTimeout(iconTimer)
-      clearTimeout(loadingTimer)
-    }
-  }, [])
+      clearTimeout(iconTimer);
+      clearTimeout(loadingTimer);
+    };
+  }, []);
 
   return (
     <AnimatePresence>
       {isLoading && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.5 }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-black"
+          exit={{ opacity: 0, scale: 1.02 }}
+          transition={{ duration: 0.4, ease: 'easeInOut' }}
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black"
         >
           <div className="relative flex flex-col items-center">
             <AnimatePresence>
               {showIcon && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
+                  initial={{ opacity: 0, scale: 0.7, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
                   transition={{
                     duration: 0.5,
-                    type: "spring",
-                    stiffness: 200,
-                    damping: 20,
+                    type: 'spring',
+                    stiffness: 260,
+                    damping: 22,
                   }}
                   className="relative"
                 >
-                  <div className="w-24 h-24 md:w-32 md:h-32 relative z-10 rounded-full border-4 border-white/10 bg-white/5 backdrop-blur-md overflow-hidden shadow-lg">
+                  <div className="w-20 h-20 md:w-28 md:h-28 relative z-10 rounded-full border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden shadow-2xl">
                     <img
-                      src="/favicon.svg" // Use .png if .svg doesn't display well
-                      alt="Icon"
-                      className="w-full h-full object-contain"
+                      src="/favicon.svg"
+                      alt="Derrick Mugisha"
+                      className="w-full h-full object-contain p-2"
                     />
                   </div>
 
-                  {/* Animated glow effect */}
+                  {/* Glow ring */}
                   <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full blur-2xl opacity-30 z-0"
-                    animate={{
-                      scale: [1, 1.2, 1],
-                      opacity: [0.3, 0.5, 0.3],
-                    }}
-                    transition={{
-                      duration: 2,
-                      repeat: Number.POSITIVE_INFINITY,
-                      repeatType: "reverse",
-                    }}
+                    className="absolute inset-0 rounded-full border border-white/10"
+                    animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }}
+                    transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
+                  />
+
+                  {/* Ambient glow */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-violet-600/30 to-sky-600/30 rounded-full blur-2xl -z-10"
+                    animate={{ scale: [1, 1.3, 1], opacity: [0.4, 0.7, 0.4] }}
+                    transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
                   />
                 </motion.div>
               )}
@@ -90,24 +84,29 @@ export default function LoadingScreen() {
 
             {/* Progress bar */}
             <motion.div
-              initial={{ width: 0 }}
-              animate={{ width: "200px" }}
-              transition={{ duration: 2, delay: 0.5 }}
-              className="h-1 bg-gradient-to-r from-blue-400 to-purple-600 rounded-full mt-8"
-            />
-
-            {/* Message */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.8 }}
-              className="text-white/50 mt-4 text-sm font-mono"
+              className="mt-10 h-[2px] bg-white/10 rounded-full overflow-hidden"
+              style={{ width: 160 }}
             >
-              Hang on...
+              <motion.div
+                className="h-full bg-gradient-to-r from-violet-500 via-sky-400 to-violet-500 rounded-full"
+                initial={{ x: '-100%' }}
+                animate={{ x: '100%' }}
+                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
+              />
+            </motion.div>
+
+            {/* Label */}
+            <motion.p
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.6, duration: 0.4 }}
+              className="text-white/40 mt-5 text-xs font-mono tracking-widest uppercase"
+            >
+              Loading...
             </motion.p>
           </div>
         </motion.div>
       )}
     </AnimatePresence>
-  )
+  );
 }

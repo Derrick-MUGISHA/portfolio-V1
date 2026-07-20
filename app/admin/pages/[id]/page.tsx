@@ -1,176 +1,193 @@
-"use client"
+'use client';
 
-import type React from "react"
+import type React from 'react';
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { db, storage } from "@/lib/firebase"
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection } from "firebase/firestore"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { Input } from "@/app/(visitors)/components/ui/input"
-import { Label } from "@/app/(visitors)/components/ui/label"
-import { Card, CardContent } from "@/app/(visitors)/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/(visitors)/components/ui/tabs"
-import { ArrowLeft, Save, Image, Eye } from "lucide-react"
-import { useToast } from "@/app/(visitors)/components/ui/use-toast"
-import dynamic from "next/dynamic"
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { db, storage } from '@/lib/firebase';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+  collection,
+} from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import { Label } from '@/app/(visitors)/components/ui/label';
+import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/app/(visitors)/components/ui/tabs';
+import { ArrowLeft, Save, Image, Eye } from 'lucide-react';
+import { useToast } from '@/app/(visitors)/components/ui/use-toast';
+import dynamic from 'next/dynamic';
 
 // Import the editor dynamically to avoid SSR issues
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false })
-import "react-quill/dist/quill.snow.css"
+const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
+import 'react-quill/dist/quill.snow.css';
 
 export default function PageEditor({ params }: { params: { id: string } }) {
-  const { id } = params
-  const isNewPage = id === "new"
+  const { id } = params;
+  const isNewPage = id === 'new';
   const [page, setPage] = useState({
-    title: "",
-    slug: "",
-    content: "",
-    featuredImage: "",
-    metaTitle: "",
-    metaDescription: "",
-  })
-  const [loading, setLoading] = useState(!isNewPage)
-  const [saving, setSaving] = useState(false)
-  const [imageFile, setImageFile] = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState<string | null>(null)
-  const router = useRouter()
-  const { toast } = useToast()
+    title: '',
+    slug: '',
+    content: '',
+    featuredImage: '',
+    metaTitle: '',
+    metaDescription: '',
+  });
+  const [loading, setLoading] = useState(!isNewPage);
+  const [saving, setSaving] = useState(false);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isNewPage) {
-      fetchPage()
+      fetchPage();
     } else {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [id, isNewPage])
+  }, [id, isNewPage]);
 
   async function fetchPage() {
     try {
-      const pageDoc = await getDoc(doc(db, "pages", id))
+      const pageDoc = await getDoc(doc(db, 'pages', id));
 
       if (pageDoc.exists()) {
         setPage({
           ...(pageDoc.data() as any),
           // Ensure all fields exist
-          title: pageDoc.data().title || "",
-          slug: pageDoc.data().slug || "",
-          content: pageDoc.data().content || "",
-          featuredImage: pageDoc.data().featuredImage || "",
-          metaTitle: pageDoc.data().metaTitle || "",
-          metaDescription: pageDoc.data().metaDescription || "",
-        })
+          title: pageDoc.data().title || '',
+          slug: pageDoc.data().slug || '',
+          content: pageDoc.data().content || '',
+          featuredImage: pageDoc.data().featuredImage || '',
+          metaTitle: pageDoc.data().metaTitle || '',
+          metaDescription: pageDoc.data().metaDescription || '',
+        });
       }
 
-      setLoading(false)
+      setLoading(false);
     } catch (error) {
-      console.error("Error fetching page:", error)
+      console.error('Error fetching page:', error);
       toast({
-        title: "Error",
-        description: "Failed to load page",
-        variant: "destructive",
-      })
-      setLoading(false)
+        title: 'Error',
+        description: 'Failed to load page',
+        variant: 'destructive',
+      });
+      setLoading(false);
     }
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const { name, value } = e.target
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
+    const { name, value } = e.target;
 
     // Auto-generate slug from title if slug is empty
-    if (name === "title" && !page.slug) {
+    if (name === 'title' && !page.slug) {
       const slug = value
         .toLowerCase()
-        .replace(/[^\w\s]/gi, "")
-        .replace(/\s+/g, "-")
+        .replace(/[^\w\s]/gi, '')
+        .replace(/\s+/g, '-');
 
-      setPage((prev) => ({ ...prev, title: value, slug }))
+      setPage((prev) => ({ ...prev, title: value, slug }));
     } else {
-      setPage((prev) => ({ ...prev, [name]: value }))
+      setPage((prev) => ({ ...prev, [name]: value }));
     }
   }
 
   function handleContentChange(content: string) {
-    setPage((prev) => ({ ...prev, content }))
+    setPage((prev) => ({ ...prev, content }));
   }
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.[0];
 
     if (file) {
-      setImageFile(file)
+      setImageFile(file);
 
       // Create preview
-      const reader = new FileReader()
+      const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result as string)
-      }
-      reader.readAsDataURL(file)
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   }
 
   async function handleSave() {
     if (!page.title || !page.slug) {
       toast({
-        title: "Error",
-        description: "Title and slug are required",
-        variant: "destructive",
-      })
-      return
+        title: 'Error',
+        description: 'Title and slug are required',
+        variant: 'destructive',
+      });
+      return;
     }
 
-    setSaving(true)
+    setSaving(true);
 
     try {
-      let imageUrl = page.featuredImage
+      let imageUrl = page.featuredImage;
 
       // Upload image if selected
       if (imageFile) {
-        const storageRef = ref(storage, `pages/${Date.now()}_${imageFile.name}`)
-        await uploadBytes(storageRef, imageFile)
-        imageUrl = await getDownloadURL(storageRef)
+        const storageRef = ref(
+          storage,
+          `pages/${Date.now()}_${imageFile.name}`,
+        );
+        await uploadBytes(storageRef, imageFile);
+        imageUrl = await getDownloadURL(storageRef);
       }
 
       const pageData = {
         ...page,
         featuredImage: imageUrl,
         updatedAt: serverTimestamp(),
-      }
+      };
 
       if (isNewPage) {
         // Create new page
-        const newPageRef = doc(collection(db, "pages"))
+        const newPageRef = doc(collection(db, 'pages'));
         await setDoc(newPageRef, {
           ...pageData,
           createdAt: serverTimestamp(),
-        })
+        });
 
         toast({
-          title: "Success",
-          description: "Page created successfully",
-        })
+          title: 'Success',
+          description: 'Page created successfully',
+        });
 
-        router.push(`/admin/pages/${newPageRef.id}`)
+        router.push(`/admin/pages/${newPageRef.id}`);
       } else {
         // Update existing page
-        await updateDoc(doc(db, "pages", id), pageData)
+        await updateDoc(doc(db, 'pages', id), pageData);
 
         toast({
-          title: "Success",
-          description: "Page updated successfully",
-        })
+          title: 'Success',
+          description: 'Page updated successfully',
+        });
       }
 
-      setSaving(false)
+      setSaving(false);
     } catch (error) {
-      console.error("Error saving page:", error)
+      console.error('Error saving page:', error);
       toast({
-        title: "Error",
-        description: "Failed to save page",
-        variant: "destructive",
-      })
-      setSaving(false)
+        title: 'Error',
+        description: 'Failed to save page',
+        variant: 'destructive',
+      });
+      setSaving(false);
     }
   }
 
@@ -179,7 +196,7 @@ export default function PageEditor({ params }: { params: { id: string } }) {
       <div className="flex justify-center py-8">
         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
       </div>
-    )
+    );
   }
 
   return (
@@ -188,18 +205,24 @@ export default function PageEditor({ params }: { params: { id: string } }) {
         <div className="flex items-center">
           <Button
             variant="ghost"
-            onClick={() => router.push("/admin/pages")}
+            onClick={() => router.push('/admin/pages')}
             className="mr-2 text-white hover:bg-white/10"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold">{isNewPage ? "New Page" : "Edit Page"}</h1>
+          <h1 className="text-3xl font-bold">
+            {isNewPage ? 'New Page' : 'Edit Page'}
+          </h1>
         </div>
 
         <div className="flex items-center space-x-4">
-          <Button onClick={handleSave} disabled={saving} className="bg-white text-black hover:bg-white/90">
+          <Button
+            onClick={handleSave}
+            disabled={saving}
+            className="bg-white text-black hover:bg-white/90"
+          >
             <Save className="mr-2 h-4 w-4" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? 'Saving...' : 'Save'}
           </Button>
 
           {!isNewPage && (
@@ -255,10 +278,16 @@ export default function PageEditor({ params }: { params: { id: string } }) {
             <CardContent className="p-6">
               <Tabs defaultValue="write">
                 <TabsList className="bg-white/10 text-white">
-                  <TabsTrigger value="write" className="data-[state=active]:bg-white/20">
+                  <TabsTrigger
+                    value="write"
+                    className="data-[state=active]:bg-white/20"
+                  >
                     Write
                   </TabsTrigger>
-                  <TabsTrigger value="preview" className="data-[state=active]:bg-white/20">
+                  <TabsTrigger
+                    value="preview"
+                    className="data-[state=active]:bg-white/20"
+                  >
                     Preview
                   </TabsTrigger>
                 </TabsList>
@@ -272,12 +301,19 @@ export default function PageEditor({ params }: { params: { id: string } }) {
                       modules={{
                         toolbar: [
                           [{ header: [1, 2, 3, 4, 5, 6, false] }],
-                          ["bold", "italic", "underline", "strike", "blockquote", "code-block"],
-                          [{ list: "ordered" }, { list: "bullet" }],
-                          [{ indent: "-1" }, { indent: "+1" }],
+                          [
+                            'bold',
+                            'italic',
+                            'underline',
+                            'strike',
+                            'blockquote',
+                            'code-block',
+                          ],
+                          [{ list: 'ordered' }, { list: 'bullet' }],
+                          [{ indent: '-1' }, { indent: '+1' }],
                           [{ align: [] }],
-                          ["link", "image"],
-                          ["clean"],
+                          ['link', 'image'],
+                          ['clean'],
                         ],
                       }}
                     />
@@ -298,7 +334,9 @@ export default function PageEditor({ params }: { params: { id: string } }) {
         <div className="space-y-6">
           <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
             <CardContent className="p-6">
-              <h3 className="text-lg font-medium text-white mb-4">Featured Image</h3>
+              <h3 className="text-lg font-medium text-white mb-4">
+                Featured Image
+              </h3>
 
               <div className="space-y-4">
                 {(imagePreview || page.featuredImage) && (
@@ -318,7 +356,9 @@ export default function PageEditor({ params }: { params: { id: string } }) {
                   >
                     <Image className="mr-2 h-4 w-4 text-white" />
                     <span className="text-sm text-white">
-                      {imagePreview || page.featuredImage ? "Change Image" : "Upload Image"}
+                      {imagePreview || page.featuredImage
+                        ? 'Change Image'
+                        : 'Upload Image'}
                     </span>
                     <input
                       id="featured-image"
@@ -335,7 +375,9 @@ export default function PageEditor({ params }: { params: { id: string } }) {
 
           <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
             <CardContent className="p-6">
-              <h3 className="text-lg font-medium text-white mb-4">SEO Settings</h3>
+              <h3 className="text-lg font-medium text-white mb-4">
+                SEO Settings
+              </h3>
 
               <div className="space-y-4">
                 <div className="space-y-2">
@@ -371,6 +413,5 @@ export default function PageEditor({ params }: { params: { id: string } }) {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
