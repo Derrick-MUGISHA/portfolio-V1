@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar, Clock, Search, ChevronRight } from 'lucide-react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Calendar, Clock, Search, ChevronRight } from 'lucide-react';
 import { Button } from '@/app/(visitors)/components/ui/button';
 import {
   Card,
@@ -16,92 +18,39 @@ import {
 import { Badge } from '@/app/(visitors)/components/ui/badge';
 import { Input } from '@/app/(visitors)/components/ui/input';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import BlogScene from '@/app/(visitors)/components/blog-scene';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
-
-interface BlogPost {
-  id: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  readTime: string;
-  image: string;
-  category: string;
-  tags: string[];
-}
+import { blogPosts } from './data';
 
 export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState('');
+  const listRef = useRef<HTMLDivElement>(null);
 
-  const blogPosts: BlogPost[] = [
-    {
-      id: 'post1',
-      title: 'Building Responsive Web Applications with React and Tailwind CSS',
-      excerpt:
-        'Learn how to create beautiful, responsive web applications using React and Tailwind CSS. This guide covers everything from setup to advanced techniques.',
-      date: '2023-05-15',
-      readTime: '8 min read',
-      image: '/placeholder.svg?height=400&width=600&text=React+and+Tailwind',
-      category: 'Frontend',
-      tags: ['React', 'Tailwind CSS', 'Responsive Design'],
-    },
-    {
-      id: 'post2',
-      title: 'The Power of Server Components in Next.js 13',
-      excerpt:
-        "Explore the new Server Components feature in Next.js 13 and how it can improve your application's performance and developer experience.",
-      date: '2023-06-22',
-      readTime: '10 min read',
-      image:
-        '/placeholder.svg?height=400&width=600&text=Next.js+Server+Components',
-      category: 'Full Stack',
-      tags: ['Next.js', 'Server Components', 'Performance'],
-    },
-    {
-      id: 'post3',
-      title: 'Creating Stunning Animations with Framer Motion',
-      excerpt:
-        'Discover how to add beautiful, physics-based animations to your React applications using Framer Motion. From basic transitions to complex gesture-based interactions.',
-      date: '2023-07-10',
-      readTime: '12 min read',
-      image:
-        '/placeholder.svg?height=400&width=600&text=Framer+Motion+Animations',
-      category: 'UI/UX',
-      tags: ['Framer Motion', 'Animations', 'React'],
-    },
-    {
-      id: 'post4',
-      title: 'Building a Scalable Backend with Node.js and Express',
-      excerpt:
-        'Learn how to design and implement a scalable backend architecture using Node.js and Express. Includes best practices for error handling, authentication, and more.',
-      date: '2023-08-05',
-      readTime: '15 min read',
-      image: '/placeholder.svg?height=400&width=600&text=Node.js+and+Express',
-      category: 'Backend',
-      tags: ['Node.js', 'Express', 'API Design'],
-    },
-    {
-      id: 'post5',
-      title: 'Mastering TypeScript: Advanced Types and Patterns',
-      excerpt:
-        'Take your TypeScript skills to the next level with advanced types, utility types, and design patterns that will make your code more robust and maintainable.',
-      date: '2023-09-18',
-      readTime: '11 min read',
-      image: '/placeholder.svg?height=400&width=600&text=Advanced+TypeScript',
-      category: 'Programming',
-      tags: ['TypeScript', 'Advanced Types', 'Design Patterns'],
-    },
-    {
-      id: 'post6',
-      title: 'Implementing Authentication with NextAuth.js',
-      excerpt:
-        'A comprehensive guide to implementing authentication in your Next.js applications using NextAuth.js, including social logins, JWT, and database sessions.',
-      date: '2023-10-07',
-      readTime: '9 min read',
-      image: '/placeholder.svg?height=400&width=600&text=NextAuth.js',
-      category: 'Security',
-      tags: ['Next.js', 'Authentication', 'NextAuth.js'],
-    },
-  ];
+  // GSAP — staggered entrance for post cards as they scroll into view
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    gsap.registerPlugin(ScrollTrigger);
+
+    const ctx = gsap.context(() => {
+      gsap.utils.toArray<HTMLElement>('[data-post-card]').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { autoAlpha: 0, y: 32 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.6,
+            ease: 'power3.out',
+            scrollTrigger: { trigger: el, start: 'top 90%' },
+          },
+        );
+      });
+    }, list);
+
+    return () => ctx.revert();
+  }, [searchQuery]);
 
   const filteredPosts = blogPosts.filter(
     (post) =>
@@ -129,25 +78,13 @@ export default function BlogPage() {
   return (
     <div className="relative min-h-screen w-full">
       {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10">
+      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
         <DemoOne />
       </div>
+      <BlogScene />
 
-      <main className="pt-24 pb-12">
+      <main className="pt-28 pb-12">
         <div className="container mx-auto px-4">
-          <div className="mb-8">
-            <Button
-              asChild
-              variant="ghost"
-              className="text-white hover:text-white/80 -ml-4"
-            >
-              <Link href="/" className="flex items-center">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Link>
-            </Button>
-          </div>
-
           <div className="max-w-6xl mx-auto">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -155,16 +92,18 @@ export default function BlogPage() {
               transition={{ duration: 0.5 }}
               className="mb-16"
             >
-              <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-                Blog
-              </h1>
-              <p className="text-xl text-white/70 mb-8">
-                Thoughts, insights, and tutorials on web development, design,
-                and technology.
-                <span className="block mt-2 text-green-400 font-mono text-base">
-                  // console.log("Welcome to my digital garden");
-                </span>
-              </p>
+              <div className="text-center mb-12">
+                <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
+                  Blog
+                </h1>
+                <p className="text-xl text-white/70 max-w-3xl mx-auto">
+                  Thoughts, insights, and tutorials on web development, design,
+                  and technology.
+                  <span className="block mt-2 text-white/50 font-mono text-base">
+                    {`// console.log("Welcome to my digital garden");`}
+                  </span>
+                </p>
+              </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <div className="md:col-span-2">
@@ -179,37 +118,35 @@ export default function BlogPage() {
                     />
                   </div>
 
-                  <div className="space-y-8">
+                  <div ref={listRef} className="space-y-8">
                     {filteredPosts.length > 0 ? (
-                      filteredPosts.map((post, index) => (
-                        <motion.div
-                          key={post.id}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.5, delay: index * 0.1 }}
-                        >
-                          <Card className="bg-white/5 backdrop-blur-sm border border-white/10 overflow-hidden hover:border-white/30 transition-all duration-300">
+                      filteredPosts.map((post) => (
+                        <div key={post.id} data-post-card>
+                          <Card className="bg-black/60 backdrop-blur-sm border border-white/10 overflow-hidden hover:border-white/30 transition-all duration-300">
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                               <div className="md:col-span-1">
-                                <div className="h-full relative">
+                                <Link
+                                  href={`/blog/${post.id}`}
+                                  className="block h-48 md:h-full relative group"
+                                >
                                   <img
-                                    src={post.image || '/placeholder.svg'}
+                                    src={post.image}
                                     alt={post.title}
-                                    className="w-full h-full object-cover"
+                                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                   />
                                   <div className="absolute top-2 left-2">
-                                    <Badge className="bg-black/50 text-white border-none">
+                                    <Badge className="bg-black/60 text-white border-none">
                                       {post.category}
                                     </Badge>
                                   </div>
-                                </div>
+                                </Link>
                               </div>
                               <div className="md:col-span-2 p-6">
                                 <CardHeader className="p-0 pb-4">
                                   <CardTitle className="text-white text-xl">
                                     <Link
                                       href={`/blog/${post.id}`}
-                                      className="hover:text-primary transition-colors"
+                                      className="hover:text-white/70 transition-colors"
                                     >
                                       {post.title}
                                     </Link>
@@ -245,7 +182,7 @@ export default function BlogPage() {
                                   <Button
                                     asChild
                                     variant="ghost"
-                                    className="text-white hover:text-primary p-0"
+                                    className="text-white hover:text-white/70 p-0"
                                   >
                                     <Link
                                       href={`/blog/${post.id}`}
@@ -259,7 +196,7 @@ export default function BlogPage() {
                               </div>
                             </div>
                           </Card>
-                        </motion.div>
+                        </div>
                       ))
                     ) : (
                       <div className="text-center py-12 text-white/70">
@@ -277,7 +214,7 @@ export default function BlogPage() {
                 </div>
 
                 <div className="space-y-8">
-                  <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
+                  <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
                     <CardHeader>
                       <CardTitle className="text-white">Categories</CardTitle>
                     </CardHeader>
@@ -304,7 +241,7 @@ export default function BlogPage() {
                     </CardContent>
                   </Card>
 
-                  <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
+                  <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
                     <CardHeader>
                       <CardTitle className="text-white">Popular Tags</CardTitle>
                     </CardHeader>
@@ -324,7 +261,7 @@ export default function BlogPage() {
                     </CardContent>
                   </Card>
 
-                  <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
+                  <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
                     <CardHeader>
                       <CardTitle className="text-white">
                         About the Author
