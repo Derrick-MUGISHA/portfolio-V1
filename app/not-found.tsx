@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
-import { DemoOne } from "@/app/(visitors)/components/Newbg";
-import { motion } from "framer-motion";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 export default function NotFound() {
   const pathname = usePathname();
@@ -25,7 +25,7 @@ export default function NotFound() {
           <motion.span
             initial={{ y: -200, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           >
             4
           </motion.span>
@@ -34,7 +34,7 @@ export default function NotFound() {
           <motion.span
             initial={{ y: 200, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
+            transition={{ duration: 0.6, delay: 0.3, ease: 'easeOut' }}
           >
             0
           </motion.span>
@@ -43,7 +43,7 @@ export default function NotFound() {
           <motion.span
             initial={{ x: 200, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.6, ease: "easeOut" }}
+            transition={{ duration: 0.6, delay: 0.6, ease: 'easeOut' }}
           >
             4
           </motion.span>
@@ -60,7 +60,8 @@ export default function NotFound() {
             Oops! We couldn’t find that page.
           </h2>
           <p className="text-gray-300 text-sm mb-6">
-            The path <code className="text-yellow-300">{pathname}</code> does not exist.
+            The path <code className="text-yellow-300">{pathname}</code> does
+            not exist.
           </p>
           <Link
             href="/"

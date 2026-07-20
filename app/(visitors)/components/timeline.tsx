@@ -1,113 +1,176 @@
-"use client"
+'use client';
 
-import { motion } from "framer-motion"
-import { Card, CardContent } from "@/app/(visitors)/components/ui/card"
+import { motion, useReducedMotion } from 'framer-motion';
+import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
+import { GraduationCap, Palette, Code2, Server, Layers } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 
-const timelineEvents = [
+type TimelineEvent = {
+  year: string;
+  title: string;
+  company: string;
+  description: string;
+  technologies: string[];
+  highlight: boolean;
+  Icon: LucideIcon;
+};
+
+const timelineEvents: TimelineEvent[] = [
   {
-    year: "2023",
-    title: "Study the junior developer",
-    description: "Completed a comprehensive BootCamp focused on frontend development.",
-    technologies: ["React", "Node.js", "Express","TypeScript", "MongoDB"],
+    year: '2023',
+    title: 'Junior Developer Bootcamp',
+    company: 'SheCanCode',
+    description:
+      'Completed a comprehensive Bootcamp focused on frontend development — React, Node.js, and modern web practices.',
+    technologies: ['React', 'Node.js', 'Express', 'TypeScript', 'MongoDB'],
     highlight: true,
+    Icon: GraduationCap,
   },
   {
-    year: "2023",
-    title: "Ui/UX Designer",
-    description: "Created visually appealing and user-friendly interfaces for web applications in Dscover Rwanda",
-    technologies: ["figma", "Adobe XD", "Sketch", "InVision"],
+    year: '2023',
+    title: 'UI/UX Designer',
+    company: 'Discover Rwanda',
+    description:
+      'Created visually appealing and user-friendly interfaces for web applications at Discover Rwanda.',
+    technologies: ['Figma', 'Adobe XD', 'Sketch', 'InVision'],
     highlight: false,
+    Icon: Palette,
   },
   {
-    year: "2024",
-    title: "Frontend Developer",
-    description: "A frontend developer at Discover Rwanda",
-    technologies: ["React", "Redux", "SASS", "Webpack"],
+    year: '2024',
+    title: 'Frontend Developer',
+    company: 'Discover Rwanda',
+    description:
+      'Built responsive, performant frontend features using React and modern tooling.',
+    technologies: ['React', 'Redux', 'SASS', 'Webpack'],
     highlight: true,
+    Icon: Code2,
   },
   {
-    year: "2025",
-    title: "Backend Developer",
-    description: "Completed a BootCamp focused on backend development.",
-    technologies: ["Node.js", "Express", "MongoDB", "TypeScript", "PostgreSQL", "GraphQL", "REST API"],
+    year: '2025',
+    title: 'Backend Developer',
+    company: 'Independent',
+    description:
+      'Completed a Bootcamp focused on backend development, APIs, and database design.',
+    technologies: ['Node.js', 'Express', 'PostgreSQL', 'GraphQL', 'REST API'],
     highlight: false,
+    Icon: Server,
   },
   {
-    year: "2025",
-    title: "Frontend Developer",
-    description: "Worked as a frontend developer at Vidaripay",
-    technologies: ["Next.js", "React", "Tailwind CSS", "Framer Motion", "TypeScript", "Shadcn UI", "Gsap"],
+    year: '2025',
+    title: 'Frontend Developer',
+    company: 'Vidaripay',
+    description:
+      'Worked as a frontend developer building financial product UIs with a focus on performance and accessibility.',
+    technologies: ['Next.js', 'React', 'Tailwind CSS', 'Framer Motion', 'TypeScript', 'Shadcn UI'],
     highlight: true,
+    Icon: Layers,
   },
-]
+];
 
 export default function Timeline() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div className="relative">
       {/* Vertical line */}
-      <div className="absolute left-0 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-white/50 via-white/30 to-white/5 transform md:translate-x-[-0.5px]"></div>
+      <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 md:-translate-x-px bg-gradient-to-b from-border/20 via-border to-border/20" />
 
-      <div className="space-y-12">
-        {timelineEvents.map((event, index) => (
-          <div key={index} className="relative">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              viewport={{ once: true }}
-              className={`flex flex-col md:flex-row items-center ${index % 2 === 0 ? "md:flex-row-reverse" : ""}`}
-            >
-              {/* Year bubble */}
-              <div className="absolute left-[-12px] md:left-1/2 md:transform md:translate-x-[-12px] z-10">
+      <div className="space-y-10">
+        {timelineEvents.map((event, index) => {
+          const Icon = event.Icon;
+          return (
+            <div key={index} className="relative">
+              <motion.div
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5, delay: index * 0.08 }}
+                viewport={{ once: true, margin: '-40px' }}
+                className={`flex flex-col md:flex-row items-start ${
+                  index % 2 === 0 ? 'md:flex-row-reverse' : ''
+                }`}
+              >
+                {/* Icon circle */}
                 <div
-                  className={`flex items-center justify-center w-6 h-6 rounded-full ${
-                    event.highlight ? "bg-white" : "bg-white/30"
-                  }`}
+                  className="
+                    absolute left-0 md:left-1/2 md:-translate-x-[22px] top-3 z-10
+                    w-12 h-12 rounded-full flex items-center justify-center shrink-0
+                    bg-secondary border border-border ring-4 ring-border/30 ring-offset-2 ring-offset-background
+                    shadow-lg shadow-black/20
+                  "
                 >
-                  <div className={`w-3 h-3 rounded-full ${event.highlight ? "bg-black" : "bg-white/50"}`}></div>
+                  <Icon className="w-5 h-5 text-foreground/80" />
                 </div>
-              </div>
 
-              {/* Year label (mobile) */}
-              <div className="md:hidden text-white font-bold text-lg mb-2 ml-6">{event.year}</div>
+                {/* Year (mobile) */}
+                <div className="md:hidden text-xs font-bold tracking-widest uppercase mb-1.5 ml-16 text-muted-foreground">
+                  {event.year}
+                </div>
 
-              {/* Content */}
-              <div className={`w-full md:w-[calc(50%-20px)] p-4 ${index % 2 === 0 ? "md:pr-12" : "md:pl-12"}`}>
-                <Card
-                  className={`bg-white/5 backdrop-blur-sm border  ${
-                    event.highlight ? "border-white/30 shadow-lg shadow-white/5" : "border-white/10"
+                {/* Card */}
+                <div
+                  className={`w-full md:w-[calc(50%-36px)] ml-16 md:ml-0 ${
+                    index % 2 === 0 ? 'md:pr-12' : 'md:pl-12'
                   }`}
                 >
-                  <CardContent className="p-6">
-                    {/* Year label (desktop) */}
-                    <div className="hidden md:block text-white/70 font-bold mb-2">{event.year}</div>
-
-                    <h3 className="text-xl font-bold text-white mb-2">{event.title}</h3>
-                    <p className="text-white/70 mb-4">{event.description}</p>
-
-                    {event.technologies.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {event.technologies.map((tech, techIndex) => (
-                          <span
-                            key={techIndex}
-                            className="inline-block px-2 py-1 text-xs rounded-full bg-white/10 text-white/80"
-                          >
-                            {tech}
+                  <motion.div
+                    whileHover={prefersReducedMotion ? {} : { y: -3 }}
+                    transition={{ duration: 0.25 }}
+                  >
+                    <Card
+                      className={`glass transition-shadow duration-300 hover:shadow-lg hover:shadow-black/20 ${
+                        event.highlight ? 'border-border/70 shadow-sm' : 'border-border/40'
+                      }`}
+                    >
+                      <CardContent className="p-5">
+                        {/* Year + company row (desktop) */}
+                        <div className="hidden md:flex items-center justify-between mb-2.5">
+                          <span className="text-xs font-bold tracking-widest uppercase text-muted-foreground">
+                            {event.year}
                           </span>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+                          <span className="text-[11px] font-medium text-muted-foreground/70 bg-muted/60 px-2.5 py-0.5 rounded-full border border-border/40">
+                            {event.company}
+                          </span>
+                        </div>
 
-              {/* Empty div for layout */}
-              <div className="hidden md:block w-[calc(50%-20px)]"></div>
-            </motion.div>
-          </div>
-        ))}
+                        {/* Company pill (mobile) */}
+                        <div className="md:hidden mb-1.5">
+                          <span className="text-[11px] font-medium text-muted-foreground/70 bg-muted/60 px-2 py-0.5 rounded-full border border-border/40">
+                            {event.company}
+                          </span>
+                        </div>
+
+                        <h3 className="text-base font-bold text-foreground mb-1.5">
+                          {event.title}
+                        </h3>
+                        <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
+                          {event.description}
+                        </p>
+
+                        {event.technologies.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {event.technologies.map((tech) => (
+                              <span
+                                key={tech}
+                                className="inline-block px-2.5 py-0.5 text-[11px] font-medium rounded-full border bg-secondary/50 text-muted-foreground border-border/50"
+                              >
+                                {tech}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                </div>
+
+                {/* Desktop spacer */}
+                <div className="hidden md:block w-[calc(50%-36px)]" />
+              </motion.div>
+            </div>
+          );
+        })}
       </div>
     </div>
-  )
+  );
 }
-
