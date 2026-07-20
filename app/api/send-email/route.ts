@@ -1,17 +1,24 @@
 // app/api/send-email/rout.ts
-import { NextResponse } from 'next/server'
-import nodemailer from 'nodemailer'
+import { NextResponse } from 'next/server';
+import nodemailer from 'nodemailer';
 
 export async function POST(request: Request) {
   try {
-    const { name, email, subject, message, to, type = 'contact' } = await request.json()
+    const {
+      name,
+      email,
+      subject,
+      message,
+      to,
+      type = 'contact',
+    } = await request.json();
 
     // Validate input
     if (!name || !email || !subject || !message || !to) {
       return NextResponse.json(
         { error: 'Missing required fields' },
-        { status: 400 }
-      )
+        { status: 400 },
+      );
     }
 
     // Create a transporter
@@ -21,14 +28,14 @@ export async function POST(request: Request) {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASSWORD,
       },
-    })
+    });
 
     // Email content based on form type
-    let emailContent
-    let emailSubject
+    let emailContent;
+    let emailSubject;
 
     if (type === 'service-inquiry') {
-      emailSubject = subject
+      emailSubject = subject;
       emailContent = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #333;">New Service Inquiry</h2>
@@ -50,10 +57,10 @@ export async function POST(request: Request) {
             This email was sent from your website services page.
           </p>
         </div>
-      `
+      `;
     } else {
       // Default contact form email
-      emailSubject = subject
+      emailSubject = subject;
       emailContent = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
           <h2 style="color: #333;">New Contact Form Submission</h2>
@@ -75,7 +82,7 @@ export async function POST(request: Request) {
             This email was sent from your website contact form.
           </p>
         </div>
-      `
+      `;
     }
 
     // Email options
@@ -85,22 +92,22 @@ export async function POST(request: Request) {
       subject: emailSubject,
       replyTo: email,
       html: emailContent,
-    }
+    };
 
     // Send the email
-    await transporter.sendMail(mailOptions)
+    await transporter.sendMail(mailOptions);
 
     // Send a success response
     return NextResponse.json(
       { success: true, message: 'Email sent successfully' },
-      { status: 200 }
-    )
+      { status: 200 },
+    );
   } catch (error) {
-    console.error('Error sending email:', error)
-    
+    console.error('Error sending email:', error);
+
     return NextResponse.json(
       { error: 'Failed to send email' },
-      { status: 500 }
-    )
+      { status: 500 },
+    );
   }
 }

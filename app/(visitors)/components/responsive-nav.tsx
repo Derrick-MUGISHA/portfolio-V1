@@ -1,60 +1,73 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
-import { Menu, X } from "lucide-react"
-import { Button } from "@/app/(visitors)/components/ui/button"
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X } from 'lucide-react';
+import { Button } from '@/app/(visitors)/components/ui/button';
 
 export default function ResponsiveNav() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
-  const pathname = usePathname()
+  const [isOpen, setIsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
 
   const navItems = [
-    { name: "Home", path: "/" },
-    { name: "Services", path: "/services" },
-    { name: "Work", path: "/work" },
-    { name: "About", path: "/about" },
-    { name: "Blog", path: "/blog" },
-    { name: "Contact", path: "/contact" },
-  ]
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services' },
+    { name: 'Work', path: '/work' },
+    { name: 'About', path: '/about' },
+    { name: 'Blog', path: '/blog' },
+    { name: 'Contact', path: '/contact' },
+  ];
 
   const socialLinks = [
-    { name: "GitHub", icon: "github", url: "https://github.com/erichirwa" },
-    { name: "LinkedIn", icon: "linkedin", url: "https://linkedin.com/in/erichirwa" },
-    { name: "Twitter", icon: "twitter", url: "https://twitter.com/erichirwa" },
-    { name: "Instagram", icon: "instagram", url: "https://instagram.com/erichirwa" },
-    { name: "YouTube", icon: "youtube", url: "https://youtube.com/erichirwa" },
-  ]
+    { name: 'GitHub', icon: 'github', url: 'https://github.com/erichirwa' },
+    {
+      name: 'LinkedIn',
+      icon: 'linkedin',
+      url: 'https://linkedin.com/in/erichirwa',
+    },
+    { name: 'Twitter', icon: 'twitter', url: 'https://twitter.com/erichirwa' },
+    {
+      name: 'Instagram',
+      icon: 'instagram',
+      url: 'https://instagram.com/erichirwa',
+    },
+    { name: 'YouTube', icon: 'youtube', url: 'https://youtube.com/erichirwa' },
+  ];
 
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 10) {
-        setScrolled(true)
+        setScrolled(true);
       } else {
-        setScrolled(false)
+        setScrolled(false);
       }
-    }
+    };
 
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Close mobile menu when route changes
   useEffect(() => {
-    setIsOpen(false)
-  }, [pathname])
+    setIsOpen(false);
+  }, [pathname]);
 
   return (
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-black/80 backdrop-blur-md shadow-md" : "bg-black/30 backdrop-blur-sm"
+        scrolled
+          ? 'bg-black/80 backdrop-blur-md shadow-md'
+          : 'bg-black/30 backdrop-blur-sm'
       }`}
     >
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <Link href="/" className="text-xl font-bold text-white flex items-center">
+        <Link
+          href="/"
+          className="text-xl font-bold text-white flex items-center"
+        >
           <span className="mr-2 text-2xl">👨‍💻</span>
           <span>Jean Eric Hirwa</span>
         </Link>
@@ -66,7 +79,7 @@ export default function ResponsiveNav() {
               key={item.path}
               href={item.path}
               className={`text-sm font-medium transition-colors hover:text-white ${
-                pathname === item.path ? "text-white" : "text-white/70"
+                pathname === item.path ? 'text-white' : 'text-white/70'
               }`}
             >
               {item.name.toUpperCase()}
@@ -80,7 +93,7 @@ export default function ResponsiveNav() {
           size="icon"
           onClick={() => setIsOpen(!isOpen)}
           className="md:hidden text-white"
-          aria-label={isOpen ? "Close menu" : "Open menu"}
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
         >
           {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </Button>
@@ -90,7 +103,7 @@ export default function ResponsiveNav() {
           {isOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "100vh" }}
+              animate={{ opacity: 1, height: '100vh' }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
               className="fixed inset-0 top-16 z-40 bg-black/95 backdrop-blur-md md:hidden overflow-auto"
@@ -107,7 +120,9 @@ export default function ResponsiveNav() {
                       <Link
                         href={item.path}
                         className={`text-2xl font-medium transition-colors hover:text-white ${
-                          pathname === item.path ? "text-white" : "text-white/70"
+                          pathname === item.path
+                            ? 'text-white'
+                            : 'text-white/70'
                         }`}
                       >
                         {item.name}
@@ -142,12 +157,12 @@ export default function ResponsiveNav() {
         </AnimatePresence>
       </div>
     </header>
-  )
+  );
 }
 
 function SocialIcon({ name }: { name: string }) {
   switch (name) {
-    case "github":
+    case 'github':
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -162,8 +177,8 @@ function SocialIcon({ name }: { name: string }) {
         >
           <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
         </svg>
-      )
-    case "linkedin":
+      );
+    case 'linkedin':
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -180,8 +195,8 @@ function SocialIcon({ name }: { name: string }) {
           <rect x="2" y="9" width="4" height="12"></rect>
           <circle cx="4" cy="4" r="2"></circle>
         </svg>
-      )
-    case "twitter":
+      );
+    case 'twitter':
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -196,8 +211,8 @@ function SocialIcon({ name }: { name: string }) {
         >
           <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path>
         </svg>
-      )
-    case "instagram":
+      );
+    case 'instagram':
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -214,8 +229,8 @@ function SocialIcon({ name }: { name: string }) {
           <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
           <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
         </svg>
-      )
-    case "youtube":
+      );
+    case 'youtube':
       return (
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -231,9 +246,8 @@ function SocialIcon({ name }: { name: string }) {
           <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
           <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
         </svg>
-      )
+      );
     default:
-      return null
+      return null;
   }
 }
-
