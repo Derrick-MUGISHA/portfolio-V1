@@ -15,7 +15,7 @@ export default function Loading() {
         >
           <div className="w-20 h-20 md:w-24 md:h-24 relative z-10 rounded-full border-4 border-white/10 bg-white/5 overflow-hidden shadow-lg">
             <img
-              src="/favicon.svg"
+              src="/logo-icon.png"
               alt="Loading Icon"
               className="w-full h-full object-contain"
             />

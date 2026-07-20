@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/favicon.ico',
-    shortcut: '/favicon.svg',
+    shortcut: '/logo-icon.png',
     apple: '/apple-touch-icon.png',
   },
   openGraph: {
@@ -152,9 +152,9 @@ export default function RootLayout({
         {/* Google Analytics - single instance */}
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-0Z7K6WH4RH"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
-        <Script id="google-analytics" strategy="afterInteractive">
+        <Script id="google-analytics" strategy="lazyOnload">
           {`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}

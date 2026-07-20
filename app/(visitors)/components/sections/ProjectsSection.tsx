@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ExternalLink, Github, ChevronRight, Pause, Play } from 'lucide-react';
 import { featuredProjects } from '@/lib/projects';
@@ -30,6 +31,7 @@ function ProjectImage({
     );
   }
   if (src.startsWith('data:')) {
+    // next/image can't optimize data URIs — render directly
     return (
       <img
         src={src}
@@ -38,11 +40,26 @@ function ProjectImage({
       />
     );
   }
+  // Remote URLs go through next/image so they're downscaled + served as AVIF/WebP
+  if (fill) {
+    return (
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 1000px"
+        className={`object-cover ${className}`}
+      />
+    );
+  }
   return (
-    <img
+    <Image
       src={src}
       alt={alt}
-      className={`${fill ? 'absolute inset-0 w-full h-full' : 'w-full h-full'} object-cover ${className}`}
+      width={112}
+      height={112}
+      sizes="56px"
+      className={`w-full h-full object-cover ${className}`}
     />
   );
 }
