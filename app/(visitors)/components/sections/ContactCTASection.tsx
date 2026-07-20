@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Button } from '@/app/(visitors)/components/ui/button';
 import { InteractiveGridPattern } from '@/components/ui/interactive-grid-pattern';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 export default function ContactCTASection() {
   const prefersReducedMotion = useReducedMotion();
@@ -47,7 +47,7 @@ export default function ContactCTASection() {
             transition={{ duration: 0.35, delay: 0.1 }}
             className="inline-flex items-center gap-2 glass rounded-full px-4 py-2 mb-6 text-sm text-muted-foreground"
           >
-            <Sparkles className="h-4 w-4 text-muted-foreground" />
+            {/* <Sparkles className="h-4 w-4 text-muted-foreground" /> */}
             Available for new projects
           </motion.div>
 
@@ -66,7 +66,7 @@ export default function ContactCTASection() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-muted-foreground mb-10"
+            className="font-mono text-xs text-green-500 dark:text-green-400 mb-10"
           >
             await project.start(yourIdea);
           </motion.p>

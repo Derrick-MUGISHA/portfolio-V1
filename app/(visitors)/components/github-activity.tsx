@@ -4,7 +4,15 @@ import { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatDistanceToNow } from 'date-fns';
-import { Github, Star, GitFork, Calendar, Clock, GitBranch, ArrowUpRight } from 'lucide-react';
+import {
+  Github,
+  Star,
+  GitFork,
+  Calendar,
+  Clock,
+  GitBranch,
+  ArrowUpRight,
+} from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -34,19 +42,42 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
   const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
+  const calRef = useRef<HTMLDivElement>(null);
+  const [blockSize, setBlockSize] = useState(14);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Size calendar blocks so 53 weeks exactly fill the card width — no gap
+  useEffect(() => {
+    const el = calRef.current;
+    if (!el) return;
+    const compute = () => {
+      const width = el.clientWidth;
+      if (!width) return;
+      // total = 53 * blockSize + 52 * blockMargin(4)
+      const size = Math.floor((width - 52 * 4) / 53);
+      setBlockSize(Math.max(10, Math.min(22, size)));
+    };
+    compute();
+    const observer = new ResizeObserver(compute);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [mounted]);
 
   // GSAP — staggered scroll entrance + interactive 3D tilt on each card
   useEffect(() => {
     const grid = gridRef.current;
     if (!grid || !data) return;
     gsap.registerPlugin(ScrollTrigger);
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
 
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-repo-card]'));
+    const cards = Array.from(
+      grid.querySelectorAll<HTMLElement>('[data-repo-card]'),
+    );
     const cleanups: Array<() => void> = [];
 
     const ctx = gsap.context(() => {
@@ -81,7 +112,13 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
           });
         };
         const handleLeave = () => {
-          gsap.to(card, { rotateX: 0, rotateY: 0, scale: 1, duration: 0.6, ease: 'power3.out' });
+          gsap.to(card, {
+            rotateX: 0,
+            rotateY: 0,
+            scale: 1,
+            duration: 0.6,
+            ease: 'power3.out',
+          });
         };
         card.addEventListener('pointermove', handleMove);
         card.addEventListener('pointerleave', handleLeave);
@@ -122,19 +159,29 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
         </div>
 
         <Card className="bg-card/40 backdrop-blur-sm border-border overflow-hidden">
-          <CardContent className="p-4 sm:p-6 flex justify-center overflow-x-auto min-h-[210px]">
-            <div className="min-w-fit">
+          <CardContent className="p-4 sm:p-6">
+            <div ref={calRef} className="w-full overflow-x-auto">
               {mounted && (
                 <GitHubCalendar
                   username={data.username}
                   colorScheme={isDark ? 'dark' : 'light'}
-                  // GitHub's exact contribution palettes — white/#ebedf0 base in
-                  // light mode, #161b22 base with vivid greens in dark mode
                   theme={{
-                    light: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
-                    dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
+                    light: [
+                      '#ebedf0',
+                      '#9be9a8',
+                      '#40c463',
+                      '#30a14e',
+                      '#216e39',
+                    ],
+                    dark: [
+                      '#161b22',
+                      '#0e4429',
+                      '#006d32',
+                      '#26a641',
+                      '#39d353',
+                    ],
                   }}
-                  blockSize={14}
+                  blockSize={blockSize}
                   blockMargin={4}
                   fontSize={14}
                 />
@@ -151,11 +198,19 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
           <h3 className="text-2xl font-bold">Top Repositories</h3>
         </div>
 
-        <div ref={gridRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5" style={{ perspective: 1200 }}>
+        <div
+          ref={gridRef}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"
+          style={{ perspective: 1200 }}
+        >
           {data.repositories.slice(0, 3).map((repo) => {
             const accent = CARD_STYLE;
             return (
-              <div key={repo.id} data-repo-card className="will-change-transform">
+              <div
+                key={repo.id}
+                data-repo-card
+                className="will-change-transform"
+              >
                 <a
                   href={repo.url}
                   target="_blank"
@@ -163,7 +218,9 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
                   className="block h-full group"
                   aria-label={`${repo.name} on GitHub`}
                 >
-                  <Card className={`relative h-full overflow-hidden bg-card/40 backdrop-blur-sm border-border hover:shadow-lg transition-colors duration-300 flex flex-col ${accent.card}`}>
+                  <Card
+                    className={`relative h-full overflow-hidden bg-card/40 backdrop-blur-sm border-border hover:shadow-lg transition-colors duration-300 flex flex-col ${accent.card}`}
+                  >
                     {/* Accent top bar */}
                     <span
                       className={`absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r ${accent.bar} to-transparent opacity-60 group-hover:opacity-100 transition-opacity`}
@@ -171,7 +228,9 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
                     <CardHeader className="pb-3">
                       <CardTitle className="flex items-start justify-between gap-2 text-base">
                         <span className="flex items-center gap-2 min-w-0">
-                          <span className={`w-9 h-9 shrink-0 rounded-lg border flex items-center justify-center ${accent.chip}`}>
+                          <span
+                            className={`w-9 h-9 shrink-0 rounded-lg border flex items-center justify-center ${accent.chip}`}
+                          >
                             <Github className="h-4 w-4" />
                           </span>
                           <span className="font-semibold truncate">
@@ -188,12 +247,19 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
                     <CardContent className="flex-grow pb-3">
                       <div className="flex flex-wrap gap-1.5">
                         {repo.topics.slice(0, 4).map((topic) => (
-                          <Badge key={topic} variant="secondary" className={`text-[11px] px-2 py-0.5 font-normal ${accent.badge}`}>
+                          <Badge
+                            key={topic}
+                            variant="secondary"
+                            className={`text-[11px] px-2 py-0.5 font-normal ${accent.badge}`}
+                          >
                             {topic}
                           </Badge>
                         ))}
                         {repo.topics.length > 4 && (
-                          <Badge variant="secondary" className={`text-[11px] px-2 py-0.5 font-normal ${accent.badge}`}>
+                          <Badge
+                            variant="secondary"
+                            className={`text-[11px] px-2 py-0.5 font-normal ${accent.badge}`}
+                          >
                             +{repo.topics.length - 4}
                           </Badge>
                         )}
@@ -202,15 +268,24 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
 
                     <CardFooter className="flex items-center justify-between border-t border-border/50 pt-3 mt-auto">
                       <div className="flex items-center text-muted-foreground text-xs gap-4">
-                        <span className="flex items-center gap-1.5 font-medium" title="Stars">
+                        <span
+                          className="flex items-center gap-1.5 font-medium"
+                          title="Stars"
+                        >
                           <Star className="h-3.5 w-3.5" />
                           {repo.stars}
                         </span>
-                        <span className="flex items-center gap-1.5 font-medium" title="Forks">
+                        <span
+                          className="flex items-center gap-1.5 font-medium"
+                          title="Forks"
+                        >
                           <GitFork className="h-3.5 w-3.5" />
                           {repo.forks}
                         </span>
-                        <span className="hidden xl:flex items-center gap-1.5" title="Default branch">
+                        <span
+                          className="hidden xl:flex items-center gap-1.5"
+                          title="Default branch"
+                        >
                           <GitBranch className="h-3.5 w-3.5" />
                           {repo.defaultBranch}
                         </span>

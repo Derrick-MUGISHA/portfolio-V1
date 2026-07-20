@@ -31,7 +31,6 @@ function ProjectImage({
   }
   if (src.startsWith('data:')) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={src}
         alt={alt}
@@ -40,7 +39,6 @@ function ProjectImage({
     );
   }
   return (
-    // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
       alt={alt}
@@ -107,7 +105,6 @@ export default function ProjectsSection() {
   // Restart timers when project changes
   useEffect(() => {
     if (!paused) startTimers();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [current]);
 
   const slideVariants = {
@@ -152,7 +149,7 @@ export default function ProjectsSection() {
           </motion.span>
           <h2 className="section-title">My Projects</h2>
           <p className="text-muted-foreground mt-2 text-sm sm:text-base leading-relaxed">
-            A selection of things I&apos;ve designed and built — from full-stack
+            A selection of things I&apos;ve designed and built from full-stack
             platforms to polished interfaces.
           </p>
           <motion.p
@@ -160,7 +157,7 @@ export default function ProjectsSection() {
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-violet-500 dark:text-violet-400 mt-3"
+            className="font-mono text-xs text-green-500 dark:text-green-400 mt-3"
           >
             {`// shipping ideas, one commit at a time`}
           </motion.p>
@@ -176,12 +173,12 @@ export default function ProjectsSection() {
         >
           {/* Counter + pause/play */}
           <div className="flex items-center justify-between mb-3 px-1">
-            <span className="text-xs font-mono font-bold text-muted-foreground tabular-nums">
+            {/* <span className="text-xs font-mono font-bold text-muted-foreground tabular-nums">
               {String(current + 1).padStart(2, '0')}&nbsp;/&nbsp;
               {String(total).padStart(2, '0')}
-            </span>
+            </span> */}
 
-            <button
+            {/* <button
               onClick={() => setPaused((p) => !p)}
               className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
               aria-label={paused ? 'Resume autoplay' : 'Pause autoplay'}
@@ -192,7 +189,7 @@ export default function ProjectsSection() {
                 <Pause className="w-3.5 h-3.5" />
               )}
               <span>{paused ? 'Resume' : 'Auto'}</span>
-            </button>
+            </button> */}
           </div>
 
           {/* ── The card ── */}
@@ -203,7 +200,11 @@ export default function ProjectsSection() {
             onMouseLeave={() => setPaused(false)}
           >
             {/* Background image layer with slide animation */}
-            <AnimatePresence mode="popLayout" custom={direction} initial={false}>
+            <AnimatePresence
+              mode="popLayout"
+              custom={direction}
+              initial={false}
+            >
               <motion.div
                 key={`bg-${project.id}`}
                 custom={direction}
@@ -274,7 +275,7 @@ export default function ProjectsSection() {
             {/* ── Bottom row: description + next-preview button ── */}
             <div className="absolute bottom-0 left-0 right-0 z-20 px-4 pb-5 pt-2 flex items-end gap-3">
               {/* Description + tech tags */}
-              <div className="flex-1 min-w-0 bg-black/55 backdrop-blur-md rounded-2xl px-4 py-3.5 border border-white/10">
+              <div className="flex-1 min-w-0 bg-black/10 backdrop-blur-md rounded-full px-4 py-3 border border-white/10">
                 <p className="text-white/85 text-xs sm:text-sm leading-relaxed line-clamp-2">
                   {project.description}
                 </p>
@@ -288,9 +289,9 @@ export default function ProjectsSection() {
                         {tech}
                       </span>
                     ))}
-                    {project.technologies.length > 5 && (
+                    {project.technologies.length > 15 && (
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/40">
-                        +{project.technologies.length - 5}
+                        +{project.technologies.length - 15}
                       </span>
                     )}
                   </div>
@@ -304,10 +305,7 @@ export default function ProjectsSection() {
                 className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden border-2 border-white/20 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 active:scale-95 transition-transform duration-150"
               >
                 {/* Next project's image */}
-                <ProjectImage
-                  src={nextProject.image}
-                  alt={nextProject.title}
-                />
+                <ProjectImage src={nextProject.image} alt={nextProject.title} />
 
                 {/* Dark overlay + arrow icon */}
                 <div className="absolute inset-0 bg-black/45 flex items-center justify-center hover:bg-black/30 transition-colors duration-200">
@@ -323,7 +321,7 @@ export default function ProjectsSection() {
           </div>
 
           {/* ── Dot indicators ── */}
-          <div className="flex justify-center gap-2 mt-5">
+          {/* <div className="flex justify-center gap-2 mt-5">
             {featuredProjects.map((_, i) => (
               <button
                 key={i}
@@ -336,7 +334,7 @@ export default function ProjectsSection() {
                 }`}
               />
             ))}
-          </div>
+          </div> */}
         </motion.div>
       </div>
     </section>

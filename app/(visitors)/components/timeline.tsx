@@ -109,7 +109,7 @@ export default function Timeline() {
 
                 {/* Card */}
                 <div
-                  className={`w-full md:w-[calc(50%-36px)] ml-16 md:ml-0 ${
+                  className={`w-[calc(100%-4rem)] md:w-[calc(50%-36px)] ml-16 md:ml-0 ${
                     index % 2 === 0 ? 'md:pr-12' : 'md:pl-12'
                   }`}
                 >

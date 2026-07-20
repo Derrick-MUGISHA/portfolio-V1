@@ -11,8 +11,8 @@ import {
   Instagram,
   Youtube,
   MessageCircle,
+  X,
 } from 'lucide-react';
-import { ThemeToggle } from '@/app/(visitors)/components/theme-toggle';
 import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
 import Image from 'next/image';
 
@@ -180,7 +180,7 @@ export default function ResponsiveNavigation() {
               <InteractiveHoverButton
                 onClick={() => router.push('/contact')}
                 aria-label="Let's Talk"
-                className="text-sm uppercase tracking-wide whitespace-nowrap border-border bg-transparent text-foreground"
+                className="text-sm uppercase tracking-wide whitespace-nowrap border-border bg-white/50 text-foreground"
               >
                 Let&apos;s Talk
               </InteractiveHoverButton>
@@ -197,13 +197,15 @@ export default function ResponsiveNavigation() {
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
           className="flex items-center justify-between px-4 py-3 rounded-full"
           style={{
-            background: 'var(--nav-bg)',
+            background: scrolled ? 'var(--nav-bg)' : 'var(--glass-bg)',
             backdropFilter: 'blur(20px)',
             WebkitBackdropFilter: 'blur(20px)',
             border: '1px solid var(--glass-border)',
             boxShadow: scrolled
-              ? '0 8px 32px rgba(0,0,0,0.2)'
-              : '0 4px 12px rgba(0,0,0,0.1)',
+              ? '0 12px 40px rgba(0, 0, 0, 0.15)'
+              : '0 4px 12px rgba(0, 0, 0, 0.08)',
+            transition:
+              'background-color 300ms ease, box-shadow 300ms ease, border-color 300ms ease',
           }}
         >
           {/* Avatar */}
@@ -289,7 +291,7 @@ export default function ResponsiveNavigation() {
                 className="w-9 h-9 flex items-center justify-center rounded-full hover:bg-white/10 text-white/60 hover:text-white transition-colors text-lg font-light"
                 aria-label="Close menu"
               >
-                ×
+                <X className="h-5 w-5" strokeWidth={2} />
               </motion.button>
             </div>
 
@@ -338,7 +340,7 @@ export default function ResponsiveNavigation() {
                 <p className="text-xs text-white/35 uppercase tracking-widest font-semibold mb-4">
                   Connect with me:
                 </p>
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-6">
                   {socialLinks.map(({ name, icon: Icon, url }) => (
                     <a
                       key={name}
@@ -348,10 +350,10 @@ export default function ResponsiveNavigation() {
                       aria-label={name}
                       className="text-white/40 hover:text-white transition-colors"
                     >
-                      <Icon className="w-5 h-5" />
+                      <Icon className="w-8 h-8" />
                     </a>
                   ))}
-                  <ThemeToggle compact />
+                  {/* <ThemeToggle compact /> */}
                 </div>
               </div>
 
