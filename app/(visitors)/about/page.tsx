@@ -311,7 +311,7 @@ export default function AboutPage() {
                       </div>
 
                       {/* Card */}
-                      <div className="w-full md:w-[calc(50%-40px)] ml-14 md:ml-0">
+                      <div className="w-[calc(100%-3.5rem)] md:w-[calc(50%-40px)] ml-14 md:ml-0">
                         <div
                           className="rounded-2xl border border-white/15 overflow-hidden"
                           style={{ backgroundColor: 'rgb(10, 10, 12)' }}

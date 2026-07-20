@@ -65,7 +65,8 @@ export const featuredProjects = [
     title: 'Rwanda Hub connect',
     description:
       'A website where you can visit your favorite places in Rwanda and get more information about them, also you can join the community.',
-    image: '',
+    image:
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533820/Screenshot_From_2026-07-20_09-50-01_odbm7y.png',
     technologies: [
       'React',
       'Javascript',
@@ -146,6 +147,72 @@ export const featuredProjects = [
     ],
     demoLink: 'https://vidaripay.com/',
     githubLink: 'https://github.com/Derrick-MUGISHA/Quiz',
+    featured: true,
+  },
+  {
+    id: 'project9',
+    title: 'Igire Rwanda Organization Website',
+    description:
+      'A website for Igire Rwanda Organization, a non-profit organization dedicated to empowering communities through education, health, and social initiatives.',
+    image:
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533406/Screenshot_From_2026-07-20_09-35-54_v2zuks.png',
+    technologies: [
+      'React',
+      'Javascript',
+      'Redux',
+      'Material UI',
+      'Nextjs',
+      'Tailwind CSS',
+      'shadcnUi',
+      'node.js',
+      'Express.js',
+    ],
+    demoLink: 'https://www.igirerwanda.org/',
+    githubLink: 'https://github.com/Derrick-MUGISHA',
+    featured: true,
+  },
+  {
+    id: 'project10',
+    title: 'Igire Rwanda Organization Event Management System',
+    description:
+      'A website for Igire Rwanda Organization, a non-profit organization dedicated to empowering communities through education, health, and social initiatives.',
+    image:
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533405/Screenshot_From_2026-07-20_09-41-16_jqpikk.png',
+    technologies: [
+      'React',
+      'Javascript',
+      'Redux',
+      'Material UI',
+      'Nextjs',
+      'Tailwind CSS',
+      'shadcnUi',
+      'node.js',
+      'Express.js',
+    ],
+    demoLink: 'https://events.igirerwanda.org/',
+    githubLink: 'https://github.com/Derrick-MUGISHA',
+    featured: true,
+  },
+  {
+    id: 'project11',
+    title: 'Rwanda Province District Sector Cell Website Open Source',
+    description:
+      'A website for Igire Rwanda Organization, a non-profit organization dedicated to empowering communities through education, health, and social initiatives.',
+    image:
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533405/Screenshot_From_2026-07-20_09-41-36_n2mcw9.png',
+    technologies: [
+      'React',
+      'Javascript',
+      'Redux',
+      'Material UI',
+      'Nextjs',
+      'Tailwind CSS',
+      'shadcnUi',
+      'node.js',
+      'Express.js',
+    ],
+    demoLink: 'https://rwanda-province-district-sector-cel.vercel.app/',
+    githubLink: 'https://github.com/Derrick-MUGISHA',
     featured: true,
   },
 ];
