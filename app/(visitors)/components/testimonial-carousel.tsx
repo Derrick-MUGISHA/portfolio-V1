@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
+import { Quote, Star } from 'lucide-react';
 import {
   Avatar,
   AvatarFallback,
@@ -154,7 +154,7 @@ export default function TestimonialCarousel() {
       {/* Controls */}
       <div className="flex items-center justify-between mt-5">
         {/* Prev */}
-        <motion.button
+        {/* <motion.button
           onClick={() => go(-1)}
           className="w-9 h-9 rounded-full glass border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
           whileHover={{ scale: 1.08 }}
@@ -162,10 +162,10 @@ export default function TestimonialCarousel() {
           aria-label="Previous testimonial"
         >
           <ChevronLeft className="h-4 w-4" />
-        </motion.button>
+        </motion.button> */}
 
         {/* Dots */}
-        <div className="flex gap-1.5">
+        {/* <div className="flex gap-1.5">
           {testimonials.map((_, i) => (
             <button
               key={i}
@@ -181,10 +181,10 @@ export default function TestimonialCarousel() {
               }`}
             />
           ))}
-        </div>
+        </div> */}
 
         {/* Next */}
-        <motion.button
+        {/* <motion.button
           onClick={() => go(1)}
           className="w-9 h-9 rounded-full glass border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
           whileHover={{ scale: 1.08 }}
@@ -192,7 +192,7 @@ export default function TestimonialCarousel() {
           aria-label="Next testimonial"
         >
           <ChevronRight className="h-4 w-4" />
-        </motion.button>
+        </motion.button> */}
       </div>
     </div>
   );

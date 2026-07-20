@@ -118,9 +118,15 @@ function interleave(
   const max = Math.max(projects.length, repos.length, certs.length);
   for (let i = 0; i < max; i++) {
     if (projects[i])
-      items.push({ kind: 'project', id: `p-${projects[i].id}`, project: projects[i] });
-    if (repos[i]) items.push({ kind: 'repo', id: `r-${repos[i].id}`, repo: repos[i] });
-    if (certs[i]) items.push({ kind: 'cert', id: `c-${certs[i].id}`, cert: certs[i] });
+      items.push({
+        kind: 'project',
+        id: `p-${projects[i].id}`,
+        project: projects[i],
+      });
+    if (repos[i])
+      items.push({ kind: 'repo', id: `r-${repos[i].id}`, repo: repos[i] });
+    if (certs[i])
+      items.push({ kind: 'cert', id: `c-${certs[i].id}`, cert: certs[i] });
   }
   return items;
 }
@@ -187,9 +193,9 @@ export default function WorkPage() {
               </h1>
               <p className="text-xl text-white/70 max-w-3xl mx-auto">
                 A showcase of my projects, open-source contributions, and
-                professional achievements — all in one place. Click anything to
+                professional achievements all in one place. Click anything to
                 see the full story.
-                <span className="block mt-2 text-white/50 font-mono text-base">
+                <span className="block mt-2 text-green-500 font-mono text-base">
                   {`// Code is like humor. When you have to explain it, it's bad.`}
                 </span>
               </p>
@@ -261,7 +267,8 @@ export default function WorkPage() {
                             <Star className="h-3.5 w-3.5" /> {item.repo.stars}
                           </span>
                           <span className="flex items-center gap-1">
-                            <GitFork className="h-3.5 w-3.5" /> {item.repo.forks}
+                            <GitFork className="h-3.5 w-3.5" />{' '}
+                            {item.repo.forks}
                           </span>
                         </div>
                       </div>
@@ -374,7 +381,10 @@ export default function WorkPage() {
                             <Github className="h-4 w-4" /> Code
                           </a>
                         </Button>
-                        <Button asChild className="gap-2 bg-white text-black hover:bg-white/90">
+                        <Button
+                          asChild
+                          className="gap-2 bg-white text-black hover:bg-white/90"
+                        >
                           <a
                             href={selected.project.demoLink}
                             target="_blank"
@@ -431,7 +441,8 @@ export default function WorkPage() {
                             target="_blank"
                             rel="noopener noreferrer"
                           >
-                            <ExternalLink className="h-4 w-4" /> View Certificate
+                            <ExternalLink className="h-4 w-4" /> View
+                            Certificate
                           </a>
                         </Button>
                       </div>
@@ -464,10 +475,12 @@ export default function WorkPage() {
                       )}
                       <div className="flex items-center gap-5 text-white/60 text-sm mb-6">
                         <span className="flex items-center gap-1.5">
-                          <Star className="h-4 w-4" /> {selected.repo.stars} stars
+                          <Star className="h-4 w-4" /> {selected.repo.stars}{' '}
+                          stars
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <GitFork className="h-4 w-4" /> {selected.repo.forks} forks
+                          <GitFork className="h-4 w-4" /> {selected.repo.forks}{' '}
+                          forks
                         </span>
                       </div>
                       <div className="mt-auto">

@@ -17,6 +17,7 @@ import {
   Smartphone,
   Cpu,
   Cloud,
+  CheckCircle2,
 } from 'lucide-react';
 import { Button } from '@/app/(visitors)/components/ui/button';
 import { Input } from '@/app/(visitors)/components/ui/input';
@@ -195,7 +196,7 @@ export default function ServicesPage() {
       description:
         'Creating efficient and secure database structures for optimal data management and retrieval.',
       details:
-        'The database is the foundation everything else stands on. I model your domain carefully — SQL or NoSQL depending on the problem — index for the queries you actually run, and plan migrations so schema changes never take your product down. Data integrity and backup strategy are part of the design, not an afterthought.',
+        'The database is the foundation everything else stands on. I model your domain carefully SQL or NoSQL depending on the problem index for the queries you actually run, and plan migrations so schema changes never take your product down. Data integrity and backup strategy are part of the design, not an afterthought.',
       icon: <Database className="h-7 w-7 text-white/80" />,
       features: [
         'Schema design',
@@ -210,7 +211,7 @@ export default function ServicesPage() {
       description:
         'Optimizing websites and applications for speed, efficiency, and better user experience.',
       details:
-        'Every second of load time costs you users. I audit with real metrics — Core Web Vitals, bundle analysis, waterfall traces — then fix what actually matters: code splitting, image and asset optimization, caching, and rendering strategy. You get measurable before/after numbers, not vague promises.',
+        'Every second of load time costs you users. I audit with real metrics Core Web Vitals, bundle analysis, waterfall traces then fix what actually matters: code splitting, image and asset optimization, caching, and rendering strategy. You get measurable before/after numbers, not vague promises.',
       icon: <Globe className="h-7 w-7 text-white/80" />,
       features: [
         'Performance auditing',
@@ -225,7 +226,7 @@ export default function ServicesPage() {
       description:
         'Building native and cross-platform mobile applications for iOS and Android.',
       details:
-        'One codebase, both platforms: with React Native and progressive web app techniques I ship mobile experiences that feel native — smooth gestures, offline support, push notifications — without the cost of maintaining two separate apps. I handle the full path from first build to app store release.',
+        'One codebase, both platforms: with React Native and progressive web app techniques I ship mobile experiences that feel native smooth gestures, offline support, push notifications without the cost of maintaining two separate apps. I handle the full path from first build to app store release.',
       icon: <Smartphone className="h-7 w-7 text-white/80" />,
       features: [
         'React Native development',
@@ -240,7 +241,7 @@ export default function ServicesPage() {
       description:
         'Designing scalable and maintainable system architectures for complex applications.',
       details:
-        'Before code comes structure. I map your requirements to an architecture that fits — monolith, microservices, or serverless — and document the trade-offs so the team understands why. The goal is a system that a growing team can work on without stepping on each other, and that scales when traffic does.',
+        'Before code comes structure. I map your requirements to an architecture that fits monolith, microservices, or serverless and document the trade-offs so the team understands why. The goal is a system that a growing team can work on without stepping on each other, and that scales when traffic does.',
       icon: <Cpu className="h-7 w-7 text-white/80" />,
       features: [
         'Microservices design',
@@ -255,7 +256,7 @@ export default function ServicesPage() {
       description:
         'Deploying and managing applications on cloud platforms like AWS, Azure, and Google Cloud.',
       details:
-        'I take your application from “works on my machine” to running reliably in the cloud: infrastructure as code, CI/CD pipelines that deploy on every merge, and monitoring so you know about issues before your users do. I also keep an eye on the bill — cost optimization is part of the job.',
+        'I take your application from “works on my machine” to running reliably in the cloud: infrastructure as code, CI/CD pipelines that deploy on every merge, and monitoring so you know about issues before your users do. I also keep an eye on the bill cost optimization is part of the job.',
       icon: <Cloud className="h-7 w-7 text-white/80" />,
       features: [
         'Cloud migration',
@@ -328,9 +329,9 @@ export default function ServicesPage() {
                           {service.features.map((feature, i) => (
                             <li
                               key={i}
-                              className="flex items-center text-white/80"
+                              className="flex items-center text-white/80 gap-2"
                             >
-                              <svg
+                              {/* <svg
                                 xmlns="http://www.w3.org/2000/svg"
                                 width="16"
                                 height="16"
@@ -343,7 +344,8 @@ export default function ServicesPage() {
                                 className="mr-2 shrink-0 text-white"
                               >
                                 <polyline points="20 6 9 17 4 12"></polyline>
-                              </svg>
+                              </svg> */}
+                              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
                               {feature}
                             </li>
                           ))}
