@@ -122,12 +122,18 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
         </div>
 
         <Card className="bg-card/40 backdrop-blur-sm border-border overflow-hidden">
-          <CardContent className="p-4 sm:p-6 overflow-x-auto min-h-[210px]">
-            <div className="w-full min-w-[640px] [&_svg]:w-full [&_svg]:h-auto">
+          <CardContent className="p-4 sm:p-6 flex justify-center overflow-x-auto min-h-[210px]">
+            <div className="min-w-fit">
               {mounted && (
                 <GitHubCalendar
                   username={data.username}
                   colorScheme={isDark ? 'dark' : 'light'}
+                  // GitHub's exact contribution palettes — white/#ebedf0 base in
+                  // light mode, #161b22 base with vivid greens in dark mode
+                  theme={{
+                    light: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
+                    dark: ['#161b22', '#0e4429', '#006d32', '#26a641', '#39d353'],
+                  }}
                   blockSize={14}
                   blockMargin={4}
                   fontSize={14}
