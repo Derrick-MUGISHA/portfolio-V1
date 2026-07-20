@@ -193,9 +193,9 @@ export default function ProjectsSection() {
           </div>
 
           {/* ── The card ── */}
+          {/* Taller on phones so the image and description both have room; widescreen on desktop */}
           <div
-            className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/25 dark:shadow-black/60 w-full"
-            style={{ aspectRatio: '16/9' }}
+            className="relative rounded-3xl overflow-hidden shadow-2xl shadow-black/25 dark:shadow-black/60 w-full aspect-[3/4] sm:aspect-[16/10] lg:aspect-video"
             onMouseEnter={() => setPaused(true)}
             onMouseLeave={() => setPaused(false)}
           >
@@ -275,13 +275,13 @@ export default function ProjectsSection() {
             {/* ── Bottom row: description + next-preview button ── */}
             <div className="absolute bottom-0 left-0 right-0 z-20 px-4 pb-5 pt-2 flex items-end gap-3">
               {/* Description + tech tags */}
-              <div className="flex-1 min-w-0 bg-black/10 backdrop-blur-md rounded-full px-4 py-3 border border-white/10">
-                <p className="text-white/85 text-xs sm:text-sm leading-relaxed line-clamp-2">
+              <div className="flex-1 min-w-0 bg-black/40 backdrop-blur-md rounded-2xl px-4 py-3 border border-white/10">
+                <p className="text-white/85 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
                   {project.description}
                 </p>
                 {project.technologies && project.technologies.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 mt-2">
-                    {project.technologies.slice(0, 5).map((tech) => (
+                    {project.technologies.slice(0, 4).map((tech) => (
                       <span
                         key={tech}
                         className="text-[10px] font-semibold font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/55"
@@ -289,9 +289,9 @@ export default function ProjectsSection() {
                         {tech}
                       </span>
                     ))}
-                    {project.technologies.length > 15 && (
+                    {project.technologies.length > 4 && (
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/10 text-white/40">
-                        +{project.technologies.length - 15}
+                        +{project.technologies.length - 4}
                       </span>
                     )}
                   </div>

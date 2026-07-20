@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useMemo } from 'react';
-import { ArrowLeft, Github, ExternalLink } from 'lucide-react';
+import { useMemo, use } from 'react';
+import { Github, ExternalLink } from 'lucide-react';
 import { Button } from '@/app/(visitors)/components/ui/button';
 import { DemoOne } from '@/app/(visitors)/components/Newbg';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
@@ -11,8 +11,12 @@ import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 // 🟢 Move your featuredProjects array into a shared file
 import { featuredProjects } from '@/lib/projects';
 
-export default function ProjectPage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function ProjectPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = use(params);
 
   // Find the project based on ID
   const project = useMemo(
@@ -46,28 +50,17 @@ export default function ProjectPage({ params }: { params: { id: string } }) {
         <DemoOne />
       </div>
 
-      <main className="pt-24 pb-12">
+      <main className="pt-28 pb-12">
         <div className="container mx-auto px-4">
-          <div className="mb-8">
-            <Button
-              asChild
-              variant="ghost"
-              className="text-white hover:text-white/80 -ml-4"
-            >
-              <Link href="/#work" className="flex items-center">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Projects
-              </Link>
-            </Button>
-          </div>
-
           <div className="max-w-6xl mx-auto space-y-8">
             {/* Project Header */}
-            <div className="space-y-4">
+            <div className="space-y-4 text-center">
               <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl text-white">
                 {project.title}
               </h1>
-              <p className="text-white/70 md:text-xl">{project.description}</p>
+              <p className="text-white/70 md:text-xl max-w-3xl mx-auto">
+                {project.description}
+              </p>
             </div>
 
             {/* Hero Image */}
