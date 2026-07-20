@@ -59,7 +59,7 @@ export default function LoadingScreen() {
                 >
                   <div className="w-20 h-20 md:w-28 md:h-28 relative z-10 rounded-full border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden shadow-2xl">
                     <img
-                      src="/favicon.svg"
+                      src="/logo-icon.png"
                       alt="Derrick Mugisha"
                       className="w-full h-full object-contain p-2"
                     />
