@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Github,
@@ -13,6 +13,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { ThemeToggle } from '@/app/(visitors)/components/theme-toggle';
+import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
 import Image from 'next/image';
 
 const navItems = [
@@ -59,6 +60,7 @@ export default function ResponsiveNavigation() {
   const [scrolled, setScrolled] = useState(false);
   const scrolledRef = useRef(false);
   const pathname = usePathname();
+  const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -175,17 +177,13 @@ export default function ResponsiveNavigation() {
                   <Icon className="w-5 h-5" />
                 </a>
               ))}
-              <motion.div
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+              <InteractiveHoverButton
+                onClick={() => router.push('/contact')}
+                aria-label="Let's Talk"
+                className="text-sm uppercase tracking-wide whitespace-nowrap border-border bg-transparent text-foreground"
               >
-                <Link
-                  href="/contact"
-                  className="rounded-full bg-foreground text-background hover:bg-foreground/90 text-sm font-semibold uppercase tracking-wide px-5 py-2.5 transition-colors whitespace-nowrap"
-                >
-                  Let&apos;s Talk
-                </Link>
-              </motion.div>
+                Let&apos;s Talk
+              </InteractiveHoverButton>
             </div>
           </div>
         </motion.header>

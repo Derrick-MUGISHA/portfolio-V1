@@ -254,7 +254,7 @@ export default function AboutPage() {
         <TextReveal className="text-white/20 h-[150vh]">
           Away from the keyboard you'll find me hiking mountains, experimenting
           in the kitchen, or lost in a good sci-fi novel. Diverse experiences
-          fuel creative problem-solving — the best solutions rarely come from
+          fuel creative problem-solving the best solutions rarely come from
           staring at the screen longer.
         </TextReveal>
 
