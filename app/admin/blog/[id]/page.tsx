@@ -1,129 +1,143 @@
-"use client"
+'use client';
 
-import type React from "react"
+import type React from 'react';
 
-import { useState, useEffect } from "react"
-import { useRouter } from "next/navigation"
-import { db, storage } from "@/lib/firebase"
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp, collection } from "firebase/firestore"
-import { ref, uploadBytes, getDownloadURL } from "firebase/storage"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { Input } from "@/app/(visitors)/components/ui/input"
-import { Textarea } from "@/app/(visitors)/components/ui/textarea"
-import { Label } from "@/app/(visitors)/components/ui/label"
-import { Switch } from "@/app/(visitors)/components/ui/switch"
-import { Card, CardContent } from "@/app/(visitors)/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/app/(visitors)/components/ui/tabs"
-import { ArrowLeft, Save, Image, Eye } from "lucide-react"
-import { useToast } from "@/app/(visitors)/components/ui/use-toast"
-import dynamic from "next/dynamic"
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { db, storage } from '@/lib/firebase';
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp,
+  collection,
+} from 'firebase/firestore';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import { Textarea } from '@/app/(visitors)/components/ui/textarea';
+import { Label } from '@/app/(visitors)/components/ui/label';
+import { Switch } from '@/app/(visitors)/components/ui/switch';
+import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/app/(visitors)/components/ui/tabs';
+import { ArrowLeft, Save, Image, Eye } from 'lucide-react';
+import { useToast } from '@/app/(visitors)/components/ui/use-toast';
+import dynamic from 'next/dynamic';
 
 // Import the editor dynamically to avoid SSR issues
-const ReactQuill = dynamic(() => import("react-quill"), { ssr: false })
-import "react-quill/dist/quill.snow.css"
+const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
+import 'react-quill/dist/quill.snow.css';
 
 export default function BlogPostEditor({ params }: { params: { id: string } }) {
-  const { id } = params
-  const isNewPost = id === "new"
+  const { id } = params;
+  const isNewPost = id === 'new';
   const [post, setPost] = useState({
-    title: "",
-    slug: "",
-    excerpt: "",
-    content: "",
-    featuredImage: "",
+    title: '',
+    slug: '',
+    excerpt: '',
+    content: '',
+    featuredImage: '',
     published: false,
     tags: [] as string[],
     author: {
-      name: "Jean Eric Hirwa",
-      avatar: "/placeholder.svg?height=100&width=100",
+      name: 'Jean Eric Hirwa',
+      avatar: '/placeholder.svg?height=100&width=100',
     },
-  })
-  const [loading, setLoading] = useState(!isNewPost)
-  const [saving, setSaving] = useState(false)
-  const [tagInput, setTagInput] = useState("")
-  const [imageFile, setImageFile] = useState<File | null>(null)
-  const [imagePreview, setImagePreview] = useState<string | null>(null)
-  const router = useRouter()
-  const { toast } = useToast()
+  });
+  const [loading, setLoading] = useState(!isNewPost);
+  const [saving, setSaving] = useState(false);
+  const [tagInput, setTagInput] = useState('');
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const router = useRouter();
+  const { toast } = useToast();
 
   useEffect(() => {
     if (!isNewPost) {
-      fetchPost()
+      fetchPost();
     } else {
-      setLoading(false)
+      setLoading(false);
     }
-  }, [id, isNewPost])
+  }, [id, isNewPost]);
 
   async function fetchPost() {
     try {
-      const postDoc = await getDoc(doc(db, "posts", id))
+      const postDoc = await getDoc(doc(db, 'posts', id));
 
       if (postDoc.exists()) {
         setPost({
           ...(postDoc.data() as any),
           // Ensure all fields exist
-          title: postDoc.data().title || "",
-          slug: postDoc.data().slug || "",
-          excerpt: postDoc.data().excerpt || "",
-          content: postDoc.data().content || "",
-          featuredImage: postDoc.data().featuredImage || "",
+          title: postDoc.data().title || '',
+          slug: postDoc.data().slug || '',
+          excerpt: postDoc.data().excerpt || '',
+          content: postDoc.data().content || '',
+          featuredImage: postDoc.data().featuredImage || '',
           published: postDoc.data().published || false,
           tags: postDoc.data().tags || [],
           author: postDoc.data().author || {
-            name: "Jean Eric Hirwa",
-            avatar: "/placeholder.svg?height=100&width=100",
+            name: 'Jean Eric Hirwa',
+            avatar: '/placeholder.svg?height=100&width=100',
           },
-        })
+        });
       }
 
-      setLoading(false)
+      setLoading(false);
     } catch (error) {
-      console.error("Error fetching post:", error)
+      console.error('Error fetching post:', error);
       toast({
-        title: "Error",
-        description: "Failed to load post",
-        variant: "destructive",
-      })
-      setLoading(false)
+        title: 'Error',
+        description: 'Failed to load post',
+        variant: 'destructive',
+      });
+      setLoading(false);
     }
   }
 
-  function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
-    const { name, value } = e.target
+  function handleChange(
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) {
+    const { name, value } = e.target;
 
     // Auto-generate slug from title if slug is empty
-    if (name === "title" && !post.slug) {
+    if (name === 'title' && !post.slug) {
       const slug = value
         .toLowerCase()
-        .replace(/[^\w\s]/gi, "")
-        .replace(/\s+/g, "-")
+        .replace(/[^\w\s]/gi, '')
+        .replace(/\s+/g, '-');
 
-      setPost((prev) => ({ ...prev, title: value, slug }))
+      setPost((prev) => ({ ...prev, title: value, slug }));
     } else {
-      setPost((prev) => ({ ...prev, [name]: value }))
+      setPost((prev) => ({ ...prev, [name]: value }));
     }
   }
 
   function handleContentChange(content: string) {
-    setPost((prev) => ({ ...prev, content }))
+    setPost((prev) => ({ ...prev, content }));
   }
 
   function handlePublishedChange(checked: boolean) {
-    setPost((prev) => ({ ...prev, published: checked }))
+    setPost((prev) => ({ ...prev, published: checked }));
   }
 
   function handleAddTag(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter" && tagInput.trim()) {
-      e.preventDefault()
+    if (e.key === 'Enter' && tagInput.trim()) {
+      e.preventDefault();
 
       if (!post.tags.includes(tagInput.trim())) {
         setPost((prev) => ({
           ...prev,
           tags: [...prev.tags, tagInput.trim()],
-        }))
+        }));
       }
 
-      setTagInput("")
+      setTagInput('');
     }
   }
 
@@ -131,85 +145,85 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
     setPost((prev) => ({
       ...prev,
       tags: prev.tags.filter((tag) => tag !== tagToRemove),
-    }))
+    }));
   }
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
+    const file = e.target.files?.[0];
 
     if (file) {
-      setImageFile(file)
+      setImageFile(file);
 
       // Create preview
-      const reader = new FileReader()
+      const reader = new FileReader();
       reader.onloadend = () => {
-        setImagePreview(reader.result as string)
-      }
-      reader.readAsDataURL(file)
+        setImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
     }
   }
 
   async function handleSave() {
     if (!post.title) {
       toast({
-        title: "Error",
-        description: "Title is required",
-        variant: "destructive",
-      })
-      return
+        title: 'Error',
+        description: 'Title is required',
+        variant: 'destructive',
+      });
+      return;
     }
 
-    setSaving(true)
+    setSaving(true);
 
     try {
-      let imageUrl = post.featuredImage
+      let imageUrl = post.featuredImage;
 
       // Upload image if selected
       if (imageFile) {
-        const storageRef = ref(storage, `blog/${Date.now()}_${imageFile.name}`)
-        await uploadBytes(storageRef, imageFile)
-        imageUrl = await getDownloadURL(storageRef)
+        const storageRef = ref(storage, `blog/${Date.now()}_${imageFile.name}`);
+        await uploadBytes(storageRef, imageFile);
+        imageUrl = await getDownloadURL(storageRef);
       }
 
       const postData = {
         ...post,
         featuredImage: imageUrl,
         updatedAt: serverTimestamp(),
-      }
+      };
 
       if (isNewPost) {
         // Create new post
-        const newPostRef = doc(collection(db, "posts"))
+        const newPostRef = doc(collection(db, 'posts'));
         await setDoc(newPostRef, {
           ...postData,
           createdAt: serverTimestamp(),
-        })
+        });
 
         toast({
-          title: "Success",
-          description: "Post created successfully",
-        })
+          title: 'Success',
+          description: 'Post created successfully',
+        });
 
-        router.push(`/admin/blog/${newPostRef.id}`)
+        router.push(`/admin/blog/${newPostRef.id}`);
       } else {
         // Update existing post
-        await updateDoc(doc(db, "posts", id), postData)
+        await updateDoc(doc(db, 'posts', id), postData);
 
         toast({
-          title: "Success",
-          description: "Post updated successfully",
-        })
+          title: 'Success',
+          description: 'Post updated successfully',
+        });
       }
 
-      setSaving(false)
+      setSaving(false);
     } catch (error) {
-      console.error("Error saving post:", error)
+      console.error('Error saving post:', error);
       toast({
-        title: "Error",
-        description: "Failed to save post",
-        variant: "destructive",
-      })
-      setSaving(false)
+        title: 'Error',
+        description: 'Failed to save post',
+        variant: 'destructive',
+      });
+      setSaving(false);
     }
   }
 
@@ -218,7 +232,7 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
       <div className="flex justify-center py-8">
         <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-white"></div>
       </div>
-    )
+    );
   }
 
   return (
@@ -227,25 +241,35 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
         <div className="flex items-center">
           <Button
             variant="ghost"
-            onClick={() => router.push("/admin/blog")}
+            onClick={() => router.push('/admin/blog')}
             className="mr-2 text-white hover:bg-white/10"
           >
             <ArrowLeft className="h-4 w-4" />
           </Button>
-          <h1 className="text-3xl font-bold">{isNewPost ? "New Post" : "Edit Post"}</h1>
+          <h1 className="text-3xl font-bold">
+            {isNewPost ? 'New Post' : 'Edit Post'}
+          </h1>
         </div>
 
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-2">
-            <Switch id="published" checked={post.published} onCheckedChange={handlePublishedChange} />
+            <Switch
+              id="published"
+              checked={post.published}
+              onCheckedChange={handlePublishedChange}
+            />
             <Label htmlFor="published" className="text-white">
-              {post.published ? "Published" : "Draft"}
+              {post.published ? 'Published' : 'Draft'}
             </Label>
           </div>
 
-          <Button onClick={handleSave} disabled={saving} className="bg-white text-black hover:bg-white/90">
+          <Button
+            onClick={handleSave}
+            disabled={saving}
+            className="bg-white text-black hover:bg-white/90"
+          >
             <Save className="mr-2 h-4 w-4" />
-            {saving ? "Saving..." : "Save"}
+            {saving ? 'Saving...' : 'Save'}
           </Button>
 
           {!isNewPost && (
@@ -315,10 +339,16 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
             <CardContent className="p-6">
               <Tabs defaultValue="write">
                 <TabsList className="bg-white/10 text-white">
-                  <TabsTrigger value="write" className="data-[state=active]:bg-white/20">
+                  <TabsTrigger
+                    value="write"
+                    className="data-[state=active]:bg-white/20"
+                  >
                     Write
                   </TabsTrigger>
-                  <TabsTrigger value="preview" className="data-[state=active]:bg-white/20">
+                  <TabsTrigger
+                    value="preview"
+                    className="data-[state=active]:bg-white/20"
+                  >
                     Preview
                   </TabsTrigger>
                 </TabsList>
@@ -332,12 +362,19 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
                       modules={{
                         toolbar: [
                           [{ header: [1, 2, 3, 4, 5, 6, false] }],
-                          ["bold", "italic", "underline", "strike", "blockquote", "code-block"],
-                          [{ list: "ordered" }, { list: "bullet" }],
-                          [{ indent: "-1" }, { indent: "+1" }],
+                          [
+                            'bold',
+                            'italic',
+                            'underline',
+                            'strike',
+                            'blockquote',
+                            'code-block',
+                          ],
+                          [{ list: 'ordered' }, { list: 'bullet' }],
+                          [{ indent: '-1' }, { indent: '+1' }],
                           [{ align: [] }],
-                          ["link", "image"],
-                          ["clean"],
+                          ['link', 'image'],
+                          ['clean'],
                         ],
                       }}
                     />
@@ -358,7 +395,9 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
         <div className="space-y-6">
           <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
             <CardContent className="p-6">
-              <h3 className="text-lg font-medium text-white mb-4">Featured Image</h3>
+              <h3 className="text-lg font-medium text-white mb-4">
+                Featured Image
+              </h3>
 
               <div className="space-y-4">
                 {(imagePreview || post.featuredImage) && (
@@ -378,7 +417,9 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
                   >
                     <Image className="mr-2 h-4 w-4 text-white" />
                     <span className="text-sm text-white">
-                      {imagePreview || post.featuredImage ? "Change Image" : "Upload Image"}
+                      {imagePreview || post.featuredImage
+                        ? 'Change Image'
+                        : 'Upload Image'}
                     </span>
                     <input
                       id="featured-image"
@@ -400,9 +441,15 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-2">
                   {post.tags.map((tag) => (
-                    <div key={tag} className="flex items-center bg-white/10 text-white px-3 py-1 rounded-full text-sm">
+                    <div
+                      key={tag}
+                      className="flex items-center bg-white/10 text-white px-3 py-1 rounded-full text-sm"
+                    >
                       {tag}
-                      <button onClick={() => handleRemoveTag(tag)} className="ml-2 text-white/70 hover:text-white">
+                      <button
+                        onClick={() => handleRemoveTag(tag)}
+                        className="ml-2 text-white/70 hover:text-white"
+                      >
                         &times;
                       </button>
                     </div>
@@ -422,6 +469,5 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
         </div>
       </div>
     </div>
-  )
+  );
 }
-
