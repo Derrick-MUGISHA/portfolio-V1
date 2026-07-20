@@ -1,4 +1,3 @@
-
 # Derrick Mugisha – Portfolio V1
 
 [![Live Site](https://res.cloudinary.com/dvl1iht4u/image/upload/v1752015956/Screenshot_2025-07-09_010404_sqcu7s.png)](https://derrickmugisha.vercel.app)
@@ -18,12 +17,15 @@
 ## 🖼️ Screenshots
 
 ### 🏠 Home Page
+
 ![Home Page](https://res.cloudinary.com/dvl1iht4u/image/upload/v1752015956/Screenshot_2025-07-09_010404_sqcu7s.png)
 
 ### 📂 Projects Section
+
 ![Projects](./public/screenshots/projects.png)
 
 ### 📱 Responsive Design
+
 ![Mobile View](./public/screenshots/mobile.png)
 
 > 📸 _All screenshots are located in the `/public/screenshots` folder._
@@ -58,7 +60,7 @@ portfolio-site/
 ├── package.json          # Project config and dependencies
 └── tailwind.config.ts    # Tailwind configuration
 
-````
+```
 
 ---
 
@@ -69,7 +71,7 @@ portfolio-site/
 ```bash
 git clone https://github.com/Derrick-MUGISHA/portfolio-V1.git
 cd portfolio-V1
-````
+```
 
 ### 2. Install dependencies
 
@@ -114,9 +116,9 @@ This project is licensed under the **MIT License**. See the [`LICENSE`](./LICENS
 
 I'm **Derrick Mugisha**, a passionate software engineer focused on building clean, fast, and accessible web applications.
 
-* 💼 Portfolio: [derrickmugisha.vercel.app](https://derrickmugisha.vercel.app)
-* 🐙 GitHub: [@Derrick-MUGISHA](https://github.com/Derrick-MUGISHA)
-* 📫 Email: `derrickmugisha169@gmail.com`
+- 💼 Portfolio: [derrickmugisha.vercel.app](https://derrickmugisha.vercel.app)
+- 🐙 GitHub: [@Derrick-MUGISHA](https://github.com/Derrick-MUGISHA)
+- 📫 Email: `derrickmugisha169@gmail.com`
 
 ---
 
@@ -124,8 +126,8 @@ I'm **Derrick Mugisha**, a passionate software engineer focused on building clea
 
 Pull requests, suggestions, or improvements are welcome! Feel free to fork and contribute.
 
-
 ### **How to Use This on GitHub:**
+
 1. **Upload Screenshots**:  
    Add your screenshots (e.g., `home.png`, `projects.png`, `mobile.png`) to the `public/screenshots/` directory in your repo.
 
@@ -134,9 +136,9 @@ Pull requests, suggestions, or improvements are welcome! Feel free to fork and c
 
 3. **Commit Changes**:  
    After adding the screenshots and updating the README file, run the following commands to commit and push your changes:
+
 ```bash
    git add .
    git commit -m "Add updated README with screenshots"
    git push origin master
-````
-
+```
