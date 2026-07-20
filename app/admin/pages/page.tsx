@@ -1,14 +1,33 @@
-"use client"
+'use client';
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { db } from "@/lib/firebase"
-import { collection, query, orderBy, getDocs, doc, deleteDoc } from "firebase/firestore"
-import { Button } from "@/app/(visitors)/components/ui/button"
-import { Input } from "@/app/(visitors)/components/ui/input"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/app/(visitors)/components/ui/table"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/app/(visitors)/components/ui/dropdown-menu"
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { db } from '@/lib/firebase';
+import {
+  collection,
+  query,
+  orderBy,
+  getDocs,
+  doc,
+  deleteDoc,
+} from 'firebase/firestore';
+import { Button } from '@/app/(visitors)/components/ui/button';
+import { Input } from '@/app/(visitors)/components/ui/input';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/app/(visitors)/components/ui/table';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/app/(visitors)/components/ui/dropdown-menu';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,46 +37,49 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/app/(visitors)/components/ui/alert-dialog"
-import { Plus, MoreVertical, Pencil, Trash, Eye, Search } from "lucide-react"
+} from '@/app/(visitors)/components/ui/alert-dialog';
+import { Plus, MoreVertical, Pencil, Trash, Eye, Search } from 'lucide-react';
 
 export default function PagesManagement() {
-  const [pages, setPages] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
-  const [searchQuery, setSearchQuery] = useState("")
-  const [deletePageId, setDeletePageId] = useState<string | null>(null)
-  const router = useRouter()
+  const [pages, setPages] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [deletePageId, setDeletePageId] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
-    fetchPages()
-  }, [])
+    fetchPages();
+  }, []);
 
   async function fetchPages() {
     try {
-      const pagesQuery = query(collection(db, "pages"), orderBy("updatedAt", "desc"))
-      const snapshot = await getDocs(pagesQuery)
+      const pagesQuery = query(
+        collection(db, 'pages'),
+        orderBy('updatedAt', 'desc'),
+      );
+      const snapshot = await getDocs(pagesQuery);
       const pagesData = snapshot.docs.map((doc) => ({
         id: doc.id,
         ...doc.data(),
-      }))
+      }));
 
-      setPages(pagesData)
-      setLoading(false)
+      setPages(pagesData);
+      setLoading(false);
     } catch (error) {
-      console.error("Error fetching pages:", error)
-      setLoading(false)
+      console.error('Error fetching pages:', error);
+      setLoading(false);
     }
   }
 
   async function handleDeletePage() {
-    if (!deletePageId) return
+    if (!deletePageId) return;
 
     try {
-      await deleteDoc(doc(db, "pages", deletePageId))
-      setPages(pages.filter((page) => page.id !== deletePageId))
-      setDeletePageId(null)
+      await deleteDoc(doc(db, 'pages', deletePageId));
+      setPages(pages.filter((page) => page.id !== deletePageId));
+      setDeletePageId(null);
     } catch (error) {
-      console.error("Error deleting page:", error)
+      console.error('Error deleting page:', error);
     }
   }
 
@@ -66,7 +88,7 @@ export default function PagesManagement() {
     (page) =>
       page.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       page.slug?.toLowerCase().includes(searchQuery.toLowerCase()),
-  )
+  );
 
   return (
     <div className="space-y-6">
@@ -111,22 +133,30 @@ export default function PagesManagement() {
             <TableBody>
               {filteredPages.map((page) => (
                 <TableRow key={page.id} className="border-white/10">
-                  <TableCell className="font-medium text-white">{page.title}</TableCell>
+                  <TableCell className="font-medium text-white">
+                    {page.title}
+                  </TableCell>
                   <TableCell className="text-white/70">{page.slug}</TableCell>
                   <TableCell className="text-white/70">
                     {page.updatedAt && page.updatedAt.toDate
                       ? new Date(page.updatedAt.toDate()).toLocaleDateString()
-                      : "Unknown date"}
+                      : 'Unknown date'}
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="h-8 w-8 p-0 text-white">
+                        <Button
+                          variant="ghost"
+                          className="h-8 w-8 p-0 text-white"
+                        >
                           <span className="sr-only">Open menu</span>
                           <MoreVertical className="h-4 w-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="bg-gray-900 border-white/10 text-white">
+                      <DropdownMenuContent
+                        align="end"
+                        className="bg-gray-900 border-white/10 text-white"
+                      >
                         <DropdownMenuItem
                           onClick={() => router.push(`/admin/pages/${page.id}`)}
                           className="cursor-pointer hover:bg-white/10"
@@ -157,31 +187,37 @@ export default function PagesManagement() {
           </Table>
         ) : (
           <div className="text-center py-8 text-white/50">
-            {searchQuery ? "No pages match your search" : "No pages yet"}
+            {searchQuery ? 'No pages match your search' : 'No pages yet'}
           </div>
         )}
       </div>
 
       {/* Delete confirmation dialog */}
-      <AlertDialog open={!!deletePageId} onOpenChange={() => setDeletePageId(null)}>
+      <AlertDialog
+        open={!!deletePageId}
+        onOpenChange={() => setDeletePageId(null)}
+      >
         <AlertDialogContent className="bg-gray-900 border-white/10 text-white">
           <AlertDialogHeader>
             <AlertDialogTitle>Are you sure?</AlertDialogTitle>
             <AlertDialogDescription className="text-white/70">
-              This action cannot be undone. This will permanently delete the page.
+              This action cannot be undone. This will permanently delete the
+              page.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel className="bg-transparent border-white/10 text-white hover:bg-white/10">
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction onClick={handleDeletePage} className="bg-red-600 text-white hover:bg-red-700">
+            <AlertDialogAction
+              onClick={handleDeletePage}
+              className="bg-red-600 text-white hover:bg-red-700"
+            >
               Delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
     </div>
-  )
+  );
 }
-
