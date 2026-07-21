@@ -215,6 +215,28 @@ export const featuredProjects = [
     githubLink: 'https://github.com/Derrick-MUGISHA',
     featured: true,
   },
+  {
+    id: 'project12',
+    title: 'DevQuz: A Quiz Guidance and Mastery Platform',
+    description:
+      'A platform for students to practice quizzes and improve their knowledge in various subjects.',
+    image:
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784636018/Screenshot_From_2026-07-21_14-02-50_q5ivl5.png',
+    technologies: [
+      'React',
+      'Javascript',
+      'Redux',
+      'Material UI',
+      'Nextjs',
+      'Tailwind CSS',
+      'shadcnUi',
+      'node.js',
+      'Express.js',
+    ],
+    demoLink: 'https://devqu1z.vercel.app/',
+    githubLink: 'https://github.com/Derrick-MUGISHA/Quiz.git',
+    featured: true,
+  },
 ];
 
 export const project = {
