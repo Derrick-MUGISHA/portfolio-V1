@@ -31,8 +31,10 @@ import { useToast } from '@/app/(visitors)/components/ui/use-toast';
 import dynamic from 'next/dynamic';
 
 // Import the editor dynamically to avoid SSR issues
-const ReactQuill = dynamic(() => import('react-quill'), { ssr: false });
-import 'react-quill/dist/quill.snow.css';
+const RichTextEditor = dynamic(
+  () => import('@/app/(visitors)/components/ui/rich-text-editor'),
+  { ssr: false },
+);
 
 export default function BlogPostEditor({ params }: { params: { id: string } }) {
   const { id } = params;
@@ -354,31 +356,10 @@ export default function BlogPostEditor({ params }: { params: { id: string } }) {
                 </TabsList>
 
                 <TabsContent value="write" className="mt-4">
-                  <div className="min-h-[400px] [&_.ql-editor]:min-h-[400px] [&_.ql-toolbar]:bg-white/5 [&_.ql-container]:bg-white/5 [&_.ql-toolbar]:border-white/10 [&_.ql-container]:border-white/10 [&_.ql-toolbar]:rounded-t-md [&_.ql-container]:rounded-b-md [&_.ql-toolbar]:text-white [&_.ql-container]:text-white">
-                    <ReactQuill
-                      value={post.content}
-                      onChange={handleContentChange}
-                      theme="snow"
-                      modules={{
-                        toolbar: [
-                          [{ header: [1, 2, 3, 4, 5, 6, false] }],
-                          [
-                            'bold',
-                            'italic',
-                            'underline',
-                            'strike',
-                            'blockquote',
-                            'code-block',
-                          ],
-                          [{ list: 'ordered' }, { list: 'bullet' }],
-                          [{ indent: '-1' }, { indent: '+1' }],
-                          [{ align: [] }],
-                          ['link', 'image'],
-                          ['clean'],
-                        ],
-                      }}
-                    />
-                  </div>
+                  <RichTextEditor
+                    value={post.content}
+                    onChange={handleContentChange}
+                  />
                 </TabsContent>
 
                 <TabsContent value="preview" className="mt-4">
