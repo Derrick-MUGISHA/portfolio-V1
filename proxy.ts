@@ -6,7 +6,7 @@ import { initAdmin } from './lib/firebase-admin';
 // Initialize Firebase Admin if it hasn't been initialized
 initAdmin();
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const session = request.cookies.get('admin-session')?.value;
 
   // Check if the path is in the admin section
@@ -42,7 +42,7 @@ export async function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+// Proxy always runs on the Node.js runtime, so `runtime` must not be set here.
 export const config = {
   matcher: ['/admin/:path*'],
-  runtime: 'nodejs',
 };
