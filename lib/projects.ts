@@ -236,7 +236,7 @@ export const featuredProjects = [
     demoLink: 'https://devqu1z.vercel.app/',
     githubLink: 'https://github.com/Derrick-MUGISHA/Quiz.git',
     featured: true,
-  },
+},
 ];
 
 export const project = {
