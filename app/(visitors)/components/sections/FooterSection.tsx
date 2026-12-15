@@ -1,202 +1,72 @@
 'use client';
 
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { Github, Linkedin, Twitter, Instagram, Youtube } from 'lucide-react';
+import { FaLinkedinIn } from 'react-icons/fa6';
+import { SiGithub, SiGmail, SiWhatsapp, SiX } from 'react-icons/si';
+import type { IconType } from 'react-icons';
+import Rule from '@/app/(visitors)/components/art/Rule';
 
-// Real WhatsApp brand mark (lucide has no WhatsApp icon)
-const WhatsAppIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.966-.273-.101-.473-.15-.673.15-.197.295-.771.964-.944 1.162-.175.195-.349.21-.646.075-.3-.15-1.263-.465-2.403-1.485-.888-.795-1.484-1.77-1.66-2.07-.174-.3-.019-.465.13-.615.136-.135.301-.345.451-.523.146-.181.194-.301.297-.496.1-.21.049-.375-.025-.524-.075-.15-.672-1.62-.922-2.206-.24-.584-.487-.51-.672-.51-.172-.015-.371-.015-.571-.015-.2 0-.523.074-.797.359-.273.3-1.045 1.02-1.045 2.475s1.07 2.865 1.219 3.075c.149.195 2.105 3.195 5.1 4.485.714.3 1.27.48 1.704.629.714.227 1.365.195 1.88.121.574-.091 1.767-.721 2.016-1.426.255-.705.255-1.29.18-1.425-.074-.135-.27-.21-.57-.345m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-  </svg>
-);
+/**
+ * The footer is only the social part: one big row per real account. On hover a
+ * row floods with the brand colour from the left. No page links: the header
+ * and chapter rail already handle navigation.
+ */
 
-const navLinks = [
-  { label: 'Services', href: '/services' },
-  { label: 'Work', href: '/work' },
-  { label: 'About', href: '/about' },
-  { label: 'Blog', href: '/blog' },
-  { label: 'Contact', href: '/contact' },
-  { label: 'Changelog', href: '/changelog' },
-];
-
-const serviceLinks = [
-  { label: 'Web Development', href: '/services#web-development' },
-  { label: 'Mobile Development', href: '/services#mobile-development' },
-  { label: 'UI/UX Design', href: '/services#ui-ux-design' },
-  { label: 'Backend Development', href: '/services#backend-development' },
-  { label: 'Database Design', href: '/services#database-design' },
-];
-
-const socials = [
-  {
-    name: 'GitHub',
-    href: 'https://github.com/Derrick-MUGISHA',
-    icon: <Github className="h-5 w-5" />,
-  },
-  {
-    name: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/mugisha-derrick-479788332',
-    icon: <Linkedin className="h-5 w-5" />,
-  },
-  {
-    name: 'Twitter / X',
-    href: 'https://x.com/__derr1ck__',
-    icon: <Twitter className="h-5 w-5" />,
-  },
-  {
-    name: 'Instagram',
-    href: 'https://instagram.com',
-    icon: <Instagram className="h-5 w-5" />,
-  },
-  {
-    name: 'YouTube',
-    href: 'https://youtube.com',
-    icon: <Youtube className="h-5 w-5" />,
-  },
-  {
-    name: 'WhatsApp',
-    href: 'https://wa.me/250793094202',
-    icon: <WhatsAppIcon className="h-5 w-5" />,
-  },
+const SOCIALS: { name: string; handle: string; href: string; Icon: IconType; color: string; ink: string }[] = [
+  { name: 'GitHub', handle: '@Derrick-MUGISHA', href: 'https://github.com/Derrick-MUGISHA', Icon: SiGithub, color: '#f0f0f0', ink: '#0d1117' },
+  { name: 'LinkedIn', handle: 'Mugisha Derrick', href: 'https://www.linkedin.com/in/mugisha-derrick-479788332', Icon: FaLinkedinIn, color: '#0a66c2', ink: '#ffffff' },
+  { name: 'X', handle: '@__derr1ck__', href: 'https://x.com/__derr1ck__', Icon: SiX, color: '#f0f0f0', ink: '#000000' },
+  { name: 'WhatsApp', handle: '+250 793 094 202', href: 'https://wa.me/250793094202', Icon: SiWhatsapp, color: '#25d366', ink: '#06301a' },
+  { name: 'Email', handle: 'derrickmugisha169@gmail.com', href: 'mailto:derrickmugisha169@gmail.com', Icon: SiGmail, color: '#ea4335', ink: '#ffffff' },
 ];
 
 export default function FooterSection() {
+  const external = (href: string) => href.startsWith('http');
+
   return (
-    <footer className="relative overflow-hidden border-t border-border/50">
-      <div className="absolute inset-0 bg-card/60 dark:bg-background/90 backdrop-blur-md" />
+    <footer aria-label="Social" className="relative border-t border-border/60 bg-background">
+      <div className="mx-auto max-w-[1700px] px-4 pt-24 md:px-8 md:pt-32">
+        <p className="mb-10 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.25em] text-foreground/55">
+          <span>Find me</span>
+          <Rule />
+          <span>Kigali, Rwanda</span>
+        </p>
 
-      <div className="container mx-auto px-4 py-16 relative z-10">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-10 mb-12">
-          {/* Brand */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0 }}
-          >
-            <h3 className="text-lg font-black text-foreground mb-3 tracking-tight">
-              Derrick <span className="gradient-text-accent">MUGISHA</span>
-            </h3>
-            <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
-              Full Stack Software Developer specializing in creating exceptional
-              digital experiences.
-            </p>
-            <div className="flex gap-3">
-              {socials.map((s) => (
-                <motion.a
-                  key={s.name}
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.name}
-                  className="w-9 h-9 flex items-center justify-center rounded-full glass text-muted-foreground hover:text-foreground transition-colors"
-                  whileHover={{ scale: 1.1, y: -2 }}
-                  whileTap={{ scale: 0.9 }}
-                >
-                  {s.icon}
-                </motion.a>
-              ))}
-            </div>
-          </motion.div>
+        <ul className="flex flex-col gap-2">
+          {SOCIALS.map(({ name, handle, href, Icon, color, ink }) => (
+            <li key={name} className="border-b border-border/60 pb-2 last:border-b-0">
+              <a
+                href={href}
+                target={external(href) ? '_blank' : undefined}
+                rel={external(href) ? 'noopener noreferrer' : undefined}
+                className="group relative flex items-center gap-4 overflow-hidden rounded-2xl px-4 py-5 md:gap-8 md:px-8 md:py-7"
+                style={{ '--brand': color, '--ink': ink } as React.CSSProperties}
+              >
+                {/* brand flood */}
+                <span
+                  aria-hidden
+                  className="absolute inset-0 origin-left scale-x-0 rounded-2xl bg-[var(--brand)] transition-transform duration-500 ease-studio group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none"
+                />
+                <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full border border-border text-foreground transition-colors duration-300 group-hover:border-transparent group-hover:bg-[var(--ink)] group-hover:text-[var(--brand)] md:h-14 md:w-14">
+                  <Icon className="h-5 w-5 md:h-6 md:w-6" />
+                </span>
+                <span className="relative font-display text-[clamp(1.8rem,5vw,4.6rem)] uppercase leading-[1.2] text-foreground transition-colors duration-300 group-hover:text-[var(--ink)]">
+                  {name}
+                </span>
+                <span className="relative ml-auto hidden truncate font-mono text-sm text-foreground/60 transition-colors duration-300 group-hover:text-[var(--ink)] sm:block md:text-base">
+                  {handle}
+                </span>
+                <span aria-hidden className="relative text-2xl text-foreground/50 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[var(--ink)] md:text-3xl">
+                  ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
 
-          {/* Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-          >
-            <h4 className="text-sm font-bold text-foreground mb-4 uppercase tracking-widest">
-              Quick Links
-            </h4>
-            <ul className="space-y-2.5">
-              {navLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors hover:translate-x-0.5 inline-block"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Services */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            <h4 className="text-sm font-bold text-foreground mb-4 uppercase tracking-widest">
-              Services
-            </h4>
-            <ul className="space-y-2.5">
-              {serviceLinks.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors hover:translate-x-0.5 inline-block"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Contact */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <h4 className="text-sm font-bold text-foreground mb-4 uppercase tracking-widest">
-              Contact
-            </h4>
-            <ul className="space-y-2.5">
-              <li>
-                <a
-                  href="mailto:derrickmugisha169@gmail.com"
-                  className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                  derrickmugisha169@gmail.com
-                </a>
-              </li>
-              <li className="text-sm text-muted-foreground">
-                Kigali, Rwanda 🇷🇼
-              </li>
-              <li>
-                <a
-                  href="https://wa.me/250793094202"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 transition-colors font-medium"
-                >
-                  <WhatsAppIcon className="h-4 w-4" />
-                  WhatsApp Me
-                </a>
-              </li>
-            </ul>
-          </motion.div>
-        </div>
-
-        {/* Bottom bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="pt-8 border-t border-border/50 flex items-center justify-center text-sm text-muted-foreground"
-        >
-          <p>
-            © {new Date().getFullYear()} Derrick MUGISHA. All rights reserved.
-          </p>
-        </motion.div>
+        <p className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pb-28 pt-10 font-mono text-xs text-foreground/50">
+          <span>© {new Date().getFullYear()} Derrick Mugisha</span>
+          <span>Designed and built in Kigali</span>
+        </p>
       </div>
     </footer>
   );

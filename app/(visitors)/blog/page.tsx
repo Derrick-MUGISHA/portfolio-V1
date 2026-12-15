@@ -2,23 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Calendar, Clock, Search, ChevronRight } from 'lucide-react';
-import { Button } from '@/app/(visitors)/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/app/(visitors)/components/ui/card';
-import { Badge } from '@/app/(visitors)/components/ui/badge';
-import { Input } from '@/app/(visitors)/components/ui/input';
-import { DemoOne } from '@/app/(visitors)/components/Newbg';
-import BlogScene from '@/app/(visitors)/components/blog-scene';
+import { Search } from 'lucide-react';
+import { motion, useReducedMotion, useTransform } from 'framer-motion';
+import { useScrollProgress } from '@/hooks/use-scroll-progress';
+import PageHead from '@/app/(visitors)/components/art/PageHead';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { blogPosts } from './data';
 
@@ -75,232 +64,190 @@ export default function BlogPage() {
     return new Date(dateString).toLocaleDateString('en-US', options);
   };
 
+  const VIOLET = '#a98bff';
+  const reduce = useReducedMotion();
+  // featured image: wipes open, then drifts slower than the page
+  const featRef = useRef<HTMLAnchorElement>(null);
+  const featP = useScrollProgress(featRef, ['start end', 'end start']);
+  const featY = useTransform(featP, [0, 1], reduce ? ['0%', '0%'] : ['-8%', '8%']);
+  const featClip = useTransform(
+    featP,
+    [0, 0.32],
+    reduce ? ['inset(0% 0% 0% 0% round 28px)', 'inset(0% 0% 0% 0% round 28px)'] : ['inset(0% 100% 0% 0% round 28px)', 'inset(0% 0% 0% 0% round 28px)'],
+  );
+  const [featured, ...rest] = filteredPosts;
+  const sorted = [...blogPosts].sort((a, b) => +new Date(b.date) - +new Date(a.date));
+
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
-        <DemoOne />
-      </div>
-      <BlogScene />
+      <main className="pb-24" style={{ '--accent': VIOLET } as React.CSSProperties}>
+        <PageHead
+          variant="masthead"
+          index="05"
+          eyebrow="Journal"
+          title="The Blog"
+          description="Notes and tutorials on building for the web: interfaces, backends and the craft in between."
+          study={2}
+          meta={[`${blogPosts.length} articles`, `${categories.length} topics`, `Latest · ${formatDate(sorted[0].date)}`]}
+        />
 
-      <main className="pt-28 pb-12">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-16"
-            >
-              <div className="text-center mb-12">
-                <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-                  Blog
-                </h1>
-                <p className="text-xl text-white/70 max-w-3xl mx-auto">
-                  Thoughts, insights, and tutorials on web development, design,
-                  and technology.
-                  <span className="block mt-2 text-white/50 font-mono text-base">
-                    {`// console.log("Welcome to my digital garden");`}
-                  </span>
-                </p>
-              </div>
+        <div className="mx-auto max-w-[1700px] px-4 md:px-8">
+          {/* search + topics */}
+          <div className="mb-14 grid gap-8 lg:grid-cols-12 lg:items-end">
+            <label className="relative block lg:col-span-5">
+              <span className="sr-only">Search articles</span>
+              <Search aria-hidden className="absolute left-0 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by title, tag or topic"
+                className="w-full border-0 border-b-2 border-border bg-transparent py-3 pl-8 font-art text-lg text-foreground placeholder:text-muted-foreground/60 focus:border-[var(--accent)] focus:outline-hidden focus:ring-0"
+              />
+            </label>
+            <div className="flex flex-wrap gap-2 lg:col-span-7 lg:justify-end">
+              {['All', ...categories].map((cat) => {
+                const on = cat === 'All' ? searchQuery === '' : searchQuery === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setSearchQuery(cat === 'All' ? '' : cat)}
+                    className={`inline-flex items-center gap-2 rounded-full border-2 px-4 py-2 font-art text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                      on ? 'border-[var(--accent)] bg-[var(--accent)] text-[#111322]' : 'border-border text-foreground/80 hover:border-foreground/60'
+                    }`}
+                  >
+                    {cat}
+                    <span className="font-mono text-[11px] tabular-nums opacity-60">
+                      {cat === 'All' ? blogPosts.length : blogPosts.filter((p) => p.category === cat).length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div className="md:col-span-2">
-                  <div className="relative mb-8">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-white/50" />
-                    <Input
-                      type="text"
-                      placeholder="Search articles by title, tag, or category..."
-                      className="pl-10 bg-white/5 border-white/10 text-white"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                    />
+          <div ref={listRef}>
+            {featured ? (
+              <>
+                {/* featured: the first match, big */}
+                <Link
+                  ref={featRef}
+                  href={`/blog/${featured.id}`}
+                  className="group mb-16 grid gap-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 lg:grid-cols-12 lg:items-end"
+                >
+                  <motion.div
+                    style={{ clipPath: featClip }}
+                    className="relative aspect-[16/10] overflow-hidden rounded-[1.75rem] bg-black lg:col-span-7"
+                  >
+                    <motion.img style={{ y: featY, scale: 1.18 }} src={featured.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <span className="absolute left-4 top-4 rounded-full bg-[var(--accent)] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#111322]">
+                      Featured · {featured.category}
+                    </span>
+                  </motion.div>
+                  <div className="lg:col-span-5">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">
+                      {formatDate(featured.date)} · {featured.readTime}
+                    </p>
+                    <h2 className="mt-4 font-display text-[clamp(1.5rem,2.4vw,2.4rem)] uppercase leading-[1.22] text-foreground">
+                      {featured.title}
+                    </h2>
+                    <p className="mt-4 max-w-xl font-art text-lg leading-relaxed text-foreground/75">{featured.excerpt}</p>
+                    <span className="mt-6 inline-flex items-center gap-2 font-art text-sm font-bold uppercase tracking-[0.12em] text-foreground">
+                      Read the article <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                    </span>
                   </div>
+                </Link>
 
-                  <div ref={listRef} className="space-y-8">
-                    {filteredPosts.length > 0 ? (
-                      filteredPosts.map((post) => (
-                        <div key={post.id} data-post-card>
-                          <Card className="bg-black/60 backdrop-blur-sm border border-white/10 overflow-hidden hover:border-white/30 transition-all duration-300">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                              <div className="md:col-span-1">
-                                <Link
-                                  href={`/blog/${post.id}`}
-                                  className="block h-48 md:h-full relative group"
-                                >
-                                  <img
-                                    src={post.image}
-                                    alt={post.title}
-                                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                  />
-                                  <div className="absolute top-2 left-2">
-                                    <Badge className="bg-black/60 text-white border-none">
-                                      {post.category}
-                                    </Badge>
-                                  </div>
-                                </Link>
-                              </div>
-                              <div className="md:col-span-2 p-6">
-                                <CardHeader className="p-0 pb-4">
-                                  <CardTitle className="text-white text-xl">
-                                    <Link
-                                      href={`/blog/${post.id}`}
-                                      className="hover:text-white/70 transition-colors"
-                                    >
-                                      {post.title}
-                                    </Link>
-                                  </CardTitle>
-                                  <CardDescription className="text-white/70 mt-2 flex items-center space-x-4">
-                                    <span className="flex items-center">
-                                      <Calendar className="mr-1 h-4 w-4" />
-                                      {formatDate(post.date)}
-                                    </span>
-                                    <span className="flex items-center">
-                                      <Clock className="mr-1 h-4 w-4" />
-                                      {post.readTime}
-                                    </span>
-                                  </CardDescription>
-                                </CardHeader>
-                                <CardContent className="p-0 pb-4">
-                                  <p className="text-white/80">
-                                    {post.excerpt}
-                                  </p>
-                                  <div className="flex flex-wrap gap-2 mt-4">
-                                    {post.tags.map((tag) => (
-                                      <Badge
-                                        key={tag}
-                                        variant="outline"
-                                        className="text-white/80 border-white/20"
-                                      >
-                                        {tag}
-                                      </Badge>
-                                    ))}
-                                  </div>
-                                </CardContent>
-                                <CardFooter className="p-0">
-                                  <Button
-                                    asChild
-                                    variant="ghost"
-                                    className="text-white hover:text-white/70 p-0"
-                                  >
-                                    <Link
-                                      href={`/blog/${post.id}`}
-                                      className="flex items-center"
-                                    >
-                                      Read More
-                                      <ChevronRight className="ml-1 h-4 w-4" />
-                                    </Link>
-                                  </Button>
-                                </CardFooter>
-                              </div>
-                            </div>
-                          </Card>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="text-center py-12 text-white/70">
-                        <p>No articles found matching your search criteria.</p>
-                        <Button
-                          variant="outline"
-                          className="mt-4 text-white border-white/20 hover:bg-white/10"
-                          onClick={() => setSearchQuery('')}
-                        >
-                          Clear Search
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-8">
-                  <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
-                    <CardHeader>
-                      <CardTitle className="text-white">Categories</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2">
-                        {categories.map((category) => (
-                          <Button
-                            key={category}
-                            variant="ghost"
-                            className="w-full justify-start text-white/80 hover:text-white hover:bg-white/10"
-                            onClick={() => setSearchQuery(category)}
-                          >
-                            {category}
-                            <Badge className="ml-auto bg-white/10 hover:bg-white/20">
-                              {
-                                blogPosts.filter(
-                                  (post) => post.category === category,
-                                ).length
-                              }
-                            </Badge>
-                          </Button>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
-                    <CardHeader>
-                      <CardTitle className="text-white">Popular Tags</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="flex flex-wrap gap-2">
-                        {allTags.map((tag) => (
-                          <Badge
-                            key={tag}
-                            variant="outline"
-                            className="text-white/80 border-white/20 cursor-pointer hover:bg-white/10"
-                            onClick={() => setSearchQuery(tag)}
-                          >
-                            {tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
-                    <CardHeader>
-                      <CardTitle className="text-white">
-                        About the Author
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-16 h-16 rounded-full overflow-hidden">
-                          <img
-                            src="https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png"
-                            alt="Derrick Mugisha"
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                        <div>
-                          <h3 className="text-white font-medium">
-                            DERRICK MUGISHA
-                          </h3>
-                          <p className="text-white/70 text-sm">
-                            Full Stack Developer
-                          </p>
-                        </div>
-                      </div>
-                      <p className="text-white/80">
-                        I write about web development, design patterns, and the
-                        latest in tech. Follow along for insights and tutorials.
-                      </p>
-                      <Button
-                        asChild
-                        variant="outline"
-                        className="w-full text-white border-white/20 hover:bg-white/10"
+                {/* the rest: numbered rows. Hovering one lights it and opens its picture
+                    in its own slot, so nothing ever covers the words. */}
+                <ol className="group/list relative border-t border-border/70">
+                  {rest.map((post, i) => (
+                    <motion.li
+                      key={post.id}
+                      initial={{ opacity: 0, y: reduce ? 0 : 30 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: '-40px' }}
+                      transition={{ duration: 0.7, delay: (i % 4) * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                      className="group relative border-b border-border/70 transition-opacity duration-500 [@media(hover:hover)]:group-hover/list:opacity-45 [@media(hover:hover)]:hover:!opacity-100"
+                    >
+                      <Link
+                        href={`/blog/${post.id}`}
+                        className="grid items-center gap-x-8 gap-y-3 py-8 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 md:grid-cols-12"
                       >
-                        <Link href="/about">More About Me</Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                </div>
+                        <span className="font-mono text-sm tabular-nums text-foreground/50 transition-colors duration-300 group-hover:text-[var(--accent)] md:col-span-1">
+                          {String(i + 2).padStart(2, '0')}
+                        </span>
+                        <div className="md:col-span-6">
+                          <h3 className="font-art text-[clamp(1.25rem,2vw,1.85rem)] font-bold leading-snug text-foreground">{post.title}</h3>
+                          <p className="mt-3 line-clamp-2 max-w-2xl font-art text-[15px] leading-relaxed text-foreground/75">{post.excerpt}</p>
+                        </div>
+                        <div aria-hidden className="hidden md:col-span-3 md:block">
+                          <div className="relative ml-auto aspect-[16/10] w-full max-w-[15rem] overflow-hidden rounded-xl [clip-path:inset(0_0_0_100%_round_12px)] transition-[clip-path] duration-700 ease-studio group-hover:[clip-path:inset(0_0_0_0_round_12px)] group-focus-visible:[clip-path:inset(0_0_0_0_round_12px)]">
+                            <img src={post.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full scale-110 object-cover transition-transform duration-700 group-hover:scale-100" />
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/65 md:col-span-2 md:flex-col md:items-end md:justify-center">
+                          <span>{post.category}</span>
+                          <span className="flex items-center gap-2">
+                            {post.readTime}
+                            <span aria-hidden className="inline-block text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-1">→</span>
+                          </span>
+                        </div>
+                      </Link>
+                      <span aria-hidden className="pointer-events-none absolute bottom-[-1px] left-0 h-px w-full origin-left scale-x-0 bg-[var(--accent)] transition-transform duration-700 ease-studio group-hover:scale-x-100" />
+                    </motion.li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <div className="border-y border-border/70 py-20 text-center">
+                <p className="font-art text-lg text-foreground/70">Nothing matches “{searchQuery}”.</p>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="mt-6 rounded-full border-2 border-border px-5 py-2 font-art text-sm font-bold text-foreground hover:border-foreground/60"
+                >
+                  Clear the search
+                </button>
               </div>
-            </motion.div>
+            )}
+          </div>
+
+          {/* tags + author */}
+          <div className="mt-20 grid gap-10 border-t border-border/70 pt-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Tags</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {allTags.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => setSearchQuery(tag)}
+                    className="font-art text-sm text-foreground/70 underline-offset-4 transition-colors hover:text-[var(--accent)] hover:underline"
+                  >
+                    #{tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex items-start gap-4 lg:col-span-5">
+              <img
+                src="https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png"
+                alt=""
+                className="h-14 w-14 shrink-0 rounded-full bg-[#efe7d6] object-cover"
+              />
+              <div>
+                <p className="font-display text-xl uppercase text-foreground">Derrick Mugisha</p>
+                <p className="mt-1 font-art text-sm leading-relaxed text-foreground/70">
+                  Full-stack developer writing about web development, design patterns and what I learn shipping real products.
+                </p>
+                <Link href="/about" className="mt-3 inline-block font-art text-sm font-bold text-foreground underline-offset-4 hover:underline">
+                  More about me →
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </main>

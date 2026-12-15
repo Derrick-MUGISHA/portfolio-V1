@@ -1,6 +1,13 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+/* Tailwind 4 reads the existing JS config (theme, dark mode, tailwindcss-animate) */
+@config "../tailwind.config.ts";
+
+@font-face {
+  font-family: Dynamix;
+  src: url('/fonts/dynamix.ttf') format('truetype');
+  font-display: swap;
+}
+
 
 @layer base {
   :root {
@@ -54,7 +61,7 @@
     --secondary: 224 11% 14%;
     --secondary-foreground: 210 20% 96%;
     --muted: 224 11% 14%;
-    --muted-foreground: 220 8% 58%;
+    --muted-foreground: 220 8% 66%;
     --accent: 224 11% 14%;
     --accent-foreground: 210 20% 96%;
     --destructive: 0 63% 31%;
@@ -401,8 +408,249 @@
   border-radius: var(--radius);
 }
 
-/* Selection */
-::selection {
-  background: hsl(var(--primary) / 0.2);
-  color: hsl(var(--primary));
+
+/* ===================== SMOOTH SCROLL (Lenis) ===================== */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+/* ===================== ART DIRECTION ===================== */
+.font-display {
+  font-weight: 400;
+}
+
+/* Scroll-velocity skew (vars set by SmoothScroll while Lenis runs) */
+.scroll-skew {
+  transform: skewY(calc(var(--scroll-skew, 0) * 1deg));
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+/* Art links: a highlight block sweeps in behind the text, arrow turns */
+.art-link {
+  --hl: #98d8ff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.15em 0.35em;
+  background: linear-gradient(var(--hl), var(--hl)) no-repeat left center / 0% 100%;
+  transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
+}
+.art-link:nth-of-type(3n + 2) { --hl: #c3a8ff; }
+.art-link:nth-of-type(3n + 3) { --hl: #ffb9d9; }
+.art-link:is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: #111322;
+  outline: none;
+}
+.art-link .arrow {
+  display: inline-block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.art-link:is(:hover, :focus-visible) .arrow { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .art-link, .art-link .arrow { transition: none; }
+}
+.text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px hsl(var(--foreground) / 0.55);
+}
+
+/* WebGL stage (home): images handed to three.js stay in the DOM for layout,
+   links and accessibility, but are painted by the canvas behind. */
+html.has-webgl img[data-gl][data-gl-ready] {
+  opacity: 0;
+}
+
+/* Spinning circular badge link */
+.spin-badge {
+  --size: 9.5rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #faf9f5;
+}
+.spin-badge__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  rotate: calc(var(--scroll-rot, 0) * 1deg);
+  fill: currentColor;
+  font: 600 14px ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.08em;
+}
+.spin-badge__core {
+  display: grid;
+  place-items: center;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #98d8ff;
+  color: #111322;
+  font-size: 1.7rem;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+.spin-badge:is(:hover, :focus-visible) .spin-badge__core {
+  transform: scale(1.18) rotate(45deg);
+  background: #ffb9d9;
+}
+.spin-badge:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spin-badge__ring { animation: spin-badge 16s linear infinite; }
+}
+@keyframes spin-badge {
+  to { transform: rotate(360deg); }
+}
+
+/* ===================== HERO TERMINAL ===================== */
+.terminal {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #f4f5f8;
+  background: #0a0a0d;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 0 0 6px rgba(0, 0, 0, 0.45), 0 30px 90px rgba(0, 0, 0, 0.8);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  pointer-events: auto;
+}
+.terminal--intro {
+  inset: 0;
+  margin: auto;
+  width: min(760px, 92vw);
+  height: fit-content;
+  font-size: clamp(0.85rem, 1.2vw, 1.05rem);
+}
+.terminal--docked {
+  inset: 11% 2.5vw auto auto;
+  width: min(440px, 31vw);
+  font-size: 0.76rem;
+}
+.terminal__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  padding: 0.7em 1em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  background: #16161b;
+  color: #d4d6dd;
+  font-size: 0.85em;
+}
+.terminal__dots { display: flex; gap: 0.4em; }
+.terminal__dots i { width: 0.75em; height: 0.75em; border-radius: 50%; background: #ff6159; }
+.terminal__dots i:nth-child(2) { background: #ffbd2e; }
+.terminal__dots i:nth-child(3) { background: #28c941; }
+.terminal__skip { margin-left: auto; opacity: 0.7; }
+.terminal__log {
+  display: grid;
+  gap: 0.35em;
+  max-height: 60vh;
+  padding: 1em 1.1em;
+  overflow: auto;
+}
+/* Docked: printed onto the wall — no window, full log, behind the name. */
+.terminal--docked .terminal__log { max-height: none; overflow: visible; padding-top: 0.3em; padding-bottom: 0.5em; gap: 0.1em; }
+.terminal--docked .terminal__line { line-height: 1.35; }
+.terminal--docked .terminal__input { padding-block: 0.45em; }
+.terminal--docked .terminal__chips { padding-bottom: 0.6em; }
+.terminal--docked {
+  z-index: 2 !important;
+  background: linear-gradient(180deg, rgba(8, 8, 12, 0.72), rgba(8, 8, 12, 0.35) 80%, transparent);
+  border: 0;
+  border-left: 2px solid rgba(152, 216, 255, 0.55);
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: 0 1px 8px #000;
+}
+.terminal--docked .terminal__bar { background: transparent; border: 0; padding-bottom: 0; }
+.terminal--docked .terminal__dots { display: none; }
+.terminal--docked .terminal__input { border-top: 1px dashed rgba(255, 255, 255, 0.2); }
+.terminal--docked .terminal__chips button { background: rgba(8, 8, 12, 0.6); }
+.terminal__line { margin: 0; line-height: 1.45; white-space: pre-wrap; }
+.terminal__line--cmd { color: #ffffff; }
+.terminal__line--out { color: #d4d6dd; }
+.terminal__line--ok { color: #ffffff; }
+.terminal__line--err { color: #ffb4b4; }
+.terminal__tick { color: #5dffb3; }
+.terminal__prompt { color: #98d8ff; }
+.terminal__caret { color: #98d8ff; }
+@media (prefers-reduced-motion: no-preference) {
+  .terminal__caret { animation: caret 1s steps(1) infinite; }
+}
+@keyframes caret { 50% { opacity: 0; } }
+.terminal__input {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.65em 1.1em;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+.terminal__input:focus-within { background: rgba(152, 216, 255, 0.07); }
+.terminal__input input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  color: #ffffff;
+  font: inherit;
+  outline: none;
+}
+.terminal__input input::placeholder { color: #9a9ca6; }
+.terminal__chips { display: flex; flex-wrap: wrap; gap: 0.4em; padding: 0 1.1em 0.9em; }
+.terminal__chips button {
+  padding: 0.25em 0.75em;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: #ffffff;
+  font: inherit;
+}
+.terminal__chips button:is(:hover, :focus-visible) {
+  background: #98d8ff;
+  border-color: transparent;
+  color: #111322;
+  outline: none;
+}
+@media (max-width: 650px) {
+  .terminal--docked { display: none; }
+}
+
+/* Chapter accent text/doodles: deepen the pastel inks on the light theme. */
+html:not(.dark) [data-ink] { filter: brightness(0.62) saturate(1.6); }
+
+/* site-wide selection: a solid, high-contrast highlight so selected text stays readable */
+::selection { background: #98d8ff; color: #0b0b0d; }
+
+/* Rule.tsx: the wavy progress line (Material 3 expressive: 4px stroke,
+   3px amplitude, 40px wavelength, one wavelength a second). The colour is the
+   element's background; this mask cuts it into a wave that travels right. */
+.rule-wave {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M-10 5 Q0 -1 10 5 T30 5 T50 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 0 50% / 40px 10px repeat-x;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10'%3E%3Cpath d='M-10 5 Q0 -1 10 5 T30 5 T50 5' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") 0 50% / 40px 10px repeat-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rule-wave { animation: rule-wave 1s linear infinite; }
+}
+@keyframes rule-wave {
+  from { -webkit-mask-position: 0 50%; mask-position: 0 50%; }
+  to { -webkit-mask-position: 40px 50%; mask-position: 40px 50%; }
 }

@@ -5,7 +5,7 @@ import FooterSection from '../components/sections/FooterSection';
 
 export const metadata: Metadata = {
   title:
-    'Derrick Mugisha | Premium Digital Solutions — Build Faster. Scale Smarter.',
+    'Derrick Mugisha | Premium Digital Solutions. Build Faster. Scale Smarter.',
   description:
     'Transform your business with intelligent technology solutions designed for performance, security, and sustainable growth.',
   keywords: [

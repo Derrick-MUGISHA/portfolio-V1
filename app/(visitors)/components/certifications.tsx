@@ -114,7 +114,7 @@ export default function Certifications() {
           style={{ transform: `translateX(-${currentIndex * 100}%)` }}
         >
           {certifications.map((cert) => (
-            <div key={cert.id} className="w-full flex-shrink-0">
+            <div key={cert.id} className="w-full shrink-0">
               <Card className="bg-white/5 backdrop-blur-sm border border-white/10 overflow-hidden">
                 <CardContent className="p-0">
                   <div className="grid grid-cols-1 md:grid-cols-2">
