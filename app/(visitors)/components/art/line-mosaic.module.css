@@ -1,0 +1,38 @@
+/* Tiny white-line masterpieces covering the screen (hero intro, loading screen). */
+.mosaic {
+  position: absolute;
+  inset: 0;
+  --mosaic-size: clamp(44px, 100vw / 30, 96px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, var(--mosaic-size));
+  grid-auto-rows: var(--mosaic-size);
+  justify-content: center;
+  align-content: start;
+  overflow: hidden;
+  pointer-events: none;
+  background: #0b0b0d;
+  transition: opacity 1s ease, visibility 0s linear 1s;
+}
+.tile {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  opacity: 0;
+  animation: tileIn .6s cubic-bezier(.22, 1, .36, 1) forwards;
+}
+.tile img { max-width: 100%; max-height: 100%; object-fit: contain; }
+@keyframes tileIn {
+  from { opacity: 0; transform: scale(.4) rotate(-8deg); }
+  to { opacity: .55; transform: none; }
+}
+/* leaving: the tiles grow and clear away */
+.mosaic[data-leaving] { opacity: 0; visibility: hidden; }
+.mosaic[data-leaving] .tile { animation: tileOut .7s cubic-bezier(.22, 1, .36, 1) forwards; }
+@keyframes tileOut {
+  from { opacity: .55; }
+  to { opacity: 0; transform: scale(1.6); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile { animation: none; opacity: .4; }
+  .mosaic[data-leaving] .tile { animation: none; }
+}

@@ -1,0 +1,293 @@
+.hero {
+  font-family: Dynamix, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase; /* Dynamix only has capitals */
+}
+.hero button { text-transform: uppercase; }
+.header :is(a, p, span, time), .footer > * { white-space: nowrap; }
+.hero :global(.terminal), .hero :global(.terminal) button { text-transform: none; }
+
+/* ── Frame ─────────────────────────────────────────────── */
+.hero {
+  --highlight: #98d8ff;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(.8rem, 2vh, 2rem);
+  min-height: max(34rem, 100svh);
+  padding: 1.5rem 2vw;
+  background: #141414;
+  color: #faf9f5;
+  font-size: clamp(.75rem, .9vw, .95rem);
+}
+.hero ::selection { background: #b7a4ff; color: #151121; }
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 60% 45% at 18% 88%, #08080ccc, transparent 70%),
+    linear-gradient(180deg, #08080ce6, transparent 20%, transparent 55%, #08080cf2 94%);
+}
+/* Name of the WebGL tile under the pointer (set by the stage): bottom right. */
+.hero::before {
+  content: attr(data-hover-project) '  ↗';
+  position: absolute;
+  right: calc(2vw + 4.5rem);
+  bottom: 1.3rem;
+  z-index: 4;
+  padding: .25em .6em;
+  background: #faf9f5;
+  color: #111322;
+  font-size: clamp(1.1rem, 1.6vw, 1.6rem);
+  white-space: pre;
+  pointer-events: none;
+  opacity: 0;
+  translate: 0 .4em;
+  transition: opacity .2s ease, translate .3s cubic-bezier(.22, 1, .36, 1);
+}
+.hero[data-hover-project]:not([data-hover-project=''])::before { opacity: 1; translate: 0 0; }
+
+.header, .services, .intro, .footer, .badge { position: relative; z-index: 3; pointer-events: none; }
+.hero :global(.terminal) { z-index: 6; }
+.hero :is(a, button) { pointer-events: auto; }
+.hero :is(a, button):focus-visible { outline: 2px solid #faf9f5; outline-offset: 3px; }
+
+/* ── Header ────────────────────────────────────────────── */
+.header {
+  /* empty: holds the space of the fixed top bar */
+  height: 3.1rem;
+  flex: none;
+  border-bottom: 1px solid #ffffff1f;
+}
+.mark { font-size: 2rem; line-height: 1; color: #faf9f5; }
+.status {
+  display: flex; align-items: center; gap: .6em;
+  font-size: .78rem; letter-spacing: .08em; color: #faf9f5;
+}
+.status time { color: #98d8ff; margin-left: .3em; font-variant-numeric: tabular-nums; }
+.sep { opacity: .35; }
+.dot { width: .55rem; height: .55rem; border-radius: 50%; background: #5dffb3; box-shadow: 0 0 0 0 #5dffb380; }
+@media (prefers-reduced-motion: no-preference) {
+  .dot { animation: pulse 2s ease-out infinite; }
+}
+@keyframes pulse { to { box-shadow: 0 0 0 .6rem #5dffb300; } }
+
+.nav {
+  display: flex;
+  margin-left: auto;
+  padding: .3rem;
+  gap: .2rem;
+  border: 1px solid #ffffff26;
+  border-radius: 999px;
+  background: #0c0c0f99;
+  backdrop-filter: blur(8px);
+}
+.navLink {
+  display: inline-flex; align-items: baseline; gap: .45em;
+  padding: .5em 1em;
+  border-radius: 999px;
+  text-transform: uppercase; letter-spacing: .04em; font-size: .9rem;
+  color: #faf9f5;
+  transition: background-color .3s ease, color .2s ease;
+}
+.navIndex { font-size: .7em; opacity: .6; }
+.navLink:is(:hover, :focus-visible) { background: var(--highlight); color: #111322; outline: none; }
+.navLink:nth-child(2) { --highlight: #c3a8ff; }
+.navLink:nth-child(3) { --highlight: #ffb9d9; }
+
+.talk {
+  display: inline-flex; align-items: center; gap: .5em;
+  padding: .8em 1.3em;
+  border-radius: 999px;
+  background: #faf9f5; color: #111322;
+  text-transform: uppercase; letter-spacing: .04em; font-size: .9rem;
+  transition: background-color .3s ease;
+}
+.talk:is(:hover, :focus-visible) { background: #98d8ff; }
+.talk:is(:hover, :focus-visible) :global(.arrow) { transform: translateX(4px); }
+.talk :global(.arrow) { transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
+
+.services {
+  display: flex; flex-direction: column; align-items: flex-start; gap: .15rem;
+  align-self: flex-start;
+  margin-top: .4rem;
+  text-transform: uppercase; line-height: 1.25;
+}
+.services a { color: #faf9f5; letter-spacing: .04em; }
+.services a:nth-of-type(1) { font-size: 1.45rem; }
+.services a:nth-of-type(2) { font-size: 1.2rem; }
+.services a:nth-of-type(3) { font-size: 1rem; }
+.servicesLabel { font-size: .72rem; letter-spacing: .12em; color: #98d8ff; margin-bottom: .3rem; padding-left: .35em; }
+
+@media (max-width: 1000px) {
+  .status { display: none; }
+}
+
+/* Build targets stay hidden until JS takes over (and after 5s without JS). */
+.hero[data-intro='pending'] [data-build] { visibility: hidden; animation: noJsReveal 0s 5s forwards; }
+@keyframes noJsReveal { to { visibility: visible; } }
+
+/* ── Name + stickers ───────────────────────────────────── */
+.intro { margin-top: auto; }
+.kicker {
+  font-size: clamp(.95rem, 1.2vw, 1.2rem); letter-spacing: .08em; text-transform: uppercase; color: #faf9f5;
+  margin-bottom: .8rem;
+  text-shadow: 0 2px 12px #000;
+}
+.kicker { display: flex; align-items: baseline; gap: .7em; }
+.kicker b { font-weight: 400; color: #98d8ff; font-size: 1.3em; }
+.kickerSmall { font-size: .75em; letter-spacing: .12em; opacity: .85; }
+.name {
+  font-size: min(12vw, 19svh);
+  line-height: 1;
+  text-transform: uppercase;
+  margin-left: -.03em;
+}
+.line { display: block; white-space: nowrap; }
+.char, .charIn { display: inline-block; will-change: transform; }
+.line:first-of-type .char { color: #faf9f5; }
+.signature .char:nth-child(3n + 1) { color: #73caff; }
+.signature .char:nth-child(3n + 2) { color: #b5a1ff; }
+.signature .char:nth-child(3n + 3) { color: #ffb4df; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .name { pointer-events: auto; }
+  .char { transition: translate .35s cubic-bezier(.22, 1, .36, 1), rotate .35s cubic-bezier(.22, 1, .36, 1); }
+  .char:hover { translate: 0 -.12em; rotate: calc((var(--i) - 3) * 4deg); }
+}
+
+.stickerPos { position: absolute; z-index: 4; pointer-events: none; }
+.sticker {
+  display: inline-block;
+  padding: .45em .9em;
+  font-family: Dynamix, sans-serif;
+  font-size: clamp(.8rem, 1.5vw, 1.4rem);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #111322;
+  box-shadow: 4px 4px 0 #0b0b0d;
+  pointer-events: none;
+}
+.s1 { rotate: -6deg; left: 36%; top: 3%; }
+.s2 { rotate: 5deg; left: 62%; top: 44%; }
+.s3 { rotate: -3deg; left: 34%; top: 26%; }
+.s1 .sticker { background: #98d8ff; }
+.s2 .sticker { background: #ffb9d9; }
+.s3 .sticker { background: #c3a8ff; }
+
+.statement {
+  display: flex; flex-direction: column; gap: .4rem;
+  max-width: 34rem; margin-top: clamp(1.6rem, 3.5vh, 2.6rem); color: #faf9f5;
+  font-size: clamp(1rem, 1.2vw, 1.25rem); line-height: 1.15; letter-spacing: .04em;
+  text-shadow: 0 2px 14px #000, 0 0 2px #000;
+}
+.stSmall { font-size: .8em; letter-spacing: .14em; color: #c5c9d4; }
+.stBig { font-size: 2.1em; line-height: 1; letter-spacing: .01em; }
+.stMid { font-size: 1em; }
+.statement em { font-style: normal; color: #98d8ff; }
+
+/* ── Badge + footer ────────────────────────────────────── */
+.badge { position: absolute; right: 3vw; bottom: 22%; }
+.footer { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding-right: 4.5rem; text-transform: uppercase; letter-spacing: .05em; font-size: 1.05rem; }
+.footer > a { font-size: 1.15em; }
+.hint { display: none; margin-inline: auto; color: #c5c9d4; font-size: .72em; letter-spacing: .14em; }
+:global(html.has-webgl) .hint { display: inline; }
+@media (hover: none) { :global(html.has-webgl) .hint { display: none; } }
+.footer > button { margin-left: auto; }
+:global(html.has-webgl) .footer > button { margin-left: 0; }
+.scrollLine { display: inline-block; width: 2.5rem; height: 1px; background: currentColor; transform-origin: left; }
+@media (prefers-reduced-motion: no-preference) {
+  .scrollLine { animation: scrollLine 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+}
+@keyframes scrollLine {
+  0% { transform: scaleX(0); transform-origin: left; }
+  50% { transform: scaleX(1); transform-origin: left; }
+  50.1% { transform-origin: right; }
+  100% { transform: scaleX(0); transform-origin: right; }
+}
+
+/* ── WebGL wallpaper takes over ────────────────────────── */
+:global(html.has-webgl) .hero { background: transparent; }
+
+/* ── Small screens ─────────────────────────────────────── */
+@media (max-aspect-ratio: 7/5) {
+  .name { font-size: 13.5vw; }
+  .badge { bottom: auto; top: 30%; }
+  .s1 { left: 40%; top: -1.5em; }
+  .s2 { left: 48%; top: 52%; }
+  .s3 { left: 4%; top: 28%; }
+}
+@media (max-width: 650px) {
+  .hero { padding: 1rem; }
+  .header { gap: 1rem; flex-wrap: wrap; }
+  .header { border-bottom: 0; height: 4.8rem; }
+  .status { display: none; }
+  .nav { order: 3; width: 100%; justify-content: space-between; margin-left: 0; }
+  .navLink { padding: .45em .5em; font-size: .7rem; letter-spacing: 0; }
+  .talk { margin-left: auto; padding: .6em 1em; font-size: .8rem; }
+  .services { display: none; }
+  .badge { --size: 6.5rem; right: 1rem; }
+  .badge :global(.spin-badge) { --size: 6.5rem; }
+  .footer { padding-right: 3.5rem; gap: .8rem; }
+  .s2, .s3 { display: none; }
+  .s1 { left: auto; right: 0; top: -2.6em; }
+  .sticker { font-size: .72rem; }
+  .kicker { font-size: .8rem; letter-spacing: .02em; }
+  .stBig { font-size: 1.7em; }
+  .footer { font-size: .9rem; }
+}
+
+/* Scroll-out: a black-and-white line drawing of Medusa (after Caravaggio)
+   grows from the centre as --exit goes 0 → 1, while the wall turns grey.
+   Two layers: the drawing itself, and a bright copy masked to a thin ring at
+   the growing edge, the "pen" that is still drawing. */
+.medusa {
+  --e: var(--exit, 0);
+  --r: calc(var(--e) * 150%);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: clamp(0, calc(var(--e) * 6), 1);
+}
+.medusa > span {
+  grid-area: 1 / 1;
+  display: block;
+  width: min(88vh, 92vw);
+  aspect-ratio: 1266 / 1300;
+  background: center / contain no-repeat url('/images/medusa-lines.webp');
+  transform: scale(calc(.82 + var(--e) * .22)) rotate(calc(var(--e) * -8deg));
+}
+.medusa > .ink {
+  opacity: .85;
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, #000 calc(var(--r) - 6%), transparent var(--r));
+          mask-image: radial-gradient(circle at 50% 46%, #000 calc(var(--r) - 6%), transparent var(--r));
+}
+.medusa > .pen {
+  filter: brightness(1.6) drop-shadow(0 0 6px #fff);
+  -webkit-mask-image: radial-gradient(circle at 50% 46%, transparent calc(var(--r) - 5%), #000 calc(var(--r) - 2%), transparent var(--r));
+          mask-image: radial-gradient(circle at 50% 46%, transparent calc(var(--r) - 5%), #000 calc(var(--r) - 2%), transparent var(--r));
+}
+@media (prefers-reduced-motion: reduce) { .medusa { display: none; } }
+/* while scrolling out everything goes black and white */
+.hero [data-char], .hero [data-sticker], .hero [data-fade] { transition: filter .5s ease; }
+.hero[data-exiting] :is([data-char], [data-sticker], [data-fade]) { filter: grayscale(1) brightness(.85); }
+/* dark disc behind the drawing so the white lines read */
+.medusa::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: min(96vh, 100vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0b0b0df2 45%, #0b0b0d99 62%, transparent 72%);
+  transform: scale(calc(.6 + var(--e) * .5));
+}
+
+/* ── Intro mosaic (art/LineMosaic): under the terminal, above the frame ── */
+.mosaicLayer { z-index: 2; }
