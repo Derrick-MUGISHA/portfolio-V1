@@ -4,7 +4,6 @@ import type React from 'react';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -17,22 +16,15 @@ import {
   Smartphone,
   Cpu,
   Cloud,
-  CheckCircle2,
 } from 'lucide-react';
-import { Button } from '@/app/(visitors)/components/ui/button';
-import { Input } from '@/app/(visitors)/components/ui/input';
-import { Textarea } from '@/app/(visitors)/components/ui/textarea';
 import { useToast } from '@/app/(visitors)/components/ui/use-toast';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/app/(visitors)/components/ui/card';
-import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import Image from 'next/image';
+import { scrollToTarget } from '@/lib/smooth-scroll';
+import PageHead from '@/app/(visitors)/components/art/PageHead';
+import { CHAPTER_COLORS } from '@/app/(visitors)/components/art/Doodle';
+import { STUDIES } from '@/lib/masterpieces';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
+import Rule from '@/app/(visitors)/components/art/Rule';
 
 export default function ServicesPage() {
   const { toast } = useToast();
@@ -46,34 +38,50 @@ export default function ServicesPage() {
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
 
-  // GSAP — as the next card scrolls up to cover a stuck card, ease the covered one back
-  useEffect(() => {
-    const stack = stackRef.current;
-    if (!stack) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    gsap.registerPlugin(ScrollTrigger);
+  const [active, setActive] = useState(0);
 
-    const ctx = gsap.context(() => {
-      const cards = gsap.utils.toArray<HTMLElement>('[data-stack-card]');
-      cards.forEach((card, i) => {
-        if (i === cards.length - 1) return;
-        gsap.to(card.querySelector('[data-stack-inner]'), {
-          scale: 0.94,
-          filter: 'brightness(0.55)',
-          transformOrigin: 'center top',
-          ease: 'none',
-          scrollTrigger: {
-            trigger: cards[i + 1],
-            start: 'top 65%',
-            end: 'top 140px',
-            scrub: 0.5,
-          },
+  // Which service chapter is in the middle of the screen drives the sticky
+  // index; each chapter's drawing drifts against the scroll.
+  useEffect(() => {
+    const root = stackRef.current;
+    if (!root) return;
+    const chapters = Array.from(root.querySelectorAll<HTMLElement>('[data-svc]'));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(Number((e.target as HTMLElement).dataset.svc))),
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    chapters.forEach((c) => io.observe(c));
+
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      chapters.forEach((c, i) => {
+        const art = c.querySelector('[data-svc-art]');
+        if (art) {
+          gsap.fromTo(
+            art,
+            { yPercent: 18, rotate: i % 2 ? 6 : -6, opacity: 0.2 },
+            { yPercent: -18, rotate: i % 2 ? -3 : 3, opacity: 0.9, ease: 'none', scrollTrigger: { trigger: c, start: 'top bottom', end: 'bottom top', scrub: true } },
+          );
+        }
+        gsap.from(c.querySelectorAll('[data-svc-rise]'), {
+          yPercent: 40,
+          opacity: 0,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: c, start: 'top 75%', end: 'top 35%', scrub: 0.6 },
         });
       });
-    }, stack);
-
-    return () => ctx.revert();
+    });
+    return () => {
+      io.disconnect();
+      media.revert();
+    };
   }, []);
+
+  const go = (i: number) => {
+    scrollToTarget(`#svc-${i}`, -96);
+  };
 
   const handleChange = (
     e: React.ChangeEvent<
@@ -151,7 +159,7 @@ export default function ServicesPage() {
       description:
         'Creating responsive, modern, and interactive user interfaces with React, Next.js, and Three.js.',
       details:
-        'From a static landing page to a rich interactive product, I build interfaces that load fast, feel smooth, and work on every screen size. I use React and Next.js for structure and performance, Tailwind for consistent styling, and Three.js or GSAP where motion and 3D genuinely add value — never as decoration for its own sake.',
+        'From a static landing page to a rich interactive product, I build interfaces that load fast, feel smooth, and work on every screen size. I use React and Next.js for structure and performance, Tailwind for consistent styling, and Three.js or GSAP where motion and 3D genuinely add value, never as decoration for its own sake.',
       icon: <Code className="h-7 w-7 text-white/80" />,
       features: [
         'Responsive web design',
@@ -268,302 +276,224 @@ export default function ServicesPage() {
     },
   ];
 
+  const PINK = CHAPTER_COLORS['02'];
+  const field =
+    'w-full border-0 border-b-2 border-border bg-transparent px-0 py-3 font-art text-lg text-foreground placeholder:text-muted-foreground/50 focus:border-[var(--accent)] focus:outline-hidden focus:ring-0';
+  const label = 'font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground';
+  const filled = [formData.service, formData.name, formData.email, formData.message].filter(Boolean).length;
+
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background — brightened so the texture stays clearly visible */}
-      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
-        <DemoOne />
-      </div>
+      <main style={{ '--accent': PINK } as React.CSSProperties}>
+        <PageHead
+          variant="center"
+          index="02"
+          eyebrow="What I do"
+          title="Services"
+          description="Design and engineering for products that have to work: interfaces, the systems behind them, and the pipeline that ships them."
+          study={4}
+          meta={[`${services.length} disciplines`, 'One person, start to finish', 'Kigali · remote worldwide']}
+        />
 
-      <main className="pt-24 pb-12">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-6xl mx-auto mb-32 mt-20"
-          >
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6 text-center">
-              My Services
-            </h1>
-            <p className="text-xl text-white/70 mb-12 text-center max-w-3xl mx-auto">
-              I offer a comprehensive range of development and design services
-              to help bring your digital vision to life.
-            </p>
-
-            {/* Stacking cards — each service sticks and the next slides over it */}
-            <div ref={stackRef} className="relative max-w-6xl mx-auto">
-              {services.map((service, index) => (
-                <div
-                  key={index}
-                  data-stack-card
-                  className="sticky mb-14"
-                  style={{ top: `${104 + index * 12}px` }}
-                >
-                  <div data-stack-inner>
-                    <Card
-                      className="border border-white/15 overflow-hidden shadow-2xl shadow-black/40 flex flex-col md:min-h-[520px]"
-                      style={{ backgroundColor: 'rgb(10, 10, 12)' }}
-                    >
-                      <CardHeader>
-                        <div className="flex items-start justify-between gap-4">
-                          <div className="w-14 h-14 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 mb-4">
-                            {service.icon}
-                          </div>
-                          <span className="text-white/20 font-black text-4xl leading-none select-none">
-                            {String(index + 1).padStart(2, '0')}
-                          </span>
-                        </div>
-                        <CardTitle className="text-white text-2xl md:text-3xl mt-4">
-                          {service.title}
-                        </CardTitle>
-                        <CardDescription className="text-white/70 text-base">
-                          {service.description}
-                        </CardDescription>
-                      </CardHeader>
-                      <CardContent className="space-y-6">
-                        <p className="text-white/80 leading-relaxed">
-                          {service.details}
-                        </p>
-                        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5">
-                          {service.features.map((feature, i) => (
-                            <li
-                              key={i}
-                              className="flex items-center text-white/80 gap-2"
-                            >
-                              {/* <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="mr-2 shrink-0 text-white"
-                              >
-                                <polyline points="20 6 9 17 4 12"></polyline>
-                              </svg> */}
-                              <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-                              {feature}
-                            </li>
-                          ))}
-                        </ul>
-                      </CardContent>
-                      <CardFooter className="mt-auto">
-                        <Button
-                          asChild
-                          variant="outline"
-                          className="w-full text-white border-white/20 hover:bg-white/10"
-                        >
-                          <Link
-                            href="#contact-form"
-                            className="flex items-center justify-center"
-                            onClick={() => {
-                              // Pre-select the service in the form when clicking this button
-                              setFormData((prev) => ({
-                                ...prev,
-                                service: service.title,
-                              }));
-                            }}
-                          >
-                            Inquire About This Service
-                          </Link>
-                        </Button>
-                      </CardFooter>
-                    </Card>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </motion.div>
-
-          <div
-            id="contact-form"
-            className="max-w-3xl mx-auto mt-32 mb-24 scroll-mt-24"
-          >
-            <h2 className="text-3xl font-bold text-white mb-6">
-              Request a Service
-            </h2>
-            <p className="text-white/70 mb-8">
-              Interested in working together? Fill out the form below with some
-              information about your project, and I'll get back to you as soon
-              as possible.
-            </p>
-
-            <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
-              <CardContent className="p-6">
-                {/* Success messages notification */}
-                {successMessage && (
-                  <div className="mb-6 p-4 bg-green-500/20 border border-green-500/30 rounded-md flex items-center">
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="20"
-                      height="20"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="text-green-400 mr-2"
-                    >
-                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                    <span className="text-green-400">{successMessage}</span>
-                  </div>
-                )}
-
-                <form onSubmit={handleSubmit} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                      <label htmlFor="name" className="text-white font-medium">
-                        Your Name
-                      </label>
-                      <Input
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        className="bg-white/5 border-white/10 text-white"
-                        placeholder="John Doe"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label htmlFor="email" className="text-white font-medium">
-                        Your Email
-                      </label>
-                      <Input
-                        id="email"
-                        name="email"
-                        type="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="bg-white/5 border-white/10 text-white"
-                        placeholder="john@example.com"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="service" className="text-white font-medium">
-                      Service You're Interested In
-                    </label>
-                    <select
-                      id="service"
-                      name="service"
-                      value={formData.service}
-                      onChange={handleChange}
-                      required
-                      className="w-full rounded-md border border-white/10 bg-white/5 px-3 py-2 text-white"
-                    >
-                      <option value="" disabled className="bg-gray-900">
-                        Select a service
-                      </option>
-                      {services.map((service, index) => (
-                        <option
-                          key={index}
-                          value={service.title}
-                          className="bg-gray-900"
-                        >
-                          {service.title}
-                        </option>
-                      ))}
-                      <option value="Other" className="bg-gray-900">
-                        Other (please specify)
-                      </option>
-                    </select>
-                  </div>
-                  <div className="space-y-2">
-                    <label htmlFor="message" className="text-white font-medium">
-                      Project Details
-                    </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      required
-                      className="min-h-[150px] bg-white/5 border-white/10 text-white"
-                      placeholder="Tell me about your project, goals, timeline, and any specific requirements..."
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full bg-white text-black hover:bg-white/90"
-                  >
-                    {loading ? (
-                      <span className="flex items-center">
-                        <svg
-                          className="animate-spin -ml-1 mr-2 h-4 w-4 text-black"
-                          xmlns="http://www.w3.org/2000/svg"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                        >
-                          <circle
-                            className="opacity-25"
-                            cx="12"
-                            cy="12"
-                            r="10"
-                            stroke="currentColor"
-                            strokeWidth="4"
-                          ></circle>
-                          <path
-                            className="opacity-75"
-                            fill="currentColor"
-                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                          ></path>
-                        </svg>
-                        Sending...
-                      </span>
-                    ) : (
-                      <span className="flex items-center">
-                        <Send className="mr-2 h-4 w-4" />
-                        Send Inquiry
-                      </span>
-                    )}
-                  </Button>
-
-                  <div className="text-center text-white/60 text-sm">
-                    <p>Or reach out directly via WhatsApp:</p>
-                    <a
-                      href="https://wa.me/250793094202"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center mt-2 text-white hover:text-white/80 transition-colors"
-                    >
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="#25D366"
-                        stroke="none"
-                        strokeWidth="0"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="mr-2"
+        {/* ── Index + chapters: the left column stays, the right one explains ── */}
+        <div ref={stackRef} className="mx-auto grid max-w-[1700px] gap-10 px-4 pb-24 md:px-8 lg:grid-cols-12">
+          <nav aria-label="Services" className="hidden lg:col-span-4 lg:block">
+            <div className="sticky top-28">
+              <p className={label}>The index</p>
+              <ol className="mt-6 border-t border-border/70">
+                {services.map((sv, i) => {
+                  const on = i === active;
+                  return (
+                    <li key={sv.title} className="border-b border-border/70">
+                      <button
+                        type="button"
+                        onClick={() => go(i)}
+                        aria-current={on ? 'true' : undefined}
+                        className="flex w-full items-baseline gap-4 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                       >
-                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z" />
-                        <path
-                          d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12c0 1.821.487 3.53 1.338 5L2.5 21.5l4.5-.838A9.954 9.954 0 0012 22z"
-                          fill="none"
-                          stroke="#25D366"
-                          strokeWidth="2"
-                        />
-                      </svg>
-                      +250 793 094 202
-                    </a>
+                        <span className="font-mono text-[11px] tabular-nums" style={{ color: on ? PINK : undefined }}>
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
+                        <span
+                          className={`uppercase leading-[1.15] transition-all duration-500 ${on ? 'font-display text-[1.7rem] text-foreground' : 'font-art text-sm font-semibold tracking-[0.06em] text-muted-foreground hover:text-foreground'}`}
+                        >
+                          {sv.title}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ol>
+              <Rule color={PINK} progress={(active + 1) / services.length} className="mt-6 w-full" />
+            </div>
+          </nav>
+
+          <div className="lg:col-span-8">
+            {services.map((service, index) => {
+              const art = STUDIES[(index + 5) % STUDIES.length];
+              return (
+                <section
+                  key={service.title}
+                  id={`svc-${index}`}
+                  data-svc={index}
+                  className="relative scroll-mt-28 border-t border-border/70 py-20 md:min-h-[90svh] md:py-28"
+                >
+                  <figure aria-hidden data-svc-art className="pointer-events-none absolute right-0 top-16 w-[min(38%,320px)] opacity-60">
+                    <Image src={art.src} alt="" width={art.w} height={art.h} sizes="320px" className="h-auto w-full" />
+                    <figcaption className="mt-2 text-right font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground">
+                      {art.title} · after {art.artist}
+                    </figcaption>
+                  </figure>
+
+                  <div className="relative max-w-3xl">
+                    <p data-svc-rise className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: PINK }}>
+                      <span className="grid h-10 w-10 place-items-center rounded-full border border-current [&_svg]:h-5 [&_svg]:w-5 [&_svg]:text-current">{service.icon}</span>
+                      Chapter {String(index + 1).padStart(2, '0')} of {String(services.length).padStart(2, '0')}
+                    </p>
+                    <h2 data-svc-rise className="mt-8 font-display uppercase leading-[1.12] text-foreground text-[clamp(2.2rem,5vw,4.8rem)]">
+                      {service.title}
+                    </h2>
+                    <p data-svc-rise className="mt-6 font-art text-xl font-semibold leading-snug text-foreground md:text-2xl">
+                      {service.description}
+                    </p>
+                    <p data-svc-rise className="mt-6 max-w-2xl font-art text-base leading-[1.8] text-foreground/70 md:text-lg">
+                      {service.details}
+                    </p>
+
+                    <div data-svc-rise className="mt-10">
+                      <p className={label}>What you get</p>
+                      <ul className="mt-4 grid gap-x-8 sm:grid-cols-2">
+                        {service.features.map((feature, fi) => (
+                          <li key={feature} className="flex items-baseline gap-3 border-b border-border/60 py-3 font-art text-base text-foreground/85">
+                            <span className="font-mono text-[10px] text-muted-foreground">{String(fi + 1).padStart(2, '0')}</span>
+                            {feature}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link
+                      data-svc-rise
+                      href="#contact-form"
+                      onClick={() => setFormData((prev) => ({ ...prev, service: service.title }))}
+                      className="group mt-10 inline-flex items-center gap-3 font-art text-sm font-bold uppercase tracking-[0.14em] text-foreground"
+                    >
+                      <span className="grid h-11 w-11 place-items-center rounded-full text-[#111322] transition-transform duration-300 group-hover:rotate-45" style={{ background: PINK }}>↗</span>
+                      Brief me on {service.title.toLowerCase()}
+                    </Link>
                   </div>
-                </form>
-              </CardContent>
-            </Card>
+                </section>
+              );
+            })}
           </div>
         </div>
+
+        {/* ── Brief builder: the ticket on the left writes itself as you fill the form ── */}
+        <section id="contact-form" className="scroll-mt-24 border-t border-border/70 bg-[#0d0d10]">
+          <div className="mx-auto grid max-w-[1700px] gap-14 px-4 py-24 md:px-8 md:py-32 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="lg:sticky lg:top-28">
+                <p className={label} style={{ color: PINK }}>02 · Start here</p>
+                <h2 className="mt-5 font-display uppercase leading-[1.12] text-foreground text-[clamp(2.4rem,5vw,4.6rem)]">
+                  Write the brief
+                </h2>
+                <p className="mt-4 max-w-md font-art text-lg leading-snug text-foreground/70">
+                  Four short answers. I reply within a day with next steps, scope and a proposal.
+                </p>
+
+                {/* live brief */}
+                <div aria-live="polite" className="relative mt-10 max-w-md rotate-[-1.5deg] rounded-[1.25rem] border-2 border-dashed p-6" style={{ borderColor: `${PINK}88` }}>
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+                    <span>Brief · draft</span>
+                    <span style={{ color: PINK }}>{filled}/4</span>
+                  </div>
+                  <p className="mt-5 font-display text-2xl uppercase leading-[1.15] text-foreground">
+                    {formData.service || 'A new project'}
+                  </p>
+                  <dl className="mt-5 space-y-2 font-art text-sm">
+                    <div className="flex gap-3"><dt className="w-14 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">From</dt><dd className="text-foreground/85">{formData.name || '…'}</dd></div>
+                    <div className="flex gap-3"><dt className="w-14 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Reply</dt><dd className="truncate text-foreground/85">{formData.email || '…'}</dd></div>
+                    <div className="flex gap-3"><dt className="w-14 shrink-0 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Notes</dt><dd className="line-clamp-3 text-foreground/70">{formData.message || 'Goals, timeline, budget…'}</dd></div>
+                  </dl>
+                  <Rule color={PINK} progress={filled / 4} className="mt-6 w-full" />
+                </div>
+
+                <p className="mt-8 font-art text-sm text-foreground/60">
+                  Rather talk?{' '}
+                  <a href="https://wa.me/250793094202" target="_blank" rel="noopener noreferrer" className="font-bold text-foreground underline-offset-4 hover:underline">WhatsApp ↗</a>
+                  {' · '}
+                  <a href="mailto:derrickmugisha169@gmail.com" className="font-bold text-foreground underline-offset-4 hover:underline">Email ↗</a>
+                </p>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-12 lg:col-span-7">
+              {successMessage && (
+                <p role="status" className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-5 py-4 font-art text-emerald-300">
+                  {successMessage}
+                </p>
+              )}
+
+              <fieldset>
+                <legend className={`${label} mb-5`}>01 · What do you need?</legend>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {[...services.map((sv) => sv.title), 'Other'].map((title, i) => {
+                    const on = formData.service === title;
+                    return (
+                      <button
+                        key={title}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => setFormData((prev) => ({ ...prev, service: title }))}
+                        className={`flex items-center justify-between rounded-2xl border-2 px-4 py-3 text-left font-art text-sm font-bold transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                          on ? 'border-[var(--accent)] bg-[var(--accent)] text-[#111322]' : 'border-border text-foreground/80 hover:-translate-y-0.5 hover:border-foreground/50'
+                        }`}
+                      >
+                        {title}
+                        <span className="font-mono text-[10px] opacity-60">{String(i + 1).padStart(2, '0')}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <select id="service" name="service" value={formData.service} onChange={handleChange} required className="sr-only" tabIndex={-1} aria-hidden>
+                  <option value="" />
+                  {[...services.map((sv) => sv.title), 'Other'].map((title) => (
+                    <option key={title} value={title}>{title}</option>
+                  ))}
+                </select>
+              </fieldset>
+
+              <div className="grid gap-10 md:grid-cols-2">
+                <label className="block">
+                  <span className={label}>02 · Your name</span>
+                  <input id="name" name="name" value={formData.name} onChange={handleChange} required placeholder="Jane Doe" className={field} />
+                </label>
+                <label className="block">
+                  <span className={label}>03 · Your email</span>
+                  <input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required placeholder="jane@company.com" className={field} />
+                </label>
+              </div>
+
+              <label className="block">
+                <span className={label}>04 · The project</span>
+                <textarea id="message" name="message" value={formData.message} onChange={handleChange} required rows={4} placeholder="Goals, timeline, budget, links. Rough notes are fine." className={`${field} resize-none`} />
+              </label>
+
+              <div className="flex flex-wrap items-center gap-6">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="group inline-flex items-center gap-3 rounded-full px-7 py-4 font-art text-sm font-bold uppercase tracking-[0.12em] text-[#111322] transition-transform duration-300 hover:-rotate-1 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+                  style={{ background: PINK }}
+                >
+                  <Send className="h-4 w-4" />
+                  {loading ? 'Sending…' : 'Send the brief'}
+                </button>
+                <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted-foreground">Replies within a day</span>
+              </div>
+            </form>
+          </div>
+        </section>
       </main>
       <FooterSection />
     </div>

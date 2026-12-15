@@ -4,21 +4,15 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  Github,
-  ExternalLink,
-  Code,
-  Star,
-  GitFork,
-  Award,
-  X,
-} from 'lucide-react';
+import { ExternalLink, Code, Star, GitFork, Award, X } from 'lucide-react';
+import { SiGithub as Github } from 'react-icons/si';
 import { Button } from '@/app/(visitors)/components/ui/button';
 import { Badge } from '@/app/(visitors)/components/ui/badge';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { fetchGitHubData } from '@/lib/github';
 import type { GitHubData, Repository } from '@/types/github';
-import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import PageHead from '@/app/(visitors)/components/art/PageHead';
+import { tattoo } from '@/lib/masterpieces';
 import { featuredProjects } from '@/lib/projects';
 
 interface Certificate {
@@ -134,6 +128,7 @@ function interleave(
 export default function WorkPage() {
   const [gitHubData, setGitHubData] = useState<GitHubData | null>(null);
   const [selected, setSelected] = useState<WorkItem | null>(null);
+  const [filter, setFilter] = useState<'all' | WorkItem['kind']>('all');
 
   useEffect(() => {
     const getGitHubData = async () => {
@@ -172,111 +167,89 @@ export default function WorkPage() {
     };
   }, [selected]);
 
+  const counts = {
+    all: items.length,
+    project: items.filter((it) => it.kind === 'project').length,
+    repo: items.filter((it) => it.kind === 'repo').length,
+    cert: items.filter((it) => it.kind === 'cert').length,
+  };
+  const shown = filter === 'all' ? items : items.filter((it) => it.kind === filter);
+  const FILTERS: { key: 'all' | WorkItem['kind']; label: string }[] = [
+    { key: 'all', label: 'Everything' },
+    { key: 'project', label: 'Projects' },
+    { key: 'repo', label: 'Repositories' },
+    { key: 'cert', label: 'Certificates' },
+  ];
+  const caption = 'flex items-start justify-between gap-3 bg-[#f4ead7] px-4 py-3 text-[#141010]';
+
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
-        <DemoOne />
-      </div>
+      <main className="pb-24">
+        <PageHead
+          variant="marquee"
+          index="03"
+          eyebrow="Selected work"
+          title="The Work"
+          description="Products, open-source repositories and certificates in one wall. Open any piece to read all of it."
+          study={0}
+          meta={[`${featuredProjects.length} projects`, `${counts.repo || '…'} public repositories`, `${certificates.length} certificates`]}
+        />
 
-      <main className="pt-28 pb-12">
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-16 text-center"
-            >
-              <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-                My Work
-              </h1>
-              <p className="text-xl text-white/70 max-w-3xl mx-auto">
-                A showcase of my projects, open-source contributions, and
-                professional achievements all in one place. Click anything to
-                see the full story.
-                <span className="block mt-2 text-green-500 font-mono text-base">
-                  {`// Code is like humor. When you have to explain it, it's bad.`}
-                </span>
-              </p>
-            </motion.div>
+        <div className="mx-auto max-w-[1700px] px-4 md:px-8">
+          {/* filter */}
+          <div role="tablist" aria-label="Filter the work" className="mb-10 flex flex-wrap gap-2">
+            {FILTERS.map(({ key, label }) => {
+              const on = filter === key;
+              return (
+                <button
+                  key={key}
+                  role="tab"
+                  aria-selected={on}
+                  type="button"
+                  onClick={() => setFilter(key)}
+                  className={`inline-flex items-center gap-2 rounded-full border-2 px-4 py-2 font-art text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                    on ? 'border-[#b8f55a] bg-[#b8f55a] text-[#111322]' : 'border-border text-foreground/80 hover:border-foreground/60'
+                  }`}
+                >
+                  {label}
+                  <span className={`font-mono text-[11px] tabular-nums ${on ? 'opacity-70' : 'text-muted-foreground'}`}>{counts[key]}</span>
+                </button>
+              );
+            })}
+          </div>
 
-            {/* Mixed blur-fade grid */}
-            <div className="columns-1 sm:columns-2 lg:columns-3 gap-5 space-y-5">
-              {items.map((item, index) => (
-                <BlurFade key={item.id} delay={0.1 + (index % 9) * 0.06} inView>
+          {/* gallery wall: images only; the name shows on hover, the story opens on click */}
+          <div className="columns-2 gap-3 space-y-3 md:columns-3 md:gap-4 md:space-y-4 xl:columns-4">
+            {shown.map((item, index) => {
+              const name = item.kind === 'project' ? item.project.title : item.kind === 'repo' ? item.repo.name : item.cert.title;
+              const kind = item.kind === 'project' ? 'Project' : item.kind === 'repo' ? 'Repository' : 'Certificate';
+              const src =
+                item.kind === 'project' ? item.project.image || '/placeholder.svg' : item.kind === 'repo' ? tattoo(items.indexOf(item)).src : item.cert.image || '/placeholder.svg';
+              const tall = item.kind === 'repo' ? (items.indexOf(item) % 3 === 0 ? 'aspect-[3/4]' : 'aspect-square') : item.kind === 'cert' ? 'aspect-[4/3]' : '';
+              return (
+                <BlurFade key={item.id} delay={0.04 + (index % 8) * 0.04} inView>
                   <button
                     type="button"
                     onClick={() => setSelected(item)}
-                    className="group block w-full break-inside-avoid text-left rounded-xl overflow-hidden border border-white/10 bg-black/60 hover:border-white/30 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-white/40"
+                    aria-label={`${name} (${kind})`}
+                    className="group relative block w-full break-inside-avoid overflow-hidden rounded-[1rem] bg-[#0b0b0d] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b8f55a]"
                   >
-                    {item.kind === 'project' && (
-                      <div className="relative">
-                        <img
-                          src={item.project.image || '/placeholder.svg'}
-                          alt={item.project.title}
-                          className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                        <div className="absolute bottom-0 left-0 right-0 p-4">
-                          <Badge className="mb-2 bg-white/15 text-white border-0 text-[10px] uppercase tracking-wider">
-                            <Code className="h-3 w-3 mr-1" /> Project
-                          </Badge>
-                          <h3 className="text-white font-bold leading-tight">
-                            {item.project.title}
-                          </h3>
-                        </div>
-                      </div>
-                    )}
-
-                    {item.kind === 'cert' && (
-                      <div className="relative">
-                        <img
-                          src={item.cert.image || '/placeholder.svg'}
-                          alt={item.cert.title}
-                          className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                        <div className="absolute bottom-0 left-0 right-0 p-4">
-                          <Badge className="mb-2 bg-white/15 text-white border-0 text-[10px] uppercase tracking-wider">
-                            <Award className="h-3 w-3 mr-1" /> Certificate
-                          </Badge>
-                          <h3 className="text-white font-bold leading-tight">
-                            {item.cert.title}
-                          </h3>
-                          <p className="text-white/60 text-xs mt-0.5">
-                            {item.cert.issuer} · {item.cert.date}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-
-                    {item.kind === 'repo' && (
-                      <div className="p-5">
-                        <Badge className="mb-3 bg-white/15 text-white border-0 text-[10px] uppercase tracking-wider">
-                          <Github className="h-3 w-3 mr-1" /> GitHub
-                        </Badge>
-                        <h3 className="text-white font-bold leading-tight mb-1.5">
-                          {item.repo.name}
-                        </h3>
-                        <p className="text-white/60 text-sm line-clamp-2 mb-4">
-                          {item.repo.description || 'No description provided'}
-                        </p>
-                        <div className="flex items-center gap-4 text-white/50 text-xs">
-                          <span className="flex items-center gap-1">
-                            <Star className="h-3.5 w-3.5" /> {item.repo.stars}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <GitFork className="h-3.5 w-3.5" />{' '}
-                            {item.repo.forks}
-                          </span>
-                        </div>
-                      </div>
-                    )}
+                    <div className={`relative overflow-hidden ${tall}`}>
+                      <img
+                        src={src}
+                        alt=""
+                        loading="lazy"
+                        className={`${tall ? 'absolute inset-0 h-full w-full object-cover' : 'h-auto w-full'} ${item.kind === 'cert' ? 'object-top' : ''} transition duration-700 group-hover:scale-[1.06] group-hover:brightness-50`}
+                      />
+                    </div>
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-3 p-4 text-left opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#b8f55a]">{kind}</span>
+                      <span className="mt-1 block font-display text-xl uppercase leading-[1.15] text-white">{name}</span>
+                    </span>
                   </button>
                 </BlurFade>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
       </main>
@@ -303,7 +276,8 @@ export default function WorkPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 24, scale: 0.97 }}
               transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="relative w-full max-w-4xl max-h-[85vh] overflow-y-auto rounded-2xl border border-white/15 shadow-2xl shadow-black/60"
+              data-lenis-prevent
+              className="relative w-full max-w-4xl max-h-[85vh] overflow-y-auto rounded-[1.75rem] border border-white/15 shadow-2xl shadow-black/60"
               style={{ backgroundColor: 'rgb(10, 10, 12)' }}
               onClick={(e) => e.stopPropagation()}
             >
@@ -334,12 +308,11 @@ export default function WorkPage() {
                     />
                   )}
                   {selected.kind === 'repo' && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-white/30">
-                      <Github className="h-24 w-24" />
-                      <span className="font-mono text-sm">
-                        {selected.repo.defaultBranch}
-                      </span>
-                    </div>
+                    <img
+                      src={tattoo(items.indexOf(selected)).src}
+                      alt=""
+                      className="absolute inset-0 h-full w-full bg-[#f4ead7] object-contain p-6"
+                    />
                   )}
                 </div>
 
@@ -350,7 +323,7 @@ export default function WorkPage() {
                       <Badge className="self-start mb-3 bg-white/15 text-white border-0 text-[10px] uppercase tracking-wider">
                         <Code className="h-3 w-3 mr-1" /> Project
                       </Badge>
-                      <h2 className="text-2xl font-bold text-white mb-3">
+                      <h2 className="mb-3 font-display text-[clamp(1.6rem,3vw,2.4rem)] uppercase leading-[1.2] text-white">
                         {selected.project.title}
                       </h2>
                       <p className="text-white/70 leading-relaxed mb-5">
@@ -411,7 +384,7 @@ export default function WorkPage() {
                       <Badge className="self-start mb-3 bg-white/15 text-white border-0 text-[10px] uppercase tracking-wider">
                         <Award className="h-3 w-3 mr-1" /> Certificate
                       </Badge>
-                      <h2 className="text-2xl font-bold text-white mb-1">
+                      <h2 className="mb-1 font-display text-[clamp(1.6rem,3vw,2.4rem)] uppercase leading-[1.2] text-white">
                         {selected.cert.title}
                       </h2>
                       <p className="text-white/60 mb-5">
@@ -454,7 +427,7 @@ export default function WorkPage() {
                       <Badge className="self-start mb-3 bg-white/15 text-white border-0 text-[10px] uppercase tracking-wider">
                         <Github className="h-3 w-3 mr-1" /> GitHub Repository
                       </Badge>
-                      <h2 className="text-2xl font-bold text-white mb-3">
+                      <h2 className="mb-3 font-display text-[clamp(1.6rem,3vw,2.4rem)] uppercase leading-[1.2] text-white">
                         {selected.repo.name}
                       </h2>
                       <p className="text-white/70 leading-relaxed mb-5">

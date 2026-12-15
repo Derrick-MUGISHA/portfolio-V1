@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
 import { GraduationCap, Palette, Code2, Server, Layers } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-type TimelineEvent = {
+export type TimelineEvent = {
   year: string;
   title: string;
   company: string;
@@ -15,13 +15,13 @@ type TimelineEvent = {
   Icon: LucideIcon;
 };
 
-const timelineEvents: TimelineEvent[] = [
+export const timelineEvents: TimelineEvent[] = [
   {
     year: '2023',
     title: 'Junior Developer Bootcamp',
     company: 'SheCanCode',
     description:
-      'Completed a comprehensive Bootcamp focused on frontend development — React, Node.js, and modern web practices.',
+      'Completed a comprehensive Bootcamp focused on frontend development, React, Node.js, and modern web practices.',
     technologies: ['React', 'Node.js', 'Express', 'TypeScript', 'MongoDB'],
     highlight: true,
     Icon: GraduationCap,
@@ -119,7 +119,7 @@ export default function Timeline() {
                   >
                     <Card
                       className={`glass transition-shadow duration-300 hover:shadow-lg hover:shadow-black/20 ${
-                        event.highlight ? 'border-border/70 shadow-sm' : 'border-border/40'
+                        event.highlight ? 'border-border/70 shadow-xs' : 'border-border/40'
                       }`}
                     >
                       <CardContent className="p-5">
