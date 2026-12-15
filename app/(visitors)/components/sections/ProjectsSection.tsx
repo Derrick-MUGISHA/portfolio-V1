@@ -3,8 +3,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ExternalLink, Github, ChevronRight, Pause, Play } from 'lucide-react';
+import { ExternalLink, ChevronRight, Pause, Play } from 'lucide-react';
+import { SiGithub as Github } from 'react-icons/si';
 import { featuredProjects } from '@/lib/projects';
+import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
 
 const AUTOPLAY_DELAY = 4500;
 
@@ -147,38 +149,13 @@ export default function ProjectsSection() {
       <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background/60" />
 
       <div className="w-full px-[30px] relative z-10">
-        {/* ── Section header ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl mx-auto text-center mb-12"
-        >
-          <motion.span
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.35 }}
-            className="inline-block text-xs font-bold tracking-widest uppercase text-muted-foreground mb-4 px-4 py-1.5 glass rounded-full"
-          >
-            Featured Work
-          </motion.span>
-          <h2 className="section-title">My Projects</h2>
-          <p className="text-muted-foreground mt-2 text-sm sm:text-base leading-relaxed">
-            A selection of things I&apos;ve designed and built from full-stack
-            platforms to polished interfaces.
-          </p>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-green-500 dark:text-green-400 mt-3"
-          >
-            {`// shipping ideas, one commit at a time`}
-          </motion.p>
-        </motion.div>
+        {/* Chapter heading */}
+        <ChapterHeading
+          index="02"
+          eyebrow="Featured work"
+          title="Selected Projects"
+          description="A selection of platforms and interfaces I've designed and built, from first sketch to production."
+        />
 
         {/* ── Card wrapper ── */}
         <motion.div
@@ -319,7 +296,7 @@ export default function ProjectsSection() {
               <button
                 onClick={goNext}
                 aria-label={`Next: ${nextProject.title}`}
-                className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden border-2 border-white/20 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50 active:scale-95 transition-transform duration-150"
+                className="relative w-14 h-14 shrink-0 rounded-full overflow-hidden border-2 border-white/20 shadow-lg focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-white/50 active:scale-95 transition-transform duration-150"
               >
                 {/* Next project's image */}
                 <ProjectImage src={nextProject.image} alt={nextProject.title} />
@@ -344,7 +321,7 @@ export default function ProjectsSection() {
                 key={i}
                 onClick={() => goTo(i)}
                 aria-label={`Project ${i + 1}: ${featuredProjects[i].title}`}
-                className={`rounded-full transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/50 ${
+                className={`rounded-full transition-all duration-300 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-foreground/50 ${
                   i === current
                     ? 'w-6 h-2 bg-zinc-800 dark:bg-zinc-200'
                     : 'w-2 h-2 bg-zinc-300 dark:bg-zinc-600 hover:bg-zinc-500 dark:hover:bg-zinc-400'

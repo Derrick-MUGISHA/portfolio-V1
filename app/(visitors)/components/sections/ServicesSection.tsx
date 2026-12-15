@@ -1,215 +1,232 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { motion, useReducedMotion } from 'framer-motion';
-import { Button } from '@/app/(visitors)/components/ui/button';
-import {
-  ArrowRight,
-  Globe,
-  Smartphone,
-  Palette,
-  Server,
-  Database,
-  Rocket,
-} from 'lucide-react';
-import { useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowUpRight, Database, Globe, Palette, Rocket, Server, Smartphone } from 'lucide-react';
+import Image from 'next/image';
+import { STUDIES } from '@/lib/masterpieces';
+import StudySides from '@/app/(visitors)/components/art/StudySides';
+import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
+import Doodle, { Annotation, type DoodleShape } from '@/app/(visitors)/components/art/Doodle';
 
-const services = [
+const services: {
+  title: string;
+  description: string;
+  tags: string[];
+  icon: React.ReactNode;
+  color: string;
+  shape: DoodleShape;
+  note: string;
+}[] = [
   {
     title: 'Web Development',
-    description:
-      'Creating responsive, modern websites and web applications using the latest technologies and best practices.',
-    icon: <Globe className="w-full h-full" />,
+    description: 'Creating responsive, modern websites and web applications using the latest technologies and best practices.',
+    tags: ['React', 'Next.js', 'TypeScript'],
+    icon: <Globe className="h-full w-full" strokeWidth={1.5} />,
+    color: '#b8f55a',
+    shape: 'star',
+    note: 'most asked for',
   },
   {
     title: 'Mobile Development',
-    description:
-      'Building native and cross-platform mobile applications for iOS and Android with seamless user experiences.',
-    icon: <Smartphone className="w-full h-full" />,
+    description: 'Building native and cross-platform mobile applications for iOS and Android with seamless user experiences.',
+    tags: ['iOS', 'Android', 'Cross-platform'],
+    icon: <Smartphone className="h-full w-full" strokeWidth={1.5} />,
+    color: '#7cc8ff',
+    shape: 'spiral',
+    note: 'fits in your pocket',
   },
   {
     title: 'UI/UX Design',
-    description:
-      'Designing intuitive and engaging user interfaces and experiences that delight users and drive conversions.',
-    icon: <Palette className="w-full h-full" />,
+    description: 'Designing intuitive and engaging user interfaces and experiences that delight users and drive conversions.',
+    tags: ['Figma', 'Prototyping', 'Design systems'],
+    icon: <Palette className="h-full w-full" strokeWidth={1.5} />,
+    color: '#ff7ac2',
+    shape: 'heart',
+    note: 'the fun part',
   },
   {
     title: 'Backend Development',
-    description:
-      'Developing robust and scalable server-side applications, REST APIs, and microservices with security in mind.',
-    icon: <Server className="w-full h-full" />,
+    description: 'Developing robust and scalable server-side applications, REST APIs, and microservices with security in mind.',
+    tags: ['Node.js', 'Python', 'Java', 'REST APIs'],
+    icon: <Server className="h-full w-full" strokeWidth={1.5} />,
+    color: '#ffa94d',
+    shape: 'zigzag',
+    note: 'the engine room',
   },
   {
     title: 'Database Design',
-    description:
-      'Creating efficient and secure database structures for optimal data management and query performance.',
-    icon: <Database className="w-full h-full" />,
+    description: 'Creating efficient and secure database structures for optimal data management and query performance.',
+    tags: ['Data modelling', 'Query performance', 'Security'],
+    icon: <Database className="h-full w-full" strokeWidth={1.5} />,
+    color: '#a98bff',
+    shape: 'circle',
+    note: 'tidy data',
   },
   {
     title: 'DevOps & Deployment',
-    description:
-      'Setting up CI/CD pipelines and managing cloud infrastructure for seamless, reliable deployment.',
-    icon: <Rocket className="w-full h-full" />,
+    description: 'Setting up CI/CD pipelines and managing cloud infrastructure for seamless, reliable deployment.',
+    tags: ['CI/CD', 'Cloud', 'Deployment'],
+    icon: <Rocket className="h-full w-full" strokeWidth={1.5} />,
+    color: '#ffd84d',
+    shape: 'burst',
+    note: 'ship it!',
   },
 ];
 
+/**
+ * Chapter 03 — stacking cards. Each service is a full-colour card that sticks
+ * near the top; as the next one slides over it, the card underneath shrinks,
+ * tilts and dims, so scrolling feels like dealing a deck.
+ */
 export default function ServicesSection() {
-  const prefersReducedMotion = useReducedMotion();
-  const [activeIndex, setActiveIndex] = useState(0);
+  const stack = useRef<HTMLOListElement>(null);
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const root = stack.current;
+    if (!root) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+
+    // Which card is on top: drives the pencil studies in the side margins.
+    const watchers = gsap.utils.toArray<HTMLElement>(root.querySelectorAll('[data-service-card]')).map((card, i) =>
+      ScrollTrigger.create({
+        trigger: card,
+        start: 'top 60%',
+        onEnter: () => setActive(i),
+        onLeaveBack: () => setActive(Math.max(0, i - 1)),
+      }),
+    );
+
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+      const cards = gsap.utils.toArray<HTMLElement>(root.querySelectorAll('[data-service-card]'));
+      cards.forEach((card, i) => {
+        const inner = card.querySelector<HTMLElement>('[data-service-inner]');
+        const shade = card.querySelector<HTMLElement>('[data-service-shade]');
+        const next = cards[i + 1];
+
+        // Arrive: content rises in as the card slides up.
+        gsap.from(card.querySelectorAll('[data-rise]'), {
+          yPercent: 60,
+          opacity: 0,
+          stagger: 0.06,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 85%', end: 'top 35%', scrub: 0.6 },
+        });
+
+        // Leave: the next card covers this one, which falls back into the deck.
+        if (!next || !inner) return;
+        gsap.to(inner, {
+          scale: 0.88 + i * 0.012,
+          rotate: i % 2 ? 2.5 : -2.5,
+          ease: 'none',
+          scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 14%', scrub: true },
+        });
+        if (shade) {
+          gsap.to(shade, {
+            opacity: 0.55,
+            ease: 'none',
+            scrollTrigger: { trigger: next, start: 'top 60%', end: 'top 14%', scrub: true },
+          });
+        }
+      });
+    });
+
+    return () => {
+      watchers.forEach((w) => w.kill());
+      media.revert();
+    };
+  }, []);
 
   return (
-    <section id="services" className="py-24 relative overflow-hidden">
-      {/* Background */}
-      {/* <div className="absolute inset-0 bg-background/70 backdrop-blur-md" /> */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/40 to-background/60" />
+    <section id="services" className="relative py-24 md:py-32">
+      <div className="container relative z-10 mx-auto px-4">
+        <ChapterHeading
+          index="03"
+          eyebrow="What I do"
+          title="Services"
+          description="End-to-end product work, from interface design to the systems behind it, built to be fast, accessible and easy to grow."
+        />
 
-      <div className="container mx-auto px-4 relative z-10">
-        {/* Section Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl mx-auto text-center mb-16"
-        >
-          <motion.span
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.35 }}
-            className="inline-block text-xs font-bold tracking-widest uppercase text-muted-foreground mb-4 px-4 py-1.5 glass rounded-full"
-          >
-            What I Do
-          </motion.span>
-          <h2 className="section-title">My Services</h2>
-          <p className="text-muted-foreground mt-2 text-sm sm:text-base leading-relaxed">
-            I offer a wide range of services to help businesses and individuals
-            achieve their digital goals.
-          </p>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-sky-500 dark:text-sky-400 mt-3"
-          >
-            {`function solveYourProblems() { return "Amazing Solutions"; }`}
-          </motion.p>
-        </motion.div>
-
-        {/* Interactive Services Accordion / Flex Stack */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="flex flex-col lg:flex-row min-h-[400px] sm:min-h-[500px] lg:h-[500px] w-full gap-3 max-w-6xl mx-auto"
-        >
-          {services.map((service, index) => {
-            const isActive = activeIndex === index;
-            const springTransition = {
-              type: 'spring' as const,
-              stiffness: 280,
-              damping: 32,
-              mass: 0.9,
-            };
-            return (
-              <motion.div
-                key={service.title}
-                layout
-                onClick={() => setActiveIndex(index)}
-                onMouseEnter={() => setActiveIndex(index)}
-                animate={{
-                  flex: isActive ? 5 : 1,
-                }}
-                transition={springTransition}
-                style={{ willChange: 'flex' }}
-                className={`relative group rounded-[2.5rem] border overflow-hidden cursor-pointer flex flex-col bg-zinc-200/40 dark:bg-zinc-900/40 border-zinc-300/50 dark:border-zinc-800/50 backdrop-blur-xl hover:bg-zinc-200/70 dark:hover:bg-zinc-800/60 transition-colors duration-300`}
+        <div className="relative">
+        <StudySides active={active} accent={services[active].color} />
+        <ol ref={stack} className="relative mx-auto max-w-6xl">
+          {services.map((service, i) => (
+            <li
+              key={service.title}
+              data-service-card
+              className="sticky mb-[12vh] last:mb-0"
+              style={{ top: `calc(12vh + ${i * 14}px)` }}
+            >
+              <div
+                data-service-inner
+                className="relative origin-top overflow-hidden rounded-[2rem] text-[#111322] shadow-[0_-20px_60px_rgba(0,0,0,0.35)] will-change-transform"
+                style={{ background: service.color }}
               >
-                {/* Active dark overlay to give depth when expanded */}
-                <div
-                  className={`absolute inset-0 bg-black/5 dark:bg-black/20 transition-opacity duration-700 ${isActive ? 'opacity-100' : 'opacity-0'}`}
-                />
+                {/* grain + doodles = printed-poster feel */}
+                <span aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.12] [background-image:radial-gradient(#111322_1px,transparent_1px)] [background-size:14px_14px]" />
+                <span data-service-shade aria-hidden className="pointer-events-none absolute inset-0 z-20 bg-[#0b0b0d] opacity-0" />
 
-                <div
-                  className={`relative z-10 flex flex-col h-full py-8 px-4 md:px-6 overflow-hidden items-center text-center ${isActive ? 'justify-center' : 'justify-between'}`}
-                >
-                  {/* Top part: Icon */}
-                  <motion.div
-                    layout="position"
-                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    className={`w-10 h-10 lg:w-14 lg:h-14 shrink-0 transition-all duration-700 text-zinc-800 dark:text-zinc-200 ${isActive ? 'scale-125 mb-6' : 'scale-100 group-hover:scale-110 mb-4'}`}
-                  >
-                    {service.icon}
-                  </motion.div>
+                {/* narrower screens: the card carries its own pencil study (wide screens pin them in the margins) */}
+                <figure aria-hidden className="pointer-events-none absolute right-[clamp(8.5rem,12vw,11rem)] top-8 z-10 hidden w-[clamp(6rem,8.5vw,8rem)] rotate-3 rounded-lg bg-[#0b0b0d] p-2 pb-2 shadow-[0_18px_40px_-16px_rgba(0,0,0,0.6)] lg:block min-[1600px]:hidden">
+                  <Image src={STUDIES[i * 2].src} alt="" width={STUDIES[i * 2].w} height={STUDIES[i * 2].h} sizes="192px" className="block h-auto w-full" />
+                  <figcaption className="mt-1.5 truncate font-mono text-[8px] uppercase tracking-[0.16em] text-white/60">
+                    {STUDIES[i * 2].title}
+                  </figcaption>
+                </figure>
 
-                  {/* Bottom part: Title and Description */}
-                  <motion.div
-                    layout="position"
-                    transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-                    className={`flex flex-col shrink-0 w-full items-center`}
-                  >
-                    {/* Active Title */}
-                    {isActive ? (
-                      <div className="w-full flex flex-col items-center">
-                        <h3
-                          className={`font-bold text-zinc-950 dark:text-white text-2xl lg:text-4xl whitespace-normal tracking-tight drop-shadow-sm`}
-                        >
-                          {service.title}
-                        </h3>
-                      </div>
-                    ) : (
-                      /* Inactive Title (Vertical on Desktop) */
-                      <>
-                        <h3
-                          className={`font-bold text-zinc-800 dark:text-zinc-300 text-lg lg:hidden text-center leading-tight drop-shadow-sm`}
-                        >
-                          {service.title}
-                        </h3>
-                        <div className="hidden lg:flex w-full overflow-visible relative flex-1 min-h-[180px] items-end justify-center pb-4">
-                          <h3
-                            className={`font-bold text-zinc-500 dark:text-zinc-400 text-xl tracking-widest whitespace-nowrap transition-colors duration-300 group-hover:text-zinc-900 dark:group-hover:text-white`}
-                            style={{
-                              writingMode: 'vertical-rl',
-                              transform: 'rotate(180deg)',
-                            }}
-                          >
-                            {service.title}
-                          </h3>
-                        </div>
-                      </>
-                    )}
+                <div className="relative grid min-h-[62vh] content-between gap-6 p-7 md:grid-cols-12 md:gap-x-8 md:p-12">
+                  {/* number + icon */}
+                  <div className="flex items-start justify-between md:col-span-12">
+                    <span data-rise className="font-display text-[clamp(4rem,10vw,9rem)] leading-[0.8]" style={{ WebkitTextStroke: '2px #111322', color: 'transparent' }}>
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span data-rise className="relative h-16 w-16 md:h-24 md:w-24">
+                      {service.icon}
+                      <Doodle shape={service.shape} color="#111322" weight={2.5} className="absolute -right-6 -top-6 h-12 w-12" delay={0.2} />
+                    </span>
+                  </div>
 
-                    {/* Description & Button expand area */}
-                    <div
-                      className={`overflow-hidden flex flex-col items-center ${isActive ? 'max-h-64 opacity-100 mt-5' : 'max-h-0 opacity-0 mt-0'}`}
-                      style={{ transition: 'max-height 0.5s cubic-bezier(0.22,1,0.36,1), opacity 0.35s ease, margin-top 0.35s ease' }}
-                    >
-                      <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-md">
-                        {service.description}
-                      </p>
-                      <div className="mt-8">
-                        <Button
-                          asChild
-                          variant="outline"
-                          size="sm"
-                          className="rounded-full bg-transparent hover:bg-zinc-900 hover:text-white dark:hover:bg-white dark:hover:text-black border-zinc-400 dark:border-zinc-600 font-semibold transition-all duration-300"
-                        >
-                          <Link href="/services">
-                            Explore Details{' '}
-                            <ArrowRight className="ml-2 h-4 w-4" />
-                          </Link>
-                        </Button>
-                      </div>
+                  {/* title + copy */}
+                  <div className="md:col-span-12 md:self-end">
+                    <h3 data-rise className="font-display uppercase leading-[0.95] text-[clamp(1.75rem,5vw,4.8rem)]">
+                      {service.title}
+                    </h3>
+                    <Doodle shape="squiggle" color="#111322" weight={3} className="mt-2 h-5 w-48" delay={0.3} />
+                  </div>
+                  <p data-rise className="font-art text-lg font-semibold leading-snug md:col-span-6 md:text-xl">
+                    {service.description}
+                  </p>
+                  <div className="flex flex-col gap-6 md:col-span-5 md:col-start-8">
+                    <ul data-rise className="flex flex-wrap gap-2">
+                      {service.tags.map((tag) => (
+                        <li key={tag} className="rounded-full border-2 border-[#111322] px-3 py-1 font-art text-sm font-bold">
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                    <div data-rise className="flex flex-wrap items-center justify-between gap-4">
+                      <Link
+                        href="/services"
+                        className="group inline-flex items-center gap-2 rounded-full bg-[#111322] px-5 py-3 font-art text-sm font-bold uppercase tracking-[0.08em] text-white transition-transform duration-300 hover:-rotate-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#111322]"
+                      >
+                        Explore {service.title.split(' ')[0]}
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
+                      </Link>
+                      <Annotation color="#111322" arrow="left" rotate={-5}>
+                        {service.note}
+                      </Annotation>
                     </div>
-                  </motion.div>
+                  </div>
                 </div>
-              </motion.div>
-            );
-          })}
-        </motion.div>
-
-        {/* Global smooth scrolling behavior enabled via CSS */}
+              </div>
+            </li>
+          ))}
+        </ol>
+        </div>
       </div>
     </section>
   );

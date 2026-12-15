@@ -3,21 +3,9 @@
 import type React from 'react';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { motion } from 'framer-motion';
-import {
-  ArrowLeft,
-  Send,
-  Mail,
-  MapPin,
-  Phone,
-  CheckCircle,
-} from 'lucide-react';
-import { Button } from '@/app/(visitors)/components/ui/button';
-import { Input } from '@/app/(visitors)/components/ui/input';
-import { Textarea } from '@/app/(visitors)/components/ui/textarea';
+import { Send } from 'lucide-react';
 import { useToast } from '@/app/(visitors)/components/ui/use-toast';
-import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import PageHead from '@/app/(visitors)/components/art/PageHead';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 
 export default function ContactPage() {
@@ -99,295 +87,102 @@ export default function ContactPage() {
     }
   };
 
+  const YELLOW = '#ffd84d';
+  const field =
+    'w-full border-0 border-b-2 border-border bg-transparent px-0 py-3 font-art text-lg text-foreground placeholder:text-muted-foreground/60 focus:border-[var(--accent)] focus:outline-hidden focus:ring-0';
+  const label = 'font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground';
+  const lines = [
+    { k: 'Email', v: 'derrickmugisha169@gmail.com', href: 'mailto:derrickmugisha169@gmail.com' },
+    { k: 'WhatsApp', v: '+250 793 094 202', href: 'https://wa.me/250793094202' },
+    { k: 'Phone', v: '+250 793 094 202', href: 'tel:+250793094202' },
+  ];
+
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10">
-        <DemoOne />
-      </div>
+      <main className="pb-24" style={{ '--accent': YELLOW } as React.CSSProperties}>
+        <PageHead
+          index="06"
+          eyebrow="Contact"
+          title="Let's Talk"
+          description="Have a product in mind, or one that needs help? Tell me about it. I reply within a day."
+          study={5}
+          meta={['Kigali, Rwanda · GMT+2', 'Remote worldwide', 'Open for new projects']}
+        />
 
-      <main className="pt-24 pb-12">
-        <div className="container mx-auto px-4">
-          <div className="mb-8">
-            <Button
-              asChild
-              variant="ghost"
-              className="text-white hover:text-white/80 -ml-4"
-            >
-              <Link href="/" className="flex items-center">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Home
-              </Link>
-            </Button>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-5xl mx-auto"
-          >
-            <h1 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Get In Touch
-            </h1>
-            <p className="text-xl text-white/70 mb-12">
-              Have a project in mind? Let's discuss how I can help bring your
-              ideas to life.
-            </p>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              <div className="lg:col-span-2">
-                <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-8">
-                  {showSuccess && (
-                    <motion.div
-                      initial={{ opacity: 0, y: -10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className="bg-green-600/90 text-white p-4 rounded-lg mb-6 flex items-center"
-                    >
-                      <CheckCircle className="h-5 w-5 mr-2 flex-shrink-0" />
-                      <div>
-                        <p className="font-medium">
-                          Thank you for your message!
-                        </p>
-                        <p className="text-sm text-white/90">
-                          Your email has been successfully sent to Derrick.
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                  <form onSubmit={handleSubmit} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div className="space-y-2">
-                        <label
-                          htmlFor="name"
-                          className="text-white font-medium"
-                        >
-                          Your Name
-                        </label>
-                        <Input
-                          id="name"
-                          name="name"
-                          value={formData.name}
-                          onChange={handleChange}
-                          required
-                          className="bg-white/5 border-white/10 text-white"
-                          placeholder="John Doe"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label
-                          htmlFor="email"
-                          className="text-white font-medium"
-                        >
-                          Your Email
-                        </label>
-                        <Input
-                          id="email"
-                          name="email"
-                          type="email"
-                          value={formData.email}
-                          onChange={handleChange}
-                          required
-                          className="bg-white/5 border-white/10 text-white"
-                          placeholder="john@example.com"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="subject"
-                        className="text-white font-medium"
-                      >
-                        Subject
-                      </label>
-                      <Input
-                        id="subject"
-                        name="subject"
-                        value={formData.subject}
-                        onChange={handleChange}
-                        required
-                        className="bg-white/5 border-white/10 text-white"
-                        placeholder="Project Inquiry"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="message"
-                        className="text-white font-medium"
-                      >
-                        Message
-                      </label>
-                      <Textarea
-                        id="message"
-                        name="message"
-                        value={formData.message}
-                        onChange={handleChange}
-                        required
-                        className="min-h-[150px] bg-white/5 border-white/10 text-white"
-                        placeholder="Tell me about your project..."
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      disabled={loading}
-                      className="w-full bg-white text-black hover:bg-white/90"
-                    >
-                      {loading ? (
-                        <span className="flex items-center">
-                          <svg
-                            className="animate-spin -ml-1 mr-2 h-4 w-4 text-black"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                            ></circle>
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                            ></path>
-                          </svg>
-                          Sending...
-                        </span>
-                      ) : (
-                        <span className="flex items-center">
-                          <Send className="mr-2 h-4 w-4" />
-                          Send Message
-                        </span>
-                      )}
-                    </Button>
-                  </form>
-                </div>
-              </div>
-
-              <div>
-                <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-8 space-y-8">
-                  <div>
-                    <h3 className="text-xl font-bold text-white mb-4">
-                      Contact Information
-                    </h3>
-                    <p className="text-white/70 mb-6">
-                      Feel free to reach out through any of the following
-                      channels.
-                    </p>
-                    <ul className="space-y-4">
-                      <li className="flex items-start">
-                        <Mail className="h-6 w-6 text-white mr-3 mt-0.5 min-w-[24px]" />
-                        <div>
-                          <p className="text-white font-medium">Email</p>
-                          <a
-                            href="mailto:derrickmugisha169@gmail.com"
-                            className="text-white/70 hover:text-white transition-colors"
-                          >
-                            derrickmugisha169@gmail.com
-                          </a>
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <MapPin className="h-5 w-5 text-white mr-3 mt-0.5" />
-                        <div>
-                          <p className="text-white font-medium">Location</p>
-                          <p className="text-white/70">Kigali, Rwanda</p>
-                        </div>
-                      </li>
-                      <li className="flex items-start">
-                        <Phone className="h-5 w-5 text-white mr-3 mt-0.5" />
-                        <div>
-                          <p className="text-white font-medium">Phone</p>
-                          <a
-                            href="tel:+250793094202"
-                            className="text-white/70 hover:text-white transition-colors"
-                          >
-                            +250 793 094 202
-                          </a>
-                        </div>
-                      </li>
-                    </ul>
-                  </div>
-
-                  <div>
-                    <h3 className="text-xl font-bold text-white mb-4">
-                      Follow Me
-                    </h3>
-                    <div className="flex space-x-4">
-                      <Link
-                        href="https://github.com/Derrick-MUGISHA"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-white/10 hover:bg-white/20 transition-colors p-3 rounded-full"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="20"
-                          height="20"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="text-white"
-                        >
-                          <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                        </svg>
-                      </Link>
-                      <Link
-                        href="https://www.linkedin.com/in/derrickmugisha"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-white/10 hover:bg-white/20 transition-colors p-3 rounded-full"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="20"
-                          height="20"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="text-white"
-                        >
-                          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                          <rect x="2" y="9" width="4" height="12"></rect>
-                          <circle cx="4" cy="4" r="2"></circle>
-                        </svg>
-                      </Link>
-                      <Link
-                        href="https://x.com/__derr1ck__?t=IwhvURRPQKJQTS4HEbCsHQ&s=09"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-white/10 hover:bg-white/20 transition-colors p-3 rounded-full"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="20"
-                          height="20"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="text-white"
-                        >
-                          <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"></path>
-                        </svg>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
+        <div className="mx-auto grid max-w-[1700px] gap-16 px-4 pt-6 md:px-8 lg:grid-cols-12">
+          <form onSubmit={handleSubmit} className="space-y-10 lg:col-span-7">
+            {showSuccess && (
+              <p role="status" className="rounded-2xl border border-emerald-400/40 bg-emerald-400/10 px-5 py-4 font-art text-emerald-300">
+                Thank you. Your message is on its way to Derrick.
+              </p>
+            )}
+            <div className="grid gap-10 md:grid-cols-2">
+              <label className="block">
+                <span className={label}>01 · Your name</span>
+                <input id="name" name="name" value={formData.name} onChange={handleChange} required placeholder="Jane Doe" className={field} />
+              </label>
+              <label className="block">
+                <span className={label}>02 · Your email</span>
+                <input id="email" name="email" type="email" value={formData.email} onChange={handleChange} required placeholder="jane@company.com" className={field} />
+              </label>
             </div>
-          </motion.div>
+            <label className="block">
+              <span className={label}>03 · Subject</span>
+              <input id="subject" name="subject" value={formData.subject} onChange={handleChange} required placeholder="A new product, a redesign, a question" className={field} />
+            </label>
+            <label className="block">
+              <span className={label}>04 · Message</span>
+              <textarea
+                id="message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                required
+                rows={6}
+                placeholder="What are you building, who is it for, and when do you need it?"
+                className={`${field} resize-none`}
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group inline-flex items-center gap-3 rounded-full bg-[var(--accent)] px-7 py-4 font-art text-sm font-bold uppercase tracking-[0.12em] text-[#111322] transition-transform duration-300 hover:-rotate-1 disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
+            >
+              <Send className="h-4 w-4" />
+              {loading ? 'Sending…' : 'Send message'}
+            </button>
+          </form>
+
+          <aside className="lg:col-span-4 lg:col-start-9">
+            <p className={label}>Direct lines</p>
+            <ul className="mt-4 border-t border-border/70">
+              {lines.map((l) => (
+                <li key={l.k} className="border-b border-border/70">
+                  <a
+                    href={l.href}
+                    target={l.href.startsWith('http') ? '_blank' : undefined}
+                    rel={l.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                    className="group flex items-baseline justify-between gap-4 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    <span className="font-display text-[clamp(1.3rem,2vw,1.8rem)] uppercase text-foreground transition-colors group-hover:text-[var(--accent)]">{l.k}</span>
+                    <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{l.v} ↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-10 rounded-[1.75rem] border border-border/70 p-7">
+              <p className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.24em] text-foreground">
+                <span aria-hidden className="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                Available for new projects
+              </p>
+              <ol className="mt-6 space-y-3 font-art text-sm text-foreground/75">
+                <li><span className="mr-3 font-mono text-muted-foreground">01</span>You write. Rough notes are fine.</li>
+                <li><span className="mr-3 font-mono text-muted-foreground">02</span>I reply within a day with questions or a plan.</li>
+                <li><span className="mr-3 font-mono text-muted-foreground">03</span>We agree scope, then I build in the open.</li>
+              </ol>
+            </div>
+          </aside>
         </div>
       </main>
 

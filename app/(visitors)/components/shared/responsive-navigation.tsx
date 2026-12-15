@@ -4,24 +4,18 @@ import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import {
-  Github,
-  Linkedin,
-  Twitter,
-  Instagram,
-  Youtube,
-  MessageCircle,
-  X,
-} from 'lucide-react';
-import { InteractiveHoverButton } from '@/components/ui/interactive-hover-button';
+import { MessageCircle, X } from 'lucide-react';
+import { SiGithub as Github, SiX as Twitter } from 'react-icons/si';
+import { FaLinkedinIn as Linkedin } from 'react-icons/fa6';
 import Image from 'next/image';
+import { setScrollLocked } from '@/lib/smooth-scroll';
 
 const navItems = [
-  { name: 'Home', path: '/' },
-  { name: 'Services', path: '/services' },
-  { name: 'Work', path: '/work' },
-  { name: 'About', path: '/about' },
-  { name: 'Blog', path: '/blog' },
+  { name: 'Home', path: '/', color: '#f4f1ea' },
+  { name: 'Services', path: '/services', color: '#ff7ac2' },
+  { name: 'Work', path: '/work', color: '#b8f55a' },
+  { name: 'About', path: '/about', color: '#ffa94d' },
+  { name: 'Blog', path: '/blog', color: '#a98bff' },
   // { name: 'Contact', path: '/contact' },
 ];
 
@@ -32,9 +26,7 @@ const socialLinks = [
     icon: Linkedin,
     url: 'https://www.linkedin.com/in/mugisha-derrick-479788332',
   },
-  { name: 'Twitter', icon: Twitter, url: 'https://twitter.com' },
-  { name: 'Instagram', icon: Instagram, url: 'https://instagram.com' },
-  { name: 'YouTube', icon: Youtube, url: 'https://youtube.com' },
+  { name: 'X', icon: Twitter, url: 'https://x.com/__derr1ck__' },
 ];
 
 const menuVariants = {
@@ -50,7 +42,7 @@ const itemVariants = {
     transition: {
       delay: 0.08 + i * 0.06,
       duration: 0.35,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
   }),
 };
@@ -59,18 +51,31 @@ export default function ResponsiveNavigation() {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const scrolledRef = useRef(false);
+  // compact: scrolled down past the opening, the pill keeps only a few things
+  const [compact, setCompact] = useState(false);
+  const [hover, setHover] = useState(false);
+  const lastY = useRef(0);
   const pathname = usePathname();
   const router = useRouter();
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
     const handleScroll = () => {
-      const s = window.scrollY > 20;
+      // On the home page the hero has its own header: only show the pill once
+      // the (pinned) hero has scrolled away.
+      const hero = window.location.pathname === '/' ? document.querySelector('[data-gl-hero]') : null;
+      const s = window.scrollY > 20 && (!hero || hero.getBoundingClientRect().bottom < 80);
       if (s !== scrolledRef.current) {
         scrolledRef.current = s;
         setScrolled(s);
       }
+      const y = window.scrollY;
+      if (Math.abs(y - lastY.current) > 6) {
+        setCompact(y > 420 && y > lastY.current);
+        lastY.current = y;
+      }
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -81,25 +86,47 @@ export default function ResponsiveNavigation() {
 
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
+    setScrollLocked(isOpen);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false);
+    };
+    if (isOpen) window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
+      setScrollLocked(false);
+      window.removeEventListener('keydown', onKey);
     };
   }, [isOpen]);
+
+  if (pathname === '/' && !scrolled && !isOpen) return null;
 
   const isActive = (path: string) =>
     path === '/'
       ? pathname === path
       : pathname === path || pathname.startsWith(`${path}/`);
+  const PAGE_COLORS: Record<string, string> = { '/project': '#b8f55a', '/contact': '#ffd84d', '/changelog': '#ff6b6b' };
+  const current = navItems.find((it) => isActive(it.path));
+  const accent =
+    current?.color ?? Object.entries(PAGE_COLORS).find(([p]) => pathname.startsWith(p))?.[1] ?? '#f4f1ea';
+  const currentLabel =
+    current?.name ?? (pathname.startsWith('/contact') ? 'Contact' : pathname.startsWith('/changelog') ? 'Changelog' : pathname.startsWith('/project') ? 'Project' : '');
+  const currentNo = current ? String(navItems.indexOf(current) + 1).padStart(2, '0') : '';
+  const small = compact && !hover && !prefersReducedMotion;
 
   return (
     <>
       {/* ── Desktop nav — compact centered pill ── */}
       <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden md:block">
         <motion.header
+          layout
+          onMouseEnter={() => setHover(true)}
+          onMouseLeave={() => setHover(false)}
+          onFocusCapture={() => setHover(true)}
+          onBlurCapture={() => setHover(false)}
           initial={{ y: -80, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={`rounded-full ${scrolled ? 'shadow-xl shadow-black/10 dark:shadow-black/40' : 'shadow-md shadow-black/5 dark:shadow-black/20'}`}
+          className={`rounded-full font-art ${scrolled ? 'shadow-xl shadow-black/10 dark:shadow-black/40' : 'shadow-md shadow-black/5 dark:shadow-black/20'}`}
           style={{
             background: scrolled ? 'var(--nav-bg)' : 'var(--glass-bg)',
             backdropFilter: 'blur(20px)',
@@ -126,8 +153,32 @@ export default function ResponsiveNavigation() {
               </motion.div>
             </Link>
 
+            {/* compact: only the page you're on */}
+            <AnimatePresence initial={false} mode="popLayout">
+              {small && currentLabel && (
+                <motion.span
+                  key="here"
+                  layout
+                  initial={{ opacity: 0, x: -8 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -8 }}
+                  className="flex items-center gap-2 whitespace-nowrap px-1 text-sm font-bold uppercase tracking-[0.08em] text-foreground"
+                >
+                  {currentNo && <span className="font-mono text-[10px]" style={{ color: accent }}>{currentNo}</span>}
+                  {currentLabel}
+                </motion.span>
+              )}
+            </AnimatePresence>
+
             {/* Nav links */}
-            <nav
+            <AnimatePresence initial={false} mode="popLayout">
+            {!small && (
+            <motion.nav
+              key="links"
+              layout
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               className="flex items-center gap-1 lg:gap-2"
               aria-label="Main navigation"
             >
@@ -140,17 +191,26 @@ export default function ResponsiveNavigation() {
                 >
                   <Link
                     href={item.path}
-                    className={`relative px-2.5 lg:px-3 py-2 text-sm font-medium uppercase tracking-wide transition-colors duration-200 ${
+                    aria-current={isActive(item.path) ? 'page' : undefined}
+                    className={`relative px-2.5 lg:px-3 py-2 text-[13px] font-bold uppercase tracking-[0.08em] transition-colors duration-200 ${
                       isActive(item.path)
                         ? 'text-foreground'
                         : 'text-muted-foreground hover:text-foreground'
                     }`}
                   >
                     {item.name}
+                    <sup
+                      aria-hidden
+                      className="ml-0.5 font-mono text-[9px] tracking-normal"
+                      style={{ color: isActive(item.path) ? accent : 'hsl(var(--muted-foreground))' }}
+                    >
+                      {String(i + 1).padStart(2, '0')}
+                    </sup>
                     {isActive(item.path) && (
                       <motion.span
                         layoutId="nav-underline"
-                        className="absolute left-2.5 right-2.5 lg:left-3 lg:right-3 -bottom-0.5 h-0.5 rounded-full bg-foreground"
+                        className="absolute left-2.5 right-2.5 lg:left-3 lg:right-3 -bottom-0.5 h-0.5 rounded-full"
+                        style={{ background: accent }}
                         transition={{
                           type: 'spring',
                           stiffness: 350,
@@ -161,11 +221,13 @@ export default function ResponsiveNavigation() {
                   </Link>
                 </motion.div>
               ))}
-            </nav>
+            </motion.nav>
+            )}
+            </AnimatePresence>
 
             {/* Right — socials + Let's Talk */}
-            <div className="flex items-center gap-2 lg:gap-3">
-              {socialLinks.slice(0, 2).map(({ name, icon: Icon, url }) => (
+            <motion.div layout className="flex items-center gap-2 lg:gap-3">
+              {!small && socialLinks.slice(0, 2).map(({ name, icon: Icon, url }) => (
                 <a
                   key={name}
                   href={url}
@@ -177,14 +239,16 @@ export default function ResponsiveNavigation() {
                   <Icon className="w-5 h-5" />
                 </a>
               ))}
-              <InteractiveHoverButton
+              <button
+                type="button"
                 onClick={() => router.push('/contact')}
-                aria-label="Let's Talk"
-                className="text-sm uppercase tracking-wide whitespace-nowrap border-border bg-white/50 text-foreground"
+                className="group inline-flex items-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-[13px] font-bold uppercase tracking-[0.08em] text-[#111322] transition-transform duration-300 hover:-rotate-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ background: accent }}
               >
-                Let&apos;s Talk
-              </InteractiveHoverButton>
-            </div>
+                Let&apos;s talk
+                <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+              </button>
+            </motion.div>
           </div>
         </motion.header>
       </div>
@@ -249,6 +313,10 @@ export default function ResponsiveNavigation() {
               prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: '-100%' }
             }
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            data-lenis-prevent
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site menu"
             className="fixed inset-0 z-[60] md:hidden flex flex-col"
             style={{
               background: 'rgba(8, 9, 14, 0.97)',
@@ -309,7 +377,7 @@ export default function ResponsiveNavigation() {
                     <Link
                       href={item.path}
                       onClick={() => setIsOpen(false)}
-                      className={`flex items-center py-3 text-3xl font-bold transition-colors duration-200 relative ${
+                      className={`flex items-baseline gap-4 py-3 font-display uppercase text-[clamp(1.6rem,8vw,2.4rem)] transition-colors duration-200 relative ${
                         isActive(item.path)
                           ? 'text-white pl-5'
                           : 'text-white/40 hover:text-white/80 pl-5'
@@ -319,9 +387,13 @@ export default function ResponsiveNavigation() {
                       {isActive(item.path) && (
                         <motion.span
                           layoutId="mobile-active-bar"
-                          className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-full bg-white"
+                          className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-8 rounded-full"
+                          style={{ background: item.color }}
                         />
                       )}
+                      <span className="font-mono text-xs tracking-widest" style={{ color: isActive(item.path) ? item.color : 'rgba(255,255,255,0.4)' }}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
                       {item.name}
                     </Link>
                   </motion.li>
@@ -337,8 +409,8 @@ export default function ResponsiveNavigation() {
               className="px-7 pb-8 pt-4 space-y-5 border-t border-white/8"
             >
               <div>
-                <p className="text-xs text-white/35 uppercase tracking-widest font-semibold mb-4">
-                  Connect with me:
+                <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.24em] text-white/40">
+                  Find me
                 </p>
                 <div className="flex items-center gap-6">
                   {socialLinks.map(({ name, icon: Icon, url }) => (
@@ -362,9 +434,10 @@ export default function ResponsiveNavigation() {
                 <Link
                   href="/contact"
                   onClick={() => setIsOpen(false)}
-                  className="flex-1 py-3.5 rounded-full bg-white text-black text-sm font-bold text-center hover:bg-white/90 transition-colors"
+                  className="flex-1 rounded-full py-3.5 text-center font-art text-sm font-bold uppercase tracking-[0.08em] text-[#111322]"
+                  style={{ background: accent }}
                 >
-                  LET&apos;S TALK
+                  Let&apos;s talk →
                 </Link>
                 <Link
                   href="/contact"

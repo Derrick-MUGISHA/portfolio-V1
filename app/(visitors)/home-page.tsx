@@ -1,39 +1,44 @@
 'use client';
 
-import { useRef, useCallback } from 'react';
+import { useCallback, useMemo, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import styles from './components/sections/hero.module.css';
 import { useQuery } from '@tanstack/react-query';
 import { fetchGitHubData } from '@/lib/github';
+import { featuredProjects } from '@/lib/projects';
+import { scrollToTarget } from '@/lib/smooth-scroll';
+import SectionIndex from '@/app/(visitors)/components/art/SectionIndex';
+import ScrollMarquee from '@/app/(visitors)/components/art/ScrollMarquee';
+import StatementSection, { type Stat } from '@/app/(visitors)/components/art/StatementSection';
 
 // ─── Static (above the fold — load immediately) ────────────────────────────
 import HeroSection from '@/app/(visitors)/components/sections/HeroSection';
-import ServicesSection from '@/app/(visitors)/components/sections/ServicesSection';
+
+// ─── WebGL stage (three.js is large — load it on the client only) ───────────
+const WebGLStage = dynamic(() => import('@/app/(visitors)/components/art/WebGLStage'), { ssr: false });
 
 // ─── Dynamic (below the fold — lazy load for faster initial render) ─────────
-const GitHubSection = dynamic(
-  () => import('@/app/(visitors)/components/sections/GitHubSection'),
-  { ssr: false },
-);
-const JourneySection = dynamic(
-  () => import('@/app/(visitors)/components/sections/JourneySection'),
-  { ssr: false },
-);
-const ProjectsSection = dynamic(
-  () => import('@/app/(visitors)/components/sections/ProjectsSection'),
-  { ssr: false },
-);
-const TestimonialsSection = dynamic(
-  () => import('@/app/(visitors)/components/sections/TestimonialsSection'),
-  { ssr: false },
-);
-const ContactCTASection = dynamic(
-  () => import('@/app/(visitors)/components/sections/ContactCTASection'),
-  { ssr: false },
-);
-const FooterSection = dynamic(
-  () => import('@/app/(visitors)/components/sections/FooterSection'),
-  { ssr: false },
-);
+const HorizontalWall = dynamic(() => import('@/app/(visitors)/components/art/HorizontalWall'), { ssr: false });
+const ServicesSection = dynamic(() => import('@/app/(visitors)/components/sections/ServicesSection'), { ssr: false });
+const JourneySection = dynamic(() => import('@/app/(visitors)/components/sections/JourneySection'), { ssr: false });
+const GitHubSection = dynamic(() => import('@/app/(visitors)/components/sections/GitHubSection'), { ssr: false });
+const SketchWall = dynamic(() => import('@/app/(visitors)/components/art/SketchWall'), { ssr: false });
+const TestimonialsSection = dynamic(() => import('@/app/(visitors)/components/sections/TestimonialsSection'), { ssr: false });
+const ContactCTASection = dynamic(() => import('@/app/(visitors)/components/sections/ContactCTASection'), { ssr: false });
+const FooterSection = dynamic(() => import('@/app/(visitors)/components/sections/FooterSection'), { ssr: false });
+
+// Chapter order shown in the fixed index rail (ids live on the sections below).
+const chapters = [
+  { id: 'approach', label: 'Approach' },
+  { id: 'work', label: 'Work' },
+  { id: 'services', label: 'Services' },
+  { id: 'journey', label: 'Journey' },
+  { id: 'github', label: 'Open source' },
+  { id: 'testimonials', label: 'Testimonials' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const STACK = ['React', 'Next.js', 'TypeScript', 'Node.js', 'Three.js', 'Python', 'Java', 'Figma'];
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function Homepage() {
@@ -42,40 +47,72 @@ export default function Homepage() {
     queryFn: () => fetchGitHubData('Derrick-MUGISHA'),
     staleTime: 1000 * 60 * 5, // Cache for 5 minutes
   });
-  const servicesRef = useRef<HTMLDivElement>(null);
+  const approachRef = useRef<HTMLDivElement>(null);
 
-  const scrollToServices = useCallback(() => {
-    servicesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const scrollDown = useCallback(() => {
+    if (approachRef.current) scrollToTarget(approachRef.current);
   }, []);
 
-  return (
-    <main className="relative min-h-screen">
-      {/* ── Hero ─────────────────────────────────────── */}
-      <div className="sticky top-0 h-screen w-full -z-10">
-        <HeroSection onScrollDown={scrollToServices} />
-      </div>
+  const repos = gitHubData?.repositories;
+  const stats = useMemo<Stat[]>(
+    () => [
+      { value: featuredProjects.length, label: 'Projects built' },
+      { value: repos ? repos.length : null, label: 'Public repositories' },
+      { value: repos ? repos.reduce((sum, r) => sum + r.stars, 0) : null, label: 'GitHub stars' },
+      { value: 3, label: 'Disciplines · design, front, back' },
+    ],
+    [repos],
+  );
 
-      {/* ── Content Wrapper (Scrolls over Hero) ──────── */}
-      <div className="relative z-10 bg-background rounded-t-[1.5rem] sm:rounded-t-[2.5rem] lg:rounded-t-[3rem] border-t border-white/10 dark:border-white/5 shadow-[0_-20px_50px_rgba(0,0,0,0.15)] dark:shadow-[0_-20px_50px_rgba(0,0,0,0.4)]">
-        {/* ── Services ─────────────────────────────────── */}
-        <div ref={servicesRef}>
-          <ServicesSection />
+  return (
+    <main className={`relative min-h-screen ${styles.home}`}>
+      <WebGLStage />
+      <SectionIndex sections={chapters} />
+
+      {/* ── Hero (three.js ring behind) ──────────────── */}
+      <HeroSection onScrollDown={scrollDown} />
+
+      {/* ── Content: transparent so the WebGL stage shows through ── */}
+      <div className="relative z-10">
+        {/* ── 01 Approach + figures ────────────────────── */}
+        <div ref={approachRef}>
+          <StatementSection stats={stats} />
         </div>
 
-        {/* ── GitHub Activity ──────────────────────────── */}
-        <GitHubSection data={gitHubData || null} loading={loading} />
+        {/* ── 02 Selected work: pinned horizontal wall (WebGL images) ── */}
+        <HorizontalWall />
 
-        {/* ── Journey / Timeline ───────────────────────── */}
-        <JourneySection />
+        {/* ── 03 Services ──────────────────────────────── */}
+        <ServicesSection />
 
-        {/* ── Featured Projects ────────────────────────── */}
-        <ProjectsSection />
+        {/* ── Interlude: scroll-driven type ────────────── */}
+        <ScrollMarquee />
 
-        {/* ── Testimonials ─────────────────────────────── */}
-        <TestimonialsSection />
+        {/* ── 04 Journey / Timeline ────────────────────── */}
+        <div id="journey">
+          <JourneySection />
+        </div>
 
-        {/* ── Contact CTA ──────────────────────────────── */}
-        <ContactCTASection />
+        {/* ── 05 GitHub Activity ───────────────────────── */}
+        <div id="github">
+          <GitHubSection data={gitHubData || null} loading={loading} />
+        </div>
+
+        {/* ── Interlude: master drawings, full screen ──── */}
+        <SketchWall />
+
+        {/* ── 06 Testimonials ──────────────────────────── */}
+        <div id="testimonials">
+          <TestimonialsSection />
+        </div>
+
+        {/* ── Interlude: stack ─────────────────────────── */}
+        <ScrollMarquee words={STACK} />
+
+        {/* ── 07 Contact CTA ───────────────────────────── */}
+        <div id="contact">
+          <ContactCTASection />
+        </div>
 
         {/* ── Footer ───────────────────────────────────── */}
         <FooterSection />

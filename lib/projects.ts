@@ -65,8 +65,7 @@ export const featuredProjects = [
     title: 'Rwanda Hub connect',
     description:
       'A website where you can visit your favorite places in Rwanda and get more information about them, also you can join the community.',
-    image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533820/Screenshot_From_2026-07-20_09-50-01_odbm7y.png',
+    image: '/images/rwanda-hub-connect.webp',
     technologies: [
       'React',
       'Javascript',
