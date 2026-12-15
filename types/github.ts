@@ -10,22 +10,7 @@ export interface Repository {
   updatedAt: string;
 }
 
-export interface Commit {
-  id: string;
-  message: string;
-  repository: string;
-  url: string;
-  date: string;
-}
-
-export interface ContributionDay {
-  date: string;
-  count: number;
-}
-
 export interface GitHubData {
   username: string;
   repositories: Repository[];
-  commits: Commit[];
-  contributions: ContributionDay[];
 }
