@@ -4,7 +4,9 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Github, Linkedin, Twitter, Instagram, Youtube } from 'lucide-react';
+import { X } from 'lucide-react';
+import { SiGithub as Github, SiX as Twitter, SiInstagram as Instagram, SiYoutube as Youtube } from 'react-icons/si';
+import { FaLinkedinIn as Linkedin } from 'react-icons/fa6';
 import { Button } from '@/app/(visitors)/components/ui/button';
 
 interface MobileMenuProps {
