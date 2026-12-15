@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /**
  * "In the open" as a scroll story: the section pins, a single bright green
@@ -263,7 +264,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
     };
 
     const media = gsap.matchMedia();
-    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       paint(-1);
       const trigger = ScrollTrigger.create({
         trigger: section,
@@ -312,7 +313,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
   const focus = current?.focus;
 
   return (
-    <div ref={root} className="relative md:motion-safe:h-[520svh]">
+    <div ref={root} className="relative motion-safe:h-[520svh]">
     <div data-stage className="sticky top-0 h-[100svh] min-h-[560px] w-full origin-top overflow-hidden">
       {/* the year — the whole screen */}
       <div
@@ -402,7 +403,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
                 rel="noopener noreferrer"
                 className="art-link text-foreground"
               >
-                github ↗
+                github <Arrow />
               </a>
             </p>
           </div>

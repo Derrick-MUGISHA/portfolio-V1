@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { useParallax } from '@/hooks/use-parallax';
 import { testimonials } from '@/app/(visitors)/components/testimonial-carousel';
 import { MASTERPIECES, type Masterpiece } from '@/lib/masterpieces';
+import { Star } from 'lucide-react';
 
 /**
  * Testimonials hung salon-style: each quote is a framed letter between
@@ -106,8 +107,10 @@ export default function TestimonialWall() {
                               <span className="block font-hand text-2xl font-bold leading-none">{t.name}</span>
                               <span className="mt-1 block text-xs text-[#5c5244]">{t.role}</span>
                             </span>
-                            <span aria-label={`${t.rating} out of 5`} className="shrink-0 text-sm tracking-[0.15em] text-[#a8833a]">
-                              {'★'.repeat(t.rating)}
+                            <span role="img" aria-label={`${t.rating} out of 5`} className="flex shrink-0 gap-0.5 text-[#a8833a]">
+                              {Array.from({ length: t.rating }, (_, k) => (
+                                <Star key={k} aria-hidden className="h-3.5 w-3.5 fill-current" strokeWidth={0} />
+                              ))}
                             </span>
                           </footer>
                         </div>

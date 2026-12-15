@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { showcase } from '@/lib/showcase';
 import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /**
  * Chapter 02 — numbered index of selected work. On pointer devices the
@@ -41,7 +42,7 @@ export default function WorksIndexSection() {
                   aria-hidden
                   className="col-span-1 justify-self-end text-xl text-foreground transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
                 >
-                  ↗
+                  <Arrow />
                 </span>
                 <img
                   src={item.image}
@@ -56,7 +57,7 @@ export default function WorksIndexSection() {
 
         <div className="mt-12 flex justify-end">
           <Link href="/work" className="art-link font-display text-2xl uppercase text-foreground">
-            All projects <span className="arrow">↗</span>
+            All projects <span className="arrow"><Arrow /></span>
           </Link>
         </div>
       </div>

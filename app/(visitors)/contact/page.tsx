@@ -7,6 +7,7 @@ import { Send } from 'lucide-react';
 import { useToast } from '@/app/(visitors)/components/ui/use-toast';
 import PageHead from '@/app/(visitors)/components/art/PageHead';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 export default function ContactPage() {
   const { toast } = useToast();
@@ -165,7 +166,7 @@ export default function ContactPage() {
                     className="group flex items-baseline justify-between gap-4 py-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
                   >
                     <span className="font-display text-[clamp(1.3rem,2vw,1.8rem)] uppercase text-foreground transition-colors group-hover:text-[var(--accent)]">{l.k}</span>
-                    <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{l.v} ↗</span>
+                    <span className="min-w-0 truncate font-mono text-xs text-muted-foreground">{l.v} <Arrow /></span>
                   </a>
                 </li>
               ))}

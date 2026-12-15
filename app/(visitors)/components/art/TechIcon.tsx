@@ -1,4 +1,5 @@
 import type { IconType } from 'react-icons';
+import { RiCodeSSlashLine, RiInvisionFill } from 'react-icons/ri';
 import {
   SiCss,
   SiDocker,
@@ -67,9 +68,9 @@ const SI: Record<string, { Icon: IconType; color: string }> = {
   jest: { Icon: SiJest, color: '#C21325' },
 };
 
-const RI: Record<string, { icon: string; color: string }> = {
-  invision: { icon: 'ri-invision-fill', color: '#FF3366' },
-  'rest api': { icon: 'ri-code-s-slash-line', color: '#8dffc8' },
+const RI: Record<string, { Icon: IconType; color: string }> = {
+  invision: { Icon: RiInvisionFill, color: '#FF3366' },
+  'rest api': { Icon: RiCodeSSlashLine, color: '#8dffc8' },
 };
 
 /** Brand mark for a technology name (falls back to a code glyph). */
@@ -97,12 +98,10 @@ export default function TechIcon({ name, className = '' }: { name: string; class
     );
   }
 
-  const ri = RI[key];
+  const ri = RI[key] ?? { Icon: RiCodeSSlashLine, color: 'currentColor' };
   return (
-    <i
-      aria-hidden
-      className={`${ri?.icon ?? 'ri-code-s-slash-line'} text-[16px] leading-none ${box}`}
-      style={{ color: ri?.color }}
-    />
+    <span aria-hidden className={box} style={{ color: ri.color }}>
+      <ri.Icon size={16} />
+    </span>
   );
 }

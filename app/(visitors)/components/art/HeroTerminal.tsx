@@ -30,7 +30,11 @@ const ROUTES: Record<string, string> = {
   home: '/',
 };
 const CHIPS = ['work', 'about', 'services', 'contact', 'help'];
-const SEEN_KEY = 'heroTerminalSeen';
+/**
+ * Set once the build has played. It lives in memory, so moving around the site
+ * skips the intro, while a refresh (a new page load) plays it again.
+ */
+export const introState = { seen: false };
 
 const wait = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve, reject) => {
@@ -63,8 +67,10 @@ export default function HeroTerminal({ onStep, onDone }: { onStep: (step: BuildS
     callbacks.current.onStep(step);
   }, []);
 
+  const instant = useRef(false);
   const dock = useCallback(() => {
-    if (box.current) flipState.current = Flip.getState(box.current);
+    // a repeat visit lands already docked, so there is no move to animate
+    if (box.current && !instant.current) flipState.current = Flip.getState(box.current);
     setDocked(true);
     callbacks.current.onDone();
   }, []);
@@ -75,9 +81,9 @@ export default function HeroTerminal({ onStep, onDone }: { onStep: (step: BuildS
     const controller = new AbortController();
     const { signal } = controller;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let seen = false;
-    try { seen = !!sessionStorage.getItem(SEEN_KEY); } catch { /* private mode */ }
-    const speed = seen ? 0.3 : 1;
+    const seen = introState.seen;
+    // the build plays once per visit; coming back to the home page shows the finished hero
+    instant.current = seen || reduce;
 
     const finishNow = () => {
       setTyping('');
@@ -86,23 +92,23 @@ export default function HeroTerminal({ onStep, onDone }: { onStep: (step: BuildS
     };
 
     async function run() {
-      if (reduce) throw new DOMException('skip', 'AbortError');
-      await wait(350 * speed, signal);
+      if (instant.current) throw new DOMException('skip', 'AbortError');
+      await wait(250, signal);
       for (const line of SCRIPT) {
         if (line.kind === 'cmd') {
           for (let i = 1; i <= line.text.length; i++) {
             setTyping(line.text.slice(0, i));
-            await wait((24 + Math.random() * 30) * speed, signal);
+            await wait(18 + Math.random() * 22, signal);
           }
-          await wait(160 * speed, signal);
+          await wait(120, signal);
           setTyping('');
         } else {
-          await wait((line.kind === 'ok' ? 230 : 140) * speed, signal);
+          await wait(line.kind === 'ok' ? 190 : 110, signal);
         }
         setLines((prev) => [...prev, line]);
         fire(line.step);
       }
-      await wait(650 * speed, signal);
+      await wait(450, signal);
     }
 
     const skip = () => controller.abort();
@@ -120,7 +126,7 @@ export default function HeroTerminal({ onStep, onDone }: { onStep: (step: BuildS
         window.removeEventListener('touchstart', skip);
         window.removeEventListener('keydown', keys);
         if (signal.reason === 'unmount') return;
-        try { sessionStorage.setItem(SEEN_KEY, '1'); } catch { /* ignore */ }
+        introState.seen = true;
         dock();
       });
 

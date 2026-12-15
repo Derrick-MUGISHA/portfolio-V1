@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { showcase } from '@/lib/showcase';
 import Doodle, { Annotation, chapterColor, type DoodleShape } from './Doodle';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const ACCENT = chapterColor('02');
 const CARD_COLORS = ['#7cc8ff', '#ff7ac2', '#b8f55a', '#ffa94d', '#a98bff', '#ffd84d', '#ff6b6b', '#5ee6c8'];
@@ -28,7 +29,7 @@ export default function HorizontalWall() {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
 
-    media.add('(prefers-reduced-motion: no-preference) and (min-width: 768px)', () => {
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
       const move = gsap.to(rail, {
         x: () => -distance(),
@@ -75,20 +76,20 @@ export default function HorizontalWall() {
       id="work"
       data-gl-clip
       aria-labelledby="wall-title"
-      className="relative overflow-hidden md:flex md:h-screen md:items-center"
+      className="relative overflow-hidden motion-safe:flex motion-safe:h-svh motion-safe:items-center"
     >
       <p
         data-backword
         aria-hidden
-        className="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 whitespace-nowrap font-display uppercase leading-none text-[30vw] text-transparent opacity-[0.16] md:block"
+        className="pointer-events-none absolute left-0 top-1/2 hidden -translate-y-1/2 whitespace-nowrap font-display uppercase leading-none text-[30vw] text-transparent opacity-[0.16] motion-safe:block"
         style={{ WebkitTextStroke: `2px ${ACCENT}` }}
       >
-        Selected work ✦ Selected work
+        Selected work · Selected work
       </p>
 
       <div
         ref={track}
-        className="relative flex snap-x snap-mandatory items-center gap-8 overflow-x-auto px-[6vw] py-20 md:snap-none md:gap-[6vw] md:overflow-visible md:py-0"
+        className="relative flex items-center gap-8 px-[6vw] py-20 motion-safe:py-0 motion-reduce:snap-x motion-reduce:snap-mandatory motion-reduce:overflow-x-auto md:gap-[6vw]"
       >
         <div className="relative w-[80vw] shrink-0 snap-start md:w-[42vw]">
           <p className="flex items-center gap-3 font-art text-sm font-semibold uppercase tracking-[0.18em]">
@@ -148,7 +149,7 @@ export default function HorizontalWall() {
               <span className="font-art text-[clamp(1.4rem,2.3vw,2.4rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
                 {item.title}
               </span>
-              <span aria-hidden className="text-3xl text-[var(--card)] transition-transform duration-300 group-hover:rotate-45">↗</span>
+              <span aria-hidden className="text-3xl text-[var(--card)] transition-transform duration-300 group-hover:rotate-45"><Arrow /></span>
             </span>
             <Annotation color={CARD_COLORS[i % CARD_COLORS.length]} arrow="left" className="mt-1" rotate={i % 2 ? 3 : -4}>
               {CARD_NOTES[i % CARD_NOTES.length]}
@@ -161,7 +162,7 @@ export default function HorizontalWall() {
             href="/work"
             className="art-link relative font-display uppercase text-[clamp(2rem,5vw,5rem)] leading-none text-foreground"
           >
-            All work <span className="arrow">↗</span>
+            All work <span className="arrow"><Arrow /></span>
             <Doodle shape="circle" color={ACCENT} weight={3} className="absolute -inset-x-6 -inset-y-5 h-[calc(100%+2.5rem)] w-[calc(100%+3rem)]" delay={0.3} />
           </Link>
           <Annotation color="#ffd84d" arrow="left" className="mt-8" rotate={-5}>

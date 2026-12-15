@@ -9,6 +9,7 @@ import ChapterHeading from './ChapterHeading';
 import { chapterColor } from './Doodle';
 import { STUDIES } from '@/lib/masterpieces';
 import Rule from '@/app/(visitors)/components/art/Rule';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 interface PageHeadProps {
   /** Two-digit page number, matching the nav (Services 02, Work 03…). */
@@ -223,7 +224,7 @@ function SplitHead({ index, eyebrow, title, description, study = 0, meta }: Page
         href="/"
         className="mb-10 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
       >
-        <span aria-hidden>←</span> Home <span aria-hidden className="opacity-40">/</span> <span style={{ color }}>{eyebrow}</span>
+        <span aria-hidden><Arrow dir="left" /></span> Home <span aria-hidden className="opacity-40">/</span> <span style={{ color }}>{eyebrow}</span>
       </Link>
 
       <div className="relative">

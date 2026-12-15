@@ -5,9 +5,10 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SpinBadge from '@/app/(visitors)/components/art/SpinBadge';
-import HeroTerminal, { type BuildStep } from '@/app/(visitors)/components/art/HeroTerminal';
+import HeroTerminal, { introState, type BuildStep } from '@/app/(visitors)/components/art/HeroTerminal';
 import styles from './hero.module.css';
 import LineMosaic from '@/app/(visitors)/components/art/LineMosaic';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /** Deterministic pseudo-random in [-1, 1] so animations are stable between runs. */
 const rand = (i: number, k: number) => {
@@ -34,6 +35,8 @@ export default function HeroSection(_props: { onScrollDown?: () => void }) {
   const [intro, setIntro] = useState<'pending' | 'running'>('pending');
   const [built, setBuilt] = useState(false);
   const [wall, setWall] = useState(false);
+  // the tiles leave the page once they have cleared (and never come on a repeat visit)
+  const [mosaic, setMosaic] = useState(true);
 
   // Hide every build target before first paint; the terminal reveals them.
   useLayoutEffect(() => {
@@ -45,6 +48,7 @@ export default function HeroSection(_props: { onScrollDown?: () => void }) {
     gsap.set(q('[data-build="cta"]'), { y: 24 });
     gsap.set(q('[data-char-in]'), { yPercent: 120, rotate: (i: number) => rand(i, 9) * 25 });
     gsap.set(q('[data-sticker-in]'), { scale: 0, rotate: (i: number) => rand(i, 4) * 40 });
+    if (introState.seen) setMosaic(false);
     setIntro('running');
   }, []);
 
@@ -57,6 +61,7 @@ export default function HeroSection(_props: { onScrollDown?: () => void }) {
       case 'wall':
         section.dataset.wall = 'on';
         setWall(true);
+        window.setTimeout(() => setMosaic(false), 1400);
         break;
       case 'nav':
         gsap.to(q('[data-build="nav"]'), { autoAlpha: 1, y: 0, duration: 0.8 * d, ease: 'expo.out', stagger: 0.08 });
@@ -137,7 +142,7 @@ export default function HeroSection(_props: { onScrollDown?: () => void }) {
   return (
     <section ref={hero} data-gl-hero data-wall="off" data-intro={intro} className={styles.hero}>
       {/* scroll-out: Medusa, drawn in white lines, grows from the centre */}
-      <LineMosaic leaving={wall} className={styles.mosaicLayer} />
+      {mosaic && <LineMosaic leaving={wall} className={styles.mosaicLayer} />}
       <div aria-hidden className={styles.medusa}>
         <span className={styles.ink} />
         <span className={styles.pen} />
@@ -178,7 +183,7 @@ export default function HeroSection(_props: { onScrollDown?: () => void }) {
       </div>
 
       <footer className={styles.footer} data-build="cta" data-fade>
-        <Link href="/work" className="art-link">Selected work <span className="arrow">↗</span></Link>
+        <Link href="/work" className="art-link">Selected work <span className="arrow"><Arrow /></span></Link>
         <span className={styles.hint} aria-hidden>Move to look · click a tile to open</span>
       </footer>
     </section>

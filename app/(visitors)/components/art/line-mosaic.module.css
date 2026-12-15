@@ -32,6 +32,10 @@
   from { opacity: .55; }
   to { opacity: 0; transform: scale(1.6); }
 }
+/* a phone shows about 200 tiles: skip the rest instead of animating them off-screen */
+@media (max-width: 500px) {
+  .tile:nth-child(n+221) { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .tile { animation: none; opacity: .4; }
   .mosaic[data-leaving] .tile { animation: none; }

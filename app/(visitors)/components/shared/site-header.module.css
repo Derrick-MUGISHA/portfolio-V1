@@ -29,11 +29,24 @@
 .bar :is(a, button) { pointer-events: auto; }
 .bar :is(a, button):focus-visible { outline: 2px solid #faf9f5; outline-offset: 3px; }
 
-.mark { font-size: 2rem; line-height: 1; color: #faf9f5; }
-.status { display: flex; align-items: center; gap: .6em; font-size: .78rem; letter-spacing: .08em; }
-.status time { color: #98d8ff; margin-left: .3em; font-variant-numeric: tabular-nums; }
-.sep { opacity: .35; }
-.dot { width: .55rem; height: .55rem; border-radius: 50%; background: #5dffb3; }
+.mark { font-size: 2rem; line-height: 1; color: #faf9f5; perspective: 400px; }
+/* DM on the front, the photo on the back; hovering spins it round */
+.flip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 1.15em;
+  transform-style: preserve-3d;
+  transition: transform .7s cubic-bezier(.22, 1, .36, 1);
+}
+.front, .back { grid-area: 1 / 1; backface-visibility: hidden; }
+.back { display: grid; place-items: center; transform: rotateY(180deg); }
+.back img { width: 1.35em; height: 1.35em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #faf9f5; }
+.mark:is(:hover, :focus-visible) .flip { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .flip { transition-duration: .01s; }
+}
 
 .nav {
   display: flex;
@@ -54,6 +67,7 @@
   transition: background-color .3s ease, color .2s ease;
 }
 .index { font-size: .7em; opacity: .6; }
+.label { line-height: 1; }
 .link:is(:hover, :focus-visible, [aria-current='page']) { background: var(--c); color: #111322; outline: none; }
 
 .talk {
@@ -68,12 +82,73 @@
 .arrow { display: inline-block; transition: transform .35s cubic-bezier(.22, 1, .36, 1); }
 .talk:is(:hover, :focus-visible) .arrow { transform: translateX(4px); }
 
-@media (max-width: 1000px) {
-  .status { display: none; }
-}
+/* ── Phone dock (bottom) ─────────────────────────────── */
+.dock { display: none; }
+
 @media (max-width: 650px) {
-  .bar { padding: 1rem; gap: .7rem 1rem; flex-wrap: wrap; }
-  .nav { order: 3; width: 100%; justify-content: space-between; margin-left: 0; }
-  .link { padding: .45em .5em; font-size: .7rem; letter-spacing: 0; }
+  /* top: the mark on the left, "Let's talk" on the right; the links move to the dock */
+  .bar { padding: 1rem; }
+  .bar > .nav { display: none; }
   .talk { margin-left: auto; padding: .6em 1em; font-size: .8rem; }
+
+  .dock {
+    position: fixed;
+    left: 50%;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + .9rem);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    padding: .3rem;
+    border: 1px solid #ffffff26;
+    border-radius: 999px;
+    background: #0c0c0fd9;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px #0008;
+    translate: -50% 0;
+    font-family: var(--font-art), sans-serif;
+    color: #faf9f5;
+  }
+  .dockItem {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .4rem;
+    height: 2.75rem;            /* 44px tap target */
+    min-width: 2.75rem;
+    max-width: 8rem;
+    padding: 0 .7rem;
+    overflow: hidden;
+    border-radius: 999px;
+    color: #faf9f5cc;
+    white-space: nowrap;
+    transition:
+      max-width .5s cubic-bezier(.22, 1, .36, 1),
+      min-width .5s cubic-bezier(.22, 1, .36, 1),
+      padding .5s cubic-bezier(.22, 1, .36, 1),
+      opacity .3s ease,
+      background-color .3s ease,
+      color .3s ease;
+  }
+  .dockIcon { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
+  .dockLabel {
+    font-size: .78rem; font-weight: 700; letter-spacing: .02em;
+    max-width: 0; opacity: 0; overflow: hidden;
+    transition: max-width .5s cubic-bezier(.22, 1, .36, 1), opacity .3s ease;
+  }
+  /* where you are: filled in the page's colour, with its name */
+  .dockItem[aria-current='page'] { background: var(--c); color: #111322; }
+  .dockItem[aria-current='page'] .dockLabel { max-width: 6rem; opacity: 1; }
+  .dockItem:focus-visible { outline: 2px solid #faf9f5; outline-offset: 2px; }
+
+  /* scrolling: everything folds into the icon of the current page */
+  .dock[data-folded] .dockItem:not([aria-current='page']) {
+    max-width: 0; min-width: 0; padding: 0; margin: 0; opacity: 0; pointer-events: none;
+  }
+  .dock[data-folded] .dockItem[aria-current='page'] { padding: 0; min-width: 2.75rem; }
+  .dock[data-folded] .dockLabel { max-width: 0; opacity: 0; }
+}
+@media (max-width: 650px) and (prefers-reduced-motion: reduce) {
+  .dockItem, .dockLabel { transition-duration: .01s; }
 }

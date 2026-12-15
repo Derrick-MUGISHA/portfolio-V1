@@ -7,6 +7,7 @@ import type { GitHubData } from '@/types/github';
 import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
 import ContributionStory from '@/app/(visitors)/components/art/ContributionStory';
 import RepoGallery from '@/app/(visitors)/components/art/RepoGallery';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const USERNAME = 'Derrick-MUGISHA';
 
@@ -67,7 +68,7 @@ export default function GitHubSection({ data, loading }: GitHubSectionProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
             >
-              <Github className="h-4 w-4" /> View GitHub profile ↗
+              <Github className="h-4 w-4" /> View GitHub profile <Arrow />
             </a>
           </div>
 
