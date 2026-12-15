@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import type { CSSProperties } from 'react';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /** Each home chapter owns one colour (index → accent). */
 export const CHAPTER_COLORS: Record<string, string> = {
@@ -78,10 +79,10 @@ export function Annotation({ children, color, className = '', arrow = 'left', ro
       viewport={{ once: true }}
       transition={{ duration: 0.6, delay: 0.3 }}
     >
-      {arrow === 'left' && <span>←</span>}
+      {arrow === 'left' && <span><Arrow dir="left" /></span>}
       <span className="whitespace-nowrap">{children}</span>
-      {arrow === 'right' && <span>→</span>}
-      {arrow === 'down' && <span>↓</span>}
+      {arrow === 'right' && <span><Arrow dir="right" /></span>}
+      {arrow === 'down' && <span><Arrow dir="down" /></span>}
     </motion.span>
   );
 }

@@ -97,27 +97,22 @@ export function TerminalLoader({ onFinish }: { onFinish?: () => void }) {
   );
 }
 
+const loaderState: { firstPath?: string; done: boolean } = { done: false };
+
 export default function LoadingScreen() {
   const [visible, setVisible] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
-    // The home hero plays its own terminal build, so skip the full-screen intro there.
-    if (pathname === '/') return;
-    try {
-      setVisible(!localStorage.getItem('hasVisitedPortfolio'));
-    } catch {
-      setVisible(true);
-    }
+    // Only for the page the visitor loads (or refreshes); moving between pages
+    // never replays it. The home hero plays its own terminal build instead.
+    loaderState.firstPath ??= pathname;
+    setVisible(!loaderState.done && pathname === loaderState.firstPath && pathname !== '/');
   }, [pathname]);
 
   const finish = useCallback(() => {
+    loaderState.done = true;
     setVisible(false);
-    try {
-      localStorage.setItem('hasVisitedPortfolio', 'true');
-    } catch {
-      // The intro still finishes when browser storage is unavailable.
-    }
   }, []);
 
   return visible ? <TerminalLoader onFinish={finish} /> : null;

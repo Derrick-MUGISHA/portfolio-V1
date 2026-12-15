@@ -86,10 +86,16 @@ export class Stage {
   private loader = new THREE.TextureLoader();
   private disposed = false;
   private frame = 0;
-  private clock = new THREE.Clock();
+  private timer = new THREE.Timer();
   private width = window.innerWidth;
   private height = window.innerHeight;
-  private dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+  // The shaders run once per pixel, so pixel density is the main cost: phones and
+  // tablets draw at up to 1.25x, desktops at up to 1.5x (still crisp, far fewer pixels).
+  private touch = !window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  private dpr = Math.min(window.devicePixelRatio || 1, this.touch ? 1.25 : 1.5);
+  // adaptive quality: if frames run slow, drop to 1x once
+  private slowFrames = 0;
+  private frameCount = 0;
   private reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   private finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   private cleanups: Array<() => void> = [];
@@ -128,9 +134,10 @@ export class Stage {
   private planeGeometry = new THREE.PlaneGeometry(1, 1, 24, 24);
 
   constructor(private container: HTMLElement, private options: StageOptions) {
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ antialias: !this.touch, alpha: false, powerPreference: 'high-performance' });
     this.renderer.autoClear = false;
     this.renderer.setPixelRatio(this.dpr);
+    this.timer.connect(document);
     this.renderer.setSize(this.width, this.height);
     this.renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
     container.appendChild(this.renderer.domElement);
@@ -460,6 +467,19 @@ export class Stage {
 
   /* ── frame ─────────────────────────────────────────────────────────── */
 
+  /** After the first second, if most frames are slower than ~40fps, render at 1x. */
+  private adapt(delta: number) {
+    if (this.dpr <= 1 || this.frameCount > 240) return;
+    this.frameCount++;
+    if (this.frameCount < 60) return; // skip start-up frames (textures, layout)
+    if (delta > 1 / 40) this.slowFrames++;
+    if (this.slowFrames > 45) {
+      this.dpr = 1;
+      this.renderer.setPixelRatio(1);
+      this.resize();
+    }
+  }
+
   private resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
@@ -482,8 +502,11 @@ export class Stage {
 
   private render() {
     const reduced = this.reduced.matches;
-    const delta = Math.min(this.clock.getDelta(), 0.05);
-    const time = reduced ? 0 : this.clock.elapsedTime;
+    this.timer.update();
+    const rawDelta = this.timer.getDelta();
+    const delta = Math.min(rawDelta, 0.05);
+    this.adapt(rawDelta);
+    const time = reduced ? 0 : this.timer.getElapsed();
 
     const scroll = window.scrollY;
     const raw = reduced ? 0 : scroll - this.lastScroll;
@@ -615,6 +638,7 @@ export class Stage {
     this.planeGeometry.dispose();
     this.bgMaterial.dispose();
     this.textures.forEach((promise) => promise.then((tex) => tex.dispose()).catch(() => undefined));
+    this.timer.dispose();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

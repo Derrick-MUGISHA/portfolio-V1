@@ -2,6 +2,7 @@
 
 import { useId } from 'react';
 import Link from 'next/link';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /**
  * Circular link: its label runs around a ring that spins slowly and speeds up
@@ -23,7 +24,7 @@ export default function SpinBadge({ href, label, className = '' }: { href: strin
           </textPath>
         </text>
       </svg>
-      <span aria-hidden className="spin-badge__core">↗</span>
+      <span aria-hidden className="spin-badge__core"><Arrow /></span>
     </Link>
   );
 }

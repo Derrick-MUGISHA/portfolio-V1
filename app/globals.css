@@ -1,6 +1,6 @@
 @import "tailwindcss";
 /* Tailwind 4 reads the existing JS config (theme, dark mode, tailwindcss-animate) */
-@config "../tailwind.config.ts";
+@config "../tailwind.config.mts";
 
 @font-face {
   font-family: Dynamix;

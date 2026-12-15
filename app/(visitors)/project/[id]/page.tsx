@@ -7,6 +7,7 @@ import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import TechIcon from '@/app/(visitors)/components/art/TechIcon';
 import { featuredProjects } from '@/lib/projects';
 import Rule from '@/app/(visitors)/components/art/Rule';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const LIME = '#b8f55a';
 
@@ -66,7 +67,7 @@ export default function ProjectPage({
                   }`}
                   style={i === 0 ? { background: LIME } : undefined}
                 >
-                  {l.label} <span aria-hidden>↗</span>
+                  {l.label} <span aria-hidden><Arrow /></span>
                 </a>
               ))}
             </div>
@@ -112,7 +113,7 @@ export default function ProjectPage({
             className="group mx-auto mt-24 block max-w-[1700px] px-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 md:px-8"
           >
             <div className="border-t border-border/70 pt-8">
-              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Next project →</p>
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Next project <Arrow dir="right" /></p>
               <p className="mt-4 font-display text-[clamp(2rem,5.6vw,5.6rem)] uppercase leading-[1.12] text-foreground transition-colors group-hover:text-[var(--next)]" style={{ '--next': LIME } as React.CSSProperties}>
                 {next.title}
               </p>

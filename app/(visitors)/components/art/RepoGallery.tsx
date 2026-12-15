@@ -9,6 +9,7 @@ import { ChevronLeft, ChevronRight, GitBranch, GitFork, Star, X } from 'lucide-r
 import type { Repository } from '@/types/github';
 import { tattoo, type Masterpiece } from '@/lib/masterpieces';
 import { setScrollLocked } from '@/lib/smooth-scroll';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /**
  * Repositories as a phone photo library: an edge-to-edge grid of square
@@ -140,7 +141,7 @@ export default function RepoGallery({ repos, username }: { repos: Repository[]; 
       <p className="mt-3 shrink-0 px-1 text-xs text-foreground/50">
         Covers are tattoo-flash renderings of public-domain master drawings. Tap a repository to read all of it.{' '}
         <a href={`https://github.com/${username}?tab=repositories`} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
-          Every repo on GitHub ↗
+          Every repo on GitHub <Arrow />
         </a>
       </p>
 
@@ -251,7 +252,7 @@ export default function RepoGallery({ repos, username }: { repos: Repository[]; 
                   rel="noopener noreferrer"
                   className="mt-6 inline-flex items-center justify-center rounded-full bg-[#0a84ff] px-5 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#3d9cff]"
                 >
-                  Open on GitHub ↗
+                  Open on GitHub <Arrow />
                 </a>
 
                 <p className="mt-auto pt-6 text-xs leading-relaxed text-white/45">

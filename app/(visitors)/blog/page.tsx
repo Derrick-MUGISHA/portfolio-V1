@@ -10,6 +10,7 @@ import { useScrollProgress } from '@/hooks/use-scroll-progress';
 import PageHead from '@/app/(visitors)/components/art/PageHead';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { blogPosts } from './data';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 export default function BlogPage() {
   const [searchQuery, setSearchQuery] = useState('');
@@ -155,7 +156,7 @@ export default function BlogPage() {
                     </h2>
                     <p className="mt-4 max-w-xl font-art text-lg leading-relaxed text-foreground/75">{featured.excerpt}</p>
                     <span className="mt-6 inline-flex items-center gap-2 font-art text-sm font-bold uppercase tracking-[0.12em] text-foreground">
-                      Read the article <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                      Read the article <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1"><Arrow dir="right" /></span>
                     </span>
                   </div>
                 </Link>
@@ -192,7 +193,7 @@ export default function BlogPage() {
                           <span>{post.category}</span>
                           <span className="flex items-center gap-2">
                             {post.readTime}
-                            <span aria-hidden className="inline-block text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-1">→</span>
+                            <span aria-hidden className="inline-block text-[var(--accent)] transition-transform duration-300 group-hover:translate-x-1"><Arrow dir="right" /></span>
                           </span>
                         </div>
                       </Link>
@@ -244,7 +245,7 @@ export default function BlogPage() {
                   Full-stack developer writing about web development, design patterns and what I learn shipping real products.
                 </p>
                 <Link href="/about" className="mt-3 inline-block font-art text-sm font-bold text-foreground underline-offset-4 hover:underline">
-                  More about me →
+                  More about me <Arrow dir="right" />
                 </Link>
               </div>
             </div>

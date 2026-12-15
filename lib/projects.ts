@@ -111,7 +111,7 @@ export const featuredProjects = [
     description:
       'A Quiz guidance and Taking and mastering the programming language',
     image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1756327948/ChatGPT_Image_Aug_27_2025_10_18_31_PM_xrbmge.png',
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1756327948/ChatGPT_Image_Aug_27_2025_10_18_31_PM_xrbmge.png',
     technologies: [
       'React',
       'Javascript',
@@ -133,7 +133,7 @@ export const featuredProjects = [
     title: 'Vidari Pay',
     description: 'A payment and purchase , send money across the globe',
     image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1756382599/banner-home_jusmdw.png',
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1756382599/banner-home_jusmdw.png',
     technologies: [
       'React',
       'Javascript',
@@ -154,7 +154,7 @@ export const featuredProjects = [
     description:
       'A website for Igire Rwanda Organization, a non-profit organization dedicated to empowering communities through education, health, and social initiatives.',
     image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533406/Screenshot_From_2026-07-20_09-35-54_v2zuks.png',
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1784533406/Screenshot_From_2026-07-20_09-35-54_v2zuks.png',
     technologies: [
       'React',
       'Javascript',
@@ -176,7 +176,7 @@ export const featuredProjects = [
     description:
       'A website for Igire Rwanda Organization, a non-profit organization dedicated to empowering communities through education, health, and social initiatives.',
     image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533405/Screenshot_From_2026-07-20_09-41-16_jqpikk.png',
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1784533405/Screenshot_From_2026-07-20_09-41-16_jqpikk.png',
     technologies: [
       'React',
       'Javascript',
@@ -198,7 +198,7 @@ export const featuredProjects = [
     description:
       'A website for Igire Rwanda Organization, a non-profit organization dedicated to empowering communities through education, health, and social initiatives.',
     image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784533405/Screenshot_From_2026-07-20_09-41-36_n2mcw9.png',
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1784533405/Screenshot_From_2026-07-20_09-41-36_n2mcw9.png',
     technologies: [
       'React',
       'Javascript',
@@ -220,7 +220,7 @@ export const featuredProjects = [
     description:
       'A platform for students to practice quizzes and improve their knowledge in various subjects.',
     image:
-      'https://res.cloudinary.com/dvl1iht4u/image/upload/v1784636018/Screenshot_From_2026-07-21_14-02-50_q5ivl5.png',
+      'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1784636018/Screenshot_From_2026-07-21_14-02-50_q5ivl5.png',
     technologies: [
       'React',
       'Javascript',

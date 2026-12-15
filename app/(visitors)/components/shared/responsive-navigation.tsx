@@ -9,6 +9,7 @@ import { SiGithub as Github, SiX as Twitter } from 'react-icons/si';
 import { FaLinkedinIn as Linkedin } from 'react-icons/fa6';
 import Image from 'next/image';
 import { setScrollLocked } from '@/lib/smooth-scroll';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const navItems = [
   { name: 'Home', path: '/', color: '#f4f1ea' },
@@ -246,7 +247,7 @@ export default function ResponsiveNavigation() {
                 style={{ background: accent }}
               >
                 Let&apos;s talk
-                <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+                <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5"><Arrow dir="right" /></span>
               </button>
             </motion.div>
           </div>
@@ -437,7 +438,7 @@ export default function ResponsiveNavigation() {
                   className="flex-1 rounded-full py-3.5 text-center font-art text-sm font-bold uppercase tracking-[0.08em] text-[#111322]"
                   style={{ background: accent }}
                 >
-                  Let&apos;s talk →
+                  Let&apos;s talk <Arrow dir="right" />
                 </Link>
                 <Link
                   href="/contact"

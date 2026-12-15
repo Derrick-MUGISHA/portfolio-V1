@@ -13,6 +13,7 @@ import {
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { blogPosts, getPostById, type ContentBlock } from '../data';
 import Rule from '@/app/(visitors)/components/art/Rule';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const author = {
   name: 'DERRICK MUGISHA',
@@ -242,7 +243,7 @@ export default function BlogPostPage({
             <div className="mb-8 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.24em]">
               <span style={{ color: VIOLET }}>Keep reading</span>
               <Rule color={VIOLET} />
-              <Link href="/blog" className="text-muted-foreground hover:text-foreground">All articles →</Link>
+              <Link href="/blog" className="text-muted-foreground hover:text-foreground">All articles <Arrow dir="right" /></Link>
             </div>
             <div className="grid gap-8 md:grid-cols-2">
               {relatedPosts.map((related) => (

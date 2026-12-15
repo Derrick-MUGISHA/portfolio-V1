@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, useReducedMotion } from 'framer-motion';
 import { gsap } from 'gsap';
@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { timelineEvents } from '@/app/(visitors)/components/timeline';
 import { Annotation } from './Doodle';
 import TechIcon from './TechIcon';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /**
  * Chapter 04 — the journey told as a git history. Each role/milestone is a
@@ -98,32 +99,7 @@ function GitJourneyVertical() {
   const root = useRef<HTMLOListElement>(null);
   const reduce = useReducedMotion();
 
-  // Draw the graph with the scroll: each row's lines grow as the row passes.
-  useEffect(() => {
-    const list = root.current;
-    if (!list) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const media = gsap.matchMedia();
-    media.add('(prefers-reduced-motion: no-preference)', () => {
-      list.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
-        const draw = gsap.timeline({ scrollTrigger: { trigger: row, start: 'top 80%', end: 'bottom 55%', scrub: 0.4 } });
-        row.querySelectorAll<SVGPathElement>('[data-graph]').forEach((path) => {
-          const length = path.getTotalLength();
-          draw.fromTo(path, { strokeDasharray: length, strokeDashoffset: length }, { strokeDashoffset: 0, ease: 'none', duration: 0.15 }, 0);
-        });
-        const lines = row.querySelectorAll('[data-graph-line]');
-        if (lines.length) draw.fromTo(lines, { scaleY: 0 }, { scaleY: 1, ease: 'none', duration: 0.85 }, 0.15);
-        const dot = row.querySelector('[data-commit]');
-        if (dot) gsap.from(dot, {
-          scale: 0,
-          duration: 0.6,
-          ease: 'back.out(3)',
-          scrollTrigger: { trigger: row, start: 'top 75%', toggleActions: 'play none none reverse' },
-        });
-      });
-    });
-    return () => media.revert();
-  }, []);
+  // shown only with reduced motion on, so the graph is drawn complete
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -209,7 +185,7 @@ function GitJourneyVertical() {
               href="/contact"
               className="art-link mt-3 inline-block font-display uppercase text-[clamp(1.6rem,3.5vw,3rem)] leading-none text-foreground"
             >
-              Write it with me <span className="arrow">↗</span>
+              Write it with me <span className="arrow"><Arrow /></span>
             </Link>
           </div>
         </li>
@@ -218,18 +194,46 @@ function GitJourneyVertical() {
   );
 }
 
-/* ── Desktop: pinned, scrolls right → left ────────────────────────────────── */
+/* ── Pinned, scrolls right <- left, on every screen ───────────────────────── */
 
-const CARD_W = 480; // px — fixed so the graph can be laid out in pixels
-const GAP = 200;
-const PAD = 640; // track padding left: the history enters from the right
 const MAIN_Y = 96; // lane strip: main lane y
 const SIDE_Y = 34; // branch lane y
 const STRIP_H = 130;
-const END_W = 520; // closing "next chapter" panel
 
-function HorizontalGraph({ n, width }: { n: number; width: number }) {
-  const x = (i: number) => PAD + i * (CARD_W + GAP) + 10;
+type Dims = { card: number; gap: number; pad: number; end: number };
+/** Pixel layout for a screen width: desktop keeps 480px cards, a phone gets ~80vw ones. */
+function dimsFor(vw: number): Dims {
+  return {
+    card: Math.min(480, Math.round(vw * 0.8)),
+    gap: Math.round(Math.min(200, Math.max(72, vw * 0.14))),
+    pad: Math.round(Math.min(640, vw * 0.5)), // the history enters from the right
+    end: Math.min(520, Math.round(vw * 0.85)), // closing "next chapter" panel
+  };
+}
+
+function useDims() {
+  const [dims, setDims] = useState(() => dimsFor(typeof window === 'undefined' ? 1440 : window.innerWidth));
+  useEffect(() => {
+    let width = window.innerWidth;
+    let timer = 0;
+    // phones resize the height as the address bar moves: only a new width re-lays the graph
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (window.innerWidth === width) return;
+        width = window.innerWidth;
+        setDims(dimsFor(width));
+      }, 200);
+    };
+    window.addEventListener('resize', onResize);
+    return () => { window.removeEventListener('resize', onResize); window.clearTimeout(timer); };
+  }, []);
+  return dims;
+}
+
+function HorizontalGraph({ n, width, dims }: { n: number; width: number; dims: Dims }) {
+  const x = (i: number) => dims.pad + i * (dims.card + dims.gap) + 10;
+  const k = dims.gap / 200; // branch curves live in the gap, so they scale with it
   const laneY = (l: Lane) => (l === 0 ? MAIN_Y : SIDE_Y);
   // pair every fork with the following merge of the same lane
   const branches: { lane: Lane; from: number; to: number }[] = [];
@@ -249,7 +253,7 @@ function HorizontalGraph({ n, width }: { n: number; width: number }) {
       {branches.map((b) => {
         const fx = x(b.from);
         const mx = x(b.to);
-        const d = `M${fx - 170} ${MAIN_Y} C ${fx - 100} ${MAIN_Y}, ${fx - 110} ${SIDE_Y}, ${fx - 40} ${SIDE_Y} L${mx - 170} ${SIDE_Y} C ${mx - 100} ${SIDE_Y}, ${mx - 110} ${MAIN_Y}, ${mx - 30} ${MAIN_Y}`;
+        const d = `M${fx - 170 * k} ${MAIN_Y} C ${fx - 100 * k} ${MAIN_Y}, ${fx - 110 * k} ${SIDE_Y}, ${fx - 40 * k} ${SIDE_Y} L${mx - 170 * k} ${SIDE_Y} C ${mx - 100 * k} ${SIDE_Y}, ${mx - 110 * k} ${MAIN_Y}, ${mx - 30 * k} ${MAIN_Y}`;
         return <path key={b.from} data-branch d={d} stroke={LANES[b.lane].color} strokeWidth={4} fill="none" strokeLinecap="round" />;
       })}
       {STORY.slice(0, n).map((step, i) => (
@@ -269,7 +273,8 @@ function GitJourneyHorizontal() {
   const year = useRef<HTMLSpanElement>(null);
   const commit = useRef<HTMLSpanElement>(null);
   const n = Math.min(timelineEvents.length, STORY.length);
-  const width = PAD + n * CARD_W + (n - 1) * GAP + GAP + END_W + PAD;
+  const dims = useDims();
+  const width = dims.pad + n * dims.card + (n - 1) * dims.gap + dims.gap + dims.end + dims.pad;
 
   useEffect(() => {
     const root = section.current;
@@ -278,7 +283,7 @@ function GitJourneyHorizontal() {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
 
-    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+    media.add('(prefers-reduced-motion: no-preference)', () => {
       const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
 
       // Every lane is "inked" up to a pen that sits at 70% of the screen width,
@@ -349,13 +354,13 @@ function GitJourneyHorizontal() {
     });
 
     return () => media.revert();
-  }, []);
+  }, [dims]);
 
   return (
-    <div ref={section} className="relative flex h-screen flex-col justify-center overflow-hidden">
+    <div ref={section} className="relative flex h-svh flex-col justify-center overflow-hidden">
       {/* HUD: stays put while the history slides past */}
-      <div className="pointer-events-none absolute inset-x-0 top-[12vh] z-10 flex items-end justify-between px-[6vw]">
-        <p className="font-mono text-sm text-foreground/70">
+      <div className="pointer-events-none absolute inset-x-0 top-[10vh] z-10 flex items-end justify-between gap-4 px-[6vw] md:top-[12vh]">
+        <p className="min-w-0 font-mono text-xs text-foreground/70 md:text-sm">
           <span style={{ color: LANES[0].color }}>~/derrick</span> $ git log --graph --story
           <span ref={commit} className="mt-1 block text-[#ffd84d]">{hash(timelineEvents[0].title + timelineEvents[0].company + 0)} · {STORY[0].message}</span>
         </p>
@@ -365,14 +370,14 @@ function GitJourneyHorizontal() {
       </div>
 
       <div ref={track} className="relative mt-[10vh] will-change-transform" style={{ width }}>
-        <HorizontalGraph n={n} width={width} />
-        <ol className="relative flex items-start" style={{ paddingLeft: PAD, gap: GAP, paddingTop: STRIP_H + 18 }}>
+        <HorizontalGraph n={n} width={width} dims={dims} />
+        <ol className="relative flex items-start" style={{ paddingLeft: dims.pad, gap: dims.gap, paddingTop: STRIP_H + 18 }}>
           {timelineEvents.slice(0, n).map((event, i) => {
             const step = STORY[i];
             const lane = LANES[step.lane];
             const last = i === n - 1;
             return (
-              <li key={`${event.title}-${i}`} data-hcard className="shrink-0" style={{ width: CARD_W }}>
+              <li key={`${event.title}-${i}`} data-hcard className="shrink-0" style={{ width: dims.card }}>
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[13px]">
                   <span className="text-[#ffd84d]">{hash(event.title + event.company + i)}</span>
                   {last && (
@@ -386,10 +391,10 @@ function GitJourneyHorizontal() {
                   <span className="text-foreground/60">{event.year}</span>
                 </p>
                 <p className="mt-2 font-mono text-[14px] text-foreground/85">{step.message}</p>
-                <h3 className="mt-3 font-art text-[1.75rem] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
+                <h3 className="mt-3 font-art text-[clamp(1.3rem,5vw,1.75rem)] font-extrabold leading-tight tracking-[-0.02em] text-foreground">
                   {event.title} <span style={{ color: lane.color }}>@ {event.company}</span>
                 </h3>
-                <p className="mt-3 font-art text-base font-medium leading-relaxed text-foreground/75">{event.description}</p>
+                <p className="mt-3 font-art text-sm font-medium leading-relaxed text-foreground/75 md:text-base">{event.description}</p>
                 <ul className="mt-4 flex flex-wrap gap-2 font-mono text-xs">
                   {event.technologies.map((tech) => (
                     <li key={tech} className="inline-flex items-center gap-1.5 rounded-md border border-foreground/15 bg-foreground/[0.04] py-1 pl-1.5 pr-2.5 text-foreground/85">
@@ -405,10 +410,10 @@ function GitJourneyHorizontal() {
               </li>
             );
           })}
-          <li className="shrink-0 self-center" style={{ width: END_W }}>
+          <li className="shrink-0 self-center" style={{ width: dims.end }}>
             <p className="font-mono text-sm text-foreground/60">$ git commit -m &quot;next chapter&quot;</p>
             <Link href="/contact" className="art-link mt-3 inline-block font-display uppercase text-[clamp(2rem,4vw,3.6rem)] leading-none text-foreground">
-              Write it with me <span className="arrow">↗</span>
+              Write it with me <span className="arrow"><Arrow /></span>
             </Link>
           </li>
         </ol>
@@ -417,14 +422,14 @@ function GitJourneyHorizontal() {
   );
 }
 
-/** Desktop gets the pinned horizontal history; phones / reduced motion read it vertically. */
+/** Every screen gets the pinned horizontal history; reduced motion reads it vertically. */
 export default function GitJourney() {
   return (
     <>
-      <div className="hidden md:motion-safe:block">
+      <div className="hidden motion-safe:block">
         <GitJourneyHorizontal />
       </div>
-      <div className="container mx-auto max-w-5xl px-4 md:motion-safe:hidden">
+      <div className="container mx-auto max-w-5xl px-4 motion-safe:hidden">
         <GitJourneyVertical />
       </div>
     </>

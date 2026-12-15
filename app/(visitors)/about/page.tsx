@@ -11,6 +11,7 @@ import TechIcon from '@/app/(visitors)/components/art/TechIcon';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { STUDIES } from '@/lib/masterpieces';
 import Rule from '@/app/(visitors)/components/art/Rule';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const storyImages = [
   {
@@ -20,29 +21,29 @@ const storyImages = [
       'Deep in the zone, debugging a particularly tricky recursive function.',
   },
   {
-    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750875742/IMG_20250622_160124_375_vgbjus.jpg',
+    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1750875742/IMG_20250622_160124_375_vgbjus.jpg',
     alt: 'Speaking at the VidariPay conference',
     caption: 'Sharing my insights on my work at VidariPay, 2025.',
   },
   {
-    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750875741/Snapchat-1742999027_kri1xv.jpg',
+    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1750875741/Snapchat-1742999027_kri1xv.jpg',
     alt: 'My working space',
     caption:
       'My workspace where the magic happens, coffee, code, and creativity.',
   },
   {
-    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750876131/Snapchat-272213231_i0ghvp.jpg',
+    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1750876131/Snapchat-272213231_i0ghvp.jpg',
     alt: 'Kigali corner',
     caption: 'Where ideas come to life, coding in the heart of Kigali.',
   },
   {
-    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750876541/Snapchat-1388004638_grkyes.jpg',
+    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1750876541/Snapchat-1388004638_grkyes.jpg',
     alt: 'VidariPay team',
     caption:
       'Proud to be part of VidariPay, revolutionizing digital payments in Africa.',
   },
   {
-    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1751402101/IMG_2194.JPEG_fouw7g.jpg',
+    src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1751402101/IMG_2194.JPEG_fouw7g.jpg',
     alt: 'Conference speech',
     caption: 'On stage, my speech at the VidariPay conference.',
   },
@@ -205,7 +206,7 @@ function Opening() {
 
         <motion.div style={{ clipPath: clip }} className="absolute inset-0">
           <motion.img
-            src="https://res.cloudinary.com/dvl1iht4u/image/upload/v1750875742/IMG_20250622_160124_375_vgbjus.jpg"
+            src="https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1750875742/IMG_20250622_160124_375_vgbjus.jpg"
             alt="Derrick Mugisha speaking at the VidariPay conference"
             style={{ scale: photoScale }}
             className="h-full w-full object-cover grayscale"
@@ -460,7 +461,7 @@ export default function AboutPage() {
               className="mt-10 inline-flex items-center gap-3 rounded-full px-7 py-4 font-art text-sm font-bold uppercase tracking-[0.12em] text-[#111322] transition-transform duration-300 hover:-rotate-1"
               style={{ background: ORANGE }}
             >
-              Start a project <span aria-hidden>→</span>
+              Start a project <span aria-hidden><Arrow dir="right" /></span>
             </Link>
             <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
               Behind: {adam.title}, after {adam.artist}

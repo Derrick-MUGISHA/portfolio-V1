@@ -25,6 +25,7 @@ import { CHAPTER_COLORS } from '@/app/(visitors)/components/art/Doodle';
 import { STUDIES } from '@/lib/masterpieces';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import Rule from '@/app/(visitors)/components/art/Rule';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 export default function ServicesPage() {
   const { toast } = useToast();
@@ -378,7 +379,7 @@ export default function ServicesPage() {
                       onClick={() => setFormData((prev) => ({ ...prev, service: service.title }))}
                       className="group mt-10 inline-flex items-center gap-3 font-art text-sm font-bold uppercase tracking-[0.14em] text-foreground"
                     >
-                      <span className="grid h-11 w-11 place-items-center rounded-full text-[#111322] transition-transform duration-300 group-hover:rotate-45" style={{ background: PINK }}>↗</span>
+                      <span className="grid h-11 w-11 place-items-center rounded-full text-[#111322] transition-transform duration-300 group-hover:rotate-45" style={{ background: PINK }}><Arrow /></span>
                       Brief me on {service.title.toLowerCase()}
                     </Link>
                   </div>
@@ -422,7 +423,7 @@ export default function ServicesPage() {
                   Rather talk?{' '}
                   <a href="https://wa.me/250793094202" target="_blank" rel="noopener noreferrer" className="font-bold text-foreground underline-offset-4 hover:underline">WhatsApp ↗</a>
                   {' · '}
-                  <a href="mailto:derrickmugisha169@gmail.com" className="font-bold text-foreground underline-offset-4 hover:underline">Email ↗</a>
+                  <a href="mailto:derrickmugisha169@gmail.com" className="font-bold text-foreground underline-offset-4 hover:underline">Email <Arrow /></a>
                 </p>
               </div>
             </div>

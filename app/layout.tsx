@@ -3,12 +3,9 @@ import { Caveat, Inter, Syne } from 'next/font/google';
 import '@/app/globals.css';
 import { ThemeProvider } from '@/app/(visitors)/components/theme-provider';
 import { QueryProvider } from '@/app/(visitors)/components/query-provider';
-import { ReduxProvider } from '@/app/(visitors)/components/redux-provider';
 import SiteHeader from '@/app/(visitors)/components/shared/site-header';
 import LoadingScreen from '@/app/(visitors)/components/loading-screen';
-import FloatingSettings from '@/app/(visitors)/components/floating-settings';
 import SmoothScroll from '@/app/(visitors)/components/art/SmoothScroll';
-import 'remixicon/fonts/remixicon.css';
 import Script from 'next/script';
 
 const inter = Inter({
@@ -140,22 +137,20 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.className} ${syne.variable} ${caveat.variable}`}>
-        <ReduxProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            themes={['light', 'dark']}
-          >
-            <QueryProvider>
-              <SmoothScroll />
-              <LoadingScreen />
-              <SiteHeader />
-              {children}
-              <FloatingSettings />
-            </QueryProvider>
-          </ThemeProvider>
-        </ReduxProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          forcedTheme="dark"
+          enableSystem={false}
+          themes={['dark']}
+        >
+          <QueryProvider>
+            <SmoothScroll />
+            <LoadingScreen />
+            <SiteHeader />
+            {children}
+          </QueryProvider>
+        </ThemeProvider>
 
         {/* Google Analytics - single instance */}
         <Script

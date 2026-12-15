@@ -58,7 +58,7 @@ portfolio-site/
 ├── types/                # TypeScript types
 ├── .env                  # Environment variables
 ├── package.json          # Project config and dependencies
-└── tailwind.config.ts    # Tailwind configuration
+└── tailwind.config.mts    # Tailwind configuration
 
 ```
 

@@ -4,6 +4,7 @@ import { FaLinkedinIn } from 'react-icons/fa6';
 import { SiGithub, SiGmail, SiWhatsapp, SiX } from 'react-icons/si';
 import type { IconType } from 'react-icons';
 import Rule from '@/app/(visitors)/components/art/Rule';
+import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /**
  * The footer is only the social part: one big row per real account. On hover a
@@ -56,7 +57,7 @@ export default function FooterSection() {
                   {handle}
                 </span>
                 <span aria-hidden className="relative text-2xl text-foreground/50 transition-all duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-[var(--ink)] md:text-3xl">
-                  ↗
+                  <Arrow />
                 </span>
               </a>
             </li>
