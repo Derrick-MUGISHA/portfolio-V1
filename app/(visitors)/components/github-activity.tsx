@@ -4,15 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { formatDistanceToNow } from 'date-fns';
-import {
-  Github,
-  Star,
-  GitFork,
-  Calendar,
-  Clock,
-  GitBranch,
-  ArrowUpRight,
-} from 'lucide-react';
+import { Star, GitFork, Calendar, Clock, GitBranch, ArrowUpRight } from 'lucide-react';
+import { SiGithub as Github } from 'react-icons/si';
 import {
   Card,
   CardContent,
@@ -28,6 +21,9 @@ import { useTheme } from 'next-themes';
 
 interface GitHubActivityProps {
   data: GitHubData | null;
+  /** Hide the calendar when the scroll story (ContributionStory) already shows the year. */
+  showCalendar?: boolean;
+  showRepos?: boolean;
 }
 
 // Monochrome card styling — black / dark gray / light gray only
@@ -38,7 +34,7 @@ const CARD_STYLE = {
   bar: 'from-foreground/30',
 };
 
-export default function GitHubActivity({ data }: GitHubActivityProps) {
+export default function GitHubActivity({ data, showCalendar = true, showRepos = true }: GitHubActivityProps) {
   const { theme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -152,6 +148,7 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
   return (
     <div className="space-y-12">
       {/* 1. Contributions Calendar First */}
+      {showCalendar && (
       <div>
         <div className="flex items-center gap-2 mb-6">
           <Calendar className="h-5 w-5 text-muted-foreground" />
@@ -191,6 +188,10 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
         </Card>
       </div>
 
+      )}
+
+      {showRepos && (
+      <>
       {/* 2. Top Repositories — full-width grid */}
       <div>
         <div className="flex items-center gap-2 mb-6">
@@ -244,7 +245,7 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
                       </CardDescription>
                     </CardHeader>
 
-                    <CardContent className="flex-grow pb-3">
+                    <CardContent className="grow pb-3">
                       <div className="flex flex-wrap gap-1.5">
                         {repo.topics.slice(0, 4).map((topic) => (
                           <Badge
@@ -302,6 +303,8 @@ export default function GitHubActivity({ data }: GitHubActivityProps) {
           })}
         </div>
       </div>
+      </>
+      )}
     </div>
   );
 }

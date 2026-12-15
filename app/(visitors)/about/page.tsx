@@ -1,18 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useScrollProgress } from '@/hooks/use-scroll-progress';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
-import { GraduationCap, Camera } from 'lucide-react';
-import { Button } from '@/app/(visitors)/components/ui/button';
-import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
-import { TextReveal } from '@/components/ui/text-reveal';
-import Text3DFlip from '@/components/ui/text-3d-flip';
-import { BentoCard, BentoGrid } from '@/components/ui/bento-grid';
+import { motion, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
 import { IconCloud } from '@/components/ui/icon-cloud';
-import TextType from '@/app/(visitors)/components/ui/TextType';
-import { DemoOne } from '@/app/(visitors)/components/Newbg';
+import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
+import TechIcon from '@/app/(visitors)/components/art/TechIcon';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
+import { STUDIES } from '@/lib/masterpieces';
+import Rule from '@/app/(visitors)/components/art/Rule';
 
 const storyImages = [
   {
@@ -30,12 +28,12 @@ const storyImages = [
     src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750875741/Snapchat-1742999027_kri1xv.jpg',
     alt: 'My working space',
     caption:
-      'My workspace where the magic happens — coffee, code, and creativity.',
+      'My workspace where the magic happens, coffee, code, and creativity.',
   },
   {
     src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750876131/Snapchat-272213231_i0ghvp.jpg',
     alt: 'Kigali corner',
-    caption: 'Where ideas come to life — coding in the heart of Kigali.',
+    caption: 'Where ideas come to life, coding in the heart of Kigali.',
   },
   {
     src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1750876541/Snapchat-1388004638_grkyes.jpg',
@@ -46,7 +44,7 @@ const storyImages = [
   {
     src: 'https://res.cloudinary.com/dvl1iht4u/image/upload/v1751402101/IMG_2194.JPEG_fouw7g.jpg',
     alt: 'Conference speech',
-    caption: 'On stage — my speech at the VidariPay conference.',
+    caption: 'On stage, my speech at the VidariPay conference.',
   },
 ];
 
@@ -66,7 +64,7 @@ const studies = [
     title: 'JavaScript Algorithms & Data Structures',
     place: 'freeCodeCamp',
     description:
-      'Going deeper than syntax — learning how to think in algorithms, structure data, and solve problems before writing a single line.',
+      'Going deeper than syntax, learning how to think in algorithms, structure data, and solve problems before writing a single line.',
     image:
       'https://i.postimg.cc/XJsZgNnw/www-freecodecamp-org-certification-MUGISHA-Derrick-javascript-algorithms-and-data-structures-v8.png',
   },
@@ -75,7 +73,7 @@ const studies = [
     title: 'Digital Skills Certificate',
     place: 'Rwanda Education Board',
     description:
-      'National recognition of digital competency — the foundation that opened the door to everything that followed.',
+      'National recognition of digital competency, the foundation that opened the door to everything that followed.',
     image: 'https://i.postimg.cc/sDhFYncX/0479290133-MD.png',
   },
   {
@@ -83,7 +81,7 @@ const studies = [
     title: 'Web Development Bootcamp',
     place: 'SheCanCode',
     description:
-      'Twelve intensive weeks of web development fundamentals — UI/UX design, HTML, CSS, JavaScript, and shipping real projects with a real team.',
+      'Twelve intensive weeks of web development fundamentals: UI/UX design, HTML, CSS, JavaScript, and shipping real projects with a real team.',
     image: 'https://i.postimg.cc/gkVp9S67/Derrick-MUGISHA.png',
   },
   {
@@ -91,7 +89,7 @@ const studies = [
     title: 'Full-Stack Development Intern',
     place: 'Codveda Technologies',
     description:
-      'Putting it all together in production: frontend and backend work across diverse projects — APIs, database performance, and robust, user-friendly solutions.',
+      'Putting it all together in production: frontend and backend work across diverse projects, APIs, database performance, and robust, user-friendly solutions.',
     image: 'https://i.postimg.cc/BncDhf9V/internship-offer-letter.png',
   },
 ];
@@ -136,39 +134,266 @@ const techs = [
   { name: 'Figma', slug: 'figma' },
 ];
 
-// A row of photo cards shown between story chapters
-function PhotoRow({ indices }: { indices: number[] }) {
+const ORANGE = '#ffa94d';
+const ease = [0.22, 1, 0.36, 1] as const;
+
+/** Scroll ranges must sit inside 0..1 and only go up (the browser rejects anything else). */
+const span = (...xs: number[]) => {
+  const out: number[] = [];
+  xs.forEach((x, i) => {
+    const v = Math.min(1, Math.max(0, x));
+    out.push(i === 0 ? v : Math.max(v, out[i - 1] + 0.0001));
+  });
+  return out;
+};
+
+const CHAPTERS = [
+  {
+    label: 'The beginning',
+    text: "My journey in tech began at 16, when I took apart my first computer, much to my parents' dismay. Putting it back together taught me the lesson that still drives me: nothing about technology is magic. It can all be understood, and it can all be built.",
+    photos: [0, 2, 3],
+  },
+  {
+    label: 'The craft',
+    text: 'Curiosity became a craft. Today I work across the entire stack: pixel-perfect frontends with React and Three.js, and backend systems in Node.js that stay reliable under real traffic. Every project sharpens the same goal: software that makes a difference.',
+    photos: [1, 5, 4],
+  },
+  {
+    label: 'Beyond the code',
+    text: "Away from the keyboard you'll find me hiking, experimenting in the kitchen, or lost in a good sci-fi novel. The best solutions rarely come from staring at the screen longer.",
+    photos: [3, 1, 2],
+  },
+];
+
+/* ── 1 · Opening: portrait grows out of a circle while the title splits ── */
+function Opening() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const scrollYProgress = useScrollProgress(ref, ['start start', 'end end']);
+  const p = scrollYProgress;
+  const clip = useTransform(p, [0, 0.6], ['circle(14% at 50% 52%)', 'circle(75% at 50% 52%)']);
+  const leftX = useTransform(p, [0, 0.55], ['0vw', '-60vw']);
+  const rightX = useTransform(p, [0, 0.55], ['0vw', '60vw']);
+  const artY = useTransform(p, [0, 1], ['10%', '-20%']);
+  const artO = useTransform(p, [0, 0.3, 0.7], [0.15, 0.45, 0]);
+  const captionO = useTransform(p, [0.6, 0.8], [0, 1]);
+  const photoScale = useTransform(p, [0, 1], [1.25, 1]);
+  const wanderer = STUDIES[8];
+
+  if (reduce) {
+    return (
+      <section className="mx-auto max-w-[1700px] px-4 pb-16 pt-32 md:px-8">
+        <h1 className="font-display text-[clamp(3rem,12vw,11rem)] uppercase leading-[1.08] text-foreground">
+          About <span style={{ color: ORANGE }}>me</span>
+        </h1>
+        <p className="mt-6 max-w-2xl font-art text-xl leading-snug text-foreground/80">
+          Full-stack developer and UI/UX designer in Kigali. I build products people can trust, from the interface down to the server.
+        </p>
+      </section>
+    );
+  }
+
   return (
-    <div className="container mx-auto px-4 my-8">
-      <div className="max-w-6xl mx-auto">
-        <BentoGrid className="grid-cols-1 md:grid-cols-3 auto-rows-[16rem]">
-          {indices.map((idx) => {
-            const img = storyImages[idx];
-            return (
-              <BentoCard
-                key={img.src}
-                name={img.alt}
-                className="col-span-1"
-                Icon={Camera}
-                description={img.caption}
-                href={img.src}
-                cta="View photo"
-                background={
-                  <div className="absolute inset-0">
-                    <img
-                      src={img.src}
-                      alt={img.alt}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                  </div>
-                }
-              />
-            );
-          })}
-        </BentoGrid>
+    <section ref={ref} className="relative h-[260svh]">
+      <h1 className="sr-only">About me</h1>
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <motion.div aria-hidden style={{ y: artY, opacity: artO }} className="absolute inset-0 flex items-center justify-center">
+          <div className="relative h-[90svh] w-[min(90vw,70svh)]">
+            <Image src={wanderer.src} alt="" fill sizes="70vh" priority className="object-contain" />
+          </div>
+        </motion.div>
+
+        <motion.div style={{ clipPath: clip }} className="absolute inset-0">
+          <motion.img
+            src="https://res.cloudinary.com/dvl1iht4u/image/upload/v1750875742/IMG_20250622_160124_375_vgbjus.jpg"
+            alt="Derrick Mugisha speaking at the VidariPay conference"
+            style={{ scale: photoScale }}
+            className="h-full w-full object-cover grayscale"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
+        </motion.div>
+
+        <div aria-hidden className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-[2vh] font-display uppercase leading-none text-[clamp(3.6rem,18.5vw,17rem)] md:flex-row md:gap-[3vw] md:text-[clamp(4rem,16vw,17rem)]">
+          <motion.span style={{ x: leftX }} className="text-foreground mix-blend-difference">About</motion.span>
+          <motion.span style={{ x: rightX, color: ORANGE }}>Me</motion.span>
+        </div>
+
+        <div className="absolute left-0 right-0 top-28 mx-auto flex max-w-[1700px] items-center gap-4 px-4 font-mono text-[11px] uppercase tracking-[0.24em] md:px-8">
+          <span style={{ color: ORANGE }}>My story</span>
+          <Rule color={ORANGE} />
+          <span className="rounded-full px-3 py-1 font-art text-sm font-semibold text-[#111322]" style={{ background: ORANGE }}>04</span>
+        </div>
+
+        <motion.div style={{ opacity: captionO }} className="absolute inset-x-0 bottom-0 mx-auto grid max-w-[1700px] gap-6 px-4 pb-12 md:grid-cols-12 md:px-8">
+          <p className="font-display text-[clamp(2rem,4.5vw,4.4rem)] uppercase leading-[1.12] text-white md:col-span-7">Derrick Mugisha</p>
+          <p className="font-art text-lg leading-snug text-white/85 md:col-span-5 md:self-end">
+            Full-stack developer and UI/UX designer in Kigali. I build products people can trust, from the interface down to the server.
+          </p>
+        </motion.div>
+
+        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Scroll · the story unfolds</p>
       </div>
+    </section>
+  );
+}
+
+/* ── 2 · The story: one pinned stage, chapters light up word by word ── */
+function Word({ progress, range, children }: { progress: MotionValue<number>; range: [number, number]; children: string }) {
+  const opacity = useTransform(progress, range, [0.14, 1]);
+  return (
+    <motion.span style={{ opacity }} className="mr-[0.28em] inline-block">
+      {children}
+    </motion.span>
+  );
+}
+
+function Chapter({ progress, index, total }: { progress: MotionValue<number>; index: number; total: number }) {
+  const ch = CHAPTERS[index];
+  const a = index / total;
+  const b = (index + 1) / total;
+  // strictly one chapter at a time: out over the last 4% of its slot, in over the first 4% of the next
+  const opacity = useTransform(progress, span(a, a + 0.04, b - 0.04, b), index === 0 ? [1, 1, 1, 0] : index === total - 1 ? [0, 1, 1, 1] : [0, 1, 1, 0]);
+  const y = useTransform(progress, span(a, a + 0.04, b - 0.04, b), index === 0 ? ['0%', '0%', '0%', '-6%'] : ['8%', '0%', '0%', index === total - 1 ? '0%' : '-6%']);
+  const words = ch.text.split(' ');
+  const start = a + 0.04;
+  const reach = (b - a) * 0.75;
+  return (
+    <motion.div style={{ opacity, y }} className="absolute inset-0 grid items-center gap-10 lg:grid-cols-12">
+      <div className="lg:col-span-7">
+        <p className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.24em]">
+          <span style={{ color: ORANGE }}>Chapter {String(index + 1).padStart(2, '0')}</span>
+          <Rule color={ORANGE} className="max-w-[7rem]" />
+          <span className="text-muted-foreground">{ch.label}</span>
+        </p>
+        <p className="mt-8 font-art text-[clamp(1.5rem,2.8vw,2.7rem)] font-semibold leading-[1.3] text-foreground">
+          {words.map((w, i) => (
+            <Word key={i} progress={progress} range={span(start + (i / words.length) * reach, start + ((i + 1) / words.length) * reach) as [number, number]}>
+              {w}
+            </Word>
+          ))}
+        </p>
+      </div>
+      <div className="relative hidden h-[60svh] lg:col-span-5 lg:block">
+        {ch.photos.map((pi, k) => (
+          <Photo key={pi} progress={progress} at={a + (k / 3) * (b - a) * 0.7} k={k} src={storyImages[pi].src} alt={storyImages[pi].alt} />
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+function Photo({ progress, at, k, src, alt }: { progress: MotionValue<number>; at: number; k: number; src: string; alt: string }) {
+  const rot = [-8, 5, -2][k];
+  const x = useTransform(progress, span(at - 0.03, at + 0.03), [`${(k - 1) * 30 + 40}%`, `${(k - 1) * 14}%`]);
+  const r = useTransform(progress, span(at - 0.03, at + 0.03), [rot * 3, rot]);
+  const o = useTransform(progress, span(at - 0.03, at + 0.01), [0, 1]);
+  return (
+    <motion.figure style={{ x, rotate: r, opacity: o, top: `${k * 12}%` }} className="absolute left-[12%] w-[62%] bg-[#efe7d6] p-2 pb-8 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]">
+      <img src={src} alt={alt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+      <figcaption className="absolute bottom-2 left-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#3a352c]">{alt}</figcaption>
+    </motion.figure>
+  );
+}
+
+function Story() {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const scrollYProgress = useScrollProgress(ref, ['start start', 'end end']);
+
+  if (reduce) {
+    return (
+      <section className="mx-auto max-w-4xl space-y-16 px-4 py-24 md:px-8">
+        {CHAPTERS.map((ch, i) => (
+          <div key={ch.label}>
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: ORANGE }}>Chapter {String(i + 1).padStart(2, '0')} · {ch.label}</p>
+            <p className="mt-6 font-art text-2xl font-semibold leading-snug text-foreground">{ch.text}</p>
+          </div>
+        ))}
+      </section>
+    );
+  }
+
+  return (
+    <section ref={ref} aria-label="My story" className="relative h-[420svh]">
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden">
+        <div className="relative mx-auto h-[70svh] w-full max-w-[1700px] px-4 md:px-8">
+          {CHAPTERS.map((_, i) => (
+            <Chapter key={i} progress={scrollYProgress} index={i} total={CHAPTERS.length} />
+          ))}
+        </div>
+        <div className="mx-auto mt-6 flex w-full max-w-[1700px] items-center gap-4 px-4 font-mono text-[10px] uppercase tracking-[0.24em] text-muted-foreground md:px-8">
+          <span>01</span>
+          <Rule color={ORANGE} progress={scrollYProgress} />
+          <span>03</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ── 3 · Studies: a pinned timeline that moves sideways ── */
+function Timeline() {
+  const ref = useRef<HTMLElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [dist, setDist] = useState(0);
+  const reduce = useReducedMotion();
+  const scrollYProgress = useScrollProgress(ref, ['start start', 'end end']);
+  const x = useTransform(scrollYProgress, [0, 1], [0, -dist]);
+
+  useLayoutEffect(() => {
+    const measure = () => {
+      if (track.current) setDist(Math.max(0, track.current.scrollWidth - window.innerWidth));
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  const cards = studies.map((study, index) => (
+    <article key={`${study.year}-${study.title}`} className="flex w-[min(82vw,440px)] shrink-0 flex-col">
+      <span className="font-display text-[clamp(4rem,8vw,7rem)] leading-[1.1]" style={{ WebkitTextStroke: `2px ${ORANGE}`, color: 'transparent' }}>
+        {study.year}
+      </span>
+      <div className={`mt-4 bg-[#efe7d6] p-2 pb-3 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] ${index % 2 ? 'rotate-[1.5deg]' : '-rotate-[1.5deg]'}`}>
+        <div className="relative aspect-[16/10] overflow-hidden bg-white">
+          <img src={study.image} alt={study.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
+        </div>
+      </div>
+      <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: ORANGE }}>
+        {String(index + 1).padStart(2, '0')} · {study.place}
+      </p>
+      <h3 className="mt-2 font-display text-[clamp(1.3rem,2vw,1.9rem)] uppercase leading-[1.22] text-foreground">{study.title}</h3>
+      <p className="mt-2 font-art text-base leading-relaxed text-foreground/70">{study.description}</p>
+    </article>
+  ));
+
+  const heading = (
+    <div className="flex w-[min(82vw,420px)] shrink-0 flex-col justify-center">
+      <p className="font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: ORANGE }}>Studies</p>
+      <h2 className="mt-4 font-display text-[clamp(2.6rem,5vw,5rem)] uppercase leading-[1.12] text-foreground">Points in time</h2>
+      <p className="mt-4 font-art text-lg leading-snug text-foreground/70">Every skill has a date it was earned. Keep scrolling: the years move past.</p>
     </div>
+  );
+
+  if (reduce) {
+    return (
+      <section className="mx-auto max-w-[1700px] px-4 py-24 md:px-8">
+        {heading}
+        <div className="mt-12 grid gap-12 md:grid-cols-2 xl:grid-cols-3">{cards}</div>
+      </section>
+    );
+  }
+
+  return (
+    <section ref={ref} style={{ height: `calc(100svh + ${dist}px)` }} className="relative">
+      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
+        <motion.div ref={track} style={{ x }} className="flex items-start gap-16 px-4 md:gap-24 md:px-8">
+          {heading}
+          {cards}
+          <div className="w-[10vw] shrink-0" />
+        </motion.div>
+      </div>
+    </section>
   );
 }
 
@@ -178,256 +403,70 @@ export default function AboutPage() {
   useEffect(() => {
     setFunFact(funFacts[Math.floor(Math.random() * funFacts.length)]);
   }, []);
+  const adam = STUDIES[5];
 
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
-        <DemoOne />
-      </div>
+      <main>
+        <Opening />
+        <Story />
+        <Timeline />
 
-      <main className="pt-28 pb-12">
-        {/* ── Opening ── */}
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-4xl mx-auto text-center mb-8"
-          >
-            <Text3DFlip
-              as="h1"
-              className="justify-center text-4xl md:text-6xl font-black text-white mb-6"
-              flipTextClassName="text-white/40"
-            >
-              My Story
-            </Text3DFlip>
-            <div className="text-lg md:text-2xl font-mono text-white font-semibold min-h-[4rem] flex items-center justify-center">
-              <TextType
-                text={[
-                  'const developer = { name: "DERRICK MUGISHA" }',
-                  'developer.passion = "Building amazing digital experiences"',
-                  'developer.caffeineLevel = Infinity',
-                ]}
-                typingSpeed={45}
-                loop
-              />
+        {/* ── Toolbox ── */}
+        <section className="mx-auto max-w-[1700px] px-4 py-24 md:px-8 md:py-32">
+          <ChapterHeading index="04" eyebrow="Toolbox" title="Tools of the trade" description="Languages, frameworks and tools I ship with. Drag the sphere to turn it." />
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="relative flex items-center justify-center overflow-hidden lg:col-span-6">
+              <IconCloud images={techs.map((t) => `https://cdn.simpleicons.org/${t.slug}/ffffff`)} />
             </div>
-            <motion.p
-              animate={{ y: [0, 8, 0] }}
-              transition={{
-                duration: 1.8,
-                repeat: Infinity,
-                ease: 'easeInOut',
-              }}
-              className="mt-6 text-white/70 text-sm uppercase tracking-widest"
-            >
-              Scroll — the story unfolds ↓
-            </motion.p>
-          </motion.div>
-        </div>
-
-        {/* ── Chapter 1: The Beginning ── */}
-        <TextReveal className="text-white/20 h-[150vh]">
-          My journey in tech began at 16, when I disassembled my first computer
-          much to my parents' dismay. Putting it back together taught me the
-          lesson that still drives me: nothing about technology is magic. It can
-          all be understood, and it can all be built.
-        </TextReveal>
-
-        {/* Photos between the words */}
-        <PhotoRow indices={[0, 2, 3]} />
-
-        {/* ── Chapter 2: The Craft ── */}
-        <TextReveal className="text-white/20 h-[150vh]">
-          Curiosity became a craft. Today I work across the entire stack
-          crafting pixel-perfect frontends with React and Three.js, and
-          architecting backend systems with Node.js that stay reliable under
-          real traffic. Every project sharpens the same goal: software that
-          makes a difference.
-        </TextReveal>
-
-        {/* Photos between the words */}
-        <PhotoRow indices={[1, 5, 4]} />
-
-        {/* ── Chapter 3: Beyond the code ── */}
-        <TextReveal className="text-white/20 h-[150vh]">
-          Away from the keyboard you'll find me hiking mountains, experimenting
-          in the kitchen, or lost in a good sci-fi novel. Diverse experiences
-          fuel creative problem-solving the best solutions rarely come from
-          staring at the screen longer.
-        </TextReveal>
-
-        <div className="container mx-auto px-4">
-          <div className="max-w-6xl mx-auto">
-            {/* ── My Studies — points in time ── */}
-            <div className="mt-32 mb-24">
-              <div className="text-center mb-16">
-                <Text3DFlip
-                  as="h2"
-                  className="justify-center text-3xl md:text-5xl font-black text-white mb-4"
-                  flipTextClassName="text-white/40"
+            <ul className="flex flex-wrap gap-2 lg:col-span-6">
+              {techs.map((t, i) => (
+                <motion.li
+                  key={t.name}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: i * 0.025, ease }}
+                  className="inline-flex items-center gap-2 rounded-full border border-border/80 px-3.5 py-2 font-art text-sm font-semibold text-foreground/85 transition-colors hover:border-foreground/60"
                 >
-                  My Studies
-                </Text3DFlip>
-                <p className="text-white/60 max-w-2xl mx-auto">
-                  Every skill has a date it was earned. These are the points in
-                  time that built the developer writing this page.
-                </p>
-              </div>
-
-              <div className="relative">
-                {/* Center line */}
-                <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 md:-translate-x-px bg-gradient-to-b from-white/5 via-white/25 to-white/5" />
-
-                <div className="space-y-16">
-                  {studies.map((study, index) => (
-                    <motion.div
-                      key={`${study.year}-${study.title}`}
-                      initial={{ opacity: 0, y: 24 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      viewport={{ once: true, margin: '-60px' }}
-                      transition={{ duration: 0.5 }}
-                      className={`relative flex flex-col md:flex-row items-start gap-6 ${
-                        index % 2 === 0 ? 'md:flex-row-reverse' : ''
-                      }`}
-                    >
-                      {/* Point on the line */}
-                      <div className="absolute left-6 md:left-1/2 -translate-x-1/2 top-2 z-10 flex flex-col items-center">
-                        <span className="w-4 h-4 rounded-full bg-white ring-4 ring-white/20" />
-                      </div>
-
-                      {/* Year marker */}
-                      <div
-                        className={`hidden md:flex w-[calc(50%-40px)] ${
-                          index % 2 === 0
-                            ? 'justify-start pl-12'
-                            : 'justify-end pr-12'
-                        } pt-1`}
-                      >
-                        <span className="font-mono text-5xl font-black text-white/25 select-none">
-                          {study.year}
-                        </span>
-                      </div>
-
-                      {/* Card */}
-                      <div className="w-[calc(100%-3.5rem)] md:w-[calc(50%-40px)] ml-14 md:ml-0">
-                        <div
-                          className="rounded-2xl border border-white/15 overflow-hidden"
-                          style={{ backgroundColor: 'rgb(10, 10, 12)' }}
-                        >
-                          <div className="relative h-40">
-                            <img
-                              src={study.image}
-                              alt={study.title}
-                              className="absolute inset-0 w-full h-full object-cover object-top"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c] to-transparent" />
-                            <span className="md:hidden absolute top-3 right-3 font-mono text-sm font-bold text-white bg-black/60 px-2.5 py-1 rounded-full border border-white/15">
-                              {study.year}
-                            </span>
-                          </div>
-                          <div className="p-5">
-                            <div className="flex items-center gap-2 text-white/50 text-xs uppercase tracking-widest mb-2">
-                              <GraduationCap className="h-4 w-4" />
-                              {study.place}
-                            </div>
-                            <h3 className="text-lg font-bold text-white mb-2">
-                              {study.title}
-                            </h3>
-                            <p className="text-sm text-white/70 leading-relaxed">
-                              {study.description}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* ── Tech stack — interactive icon cloud ── */}
-            <div className="mb-24">
-              <div className="text-center mb-6">
-                <Text3DFlip
-                  as="h2"
-                  className="justify-center text-3xl md:text-5xl font-black text-white mb-4"
-                  flipTextClassName="text-white/40"
-                >
-                  My Tech Stack
-                </Text3DFlip>
-                <p className="text-white/60 max-w-2xl mx-auto">
-                  Every language, framework, and tool I work with — drag the
-                  cloud to explore.
-                </p>
-              </div>
-
-              <div className="relative flex items-center justify-center overflow-hidden">
-                <IconCloud
-                  images={techs.map(
-                    (t) => `https://cdn.simpleicons.org/${t.slug}/ffffff`,
-                  )}
-                />
-              </div>
-
-              <div className="flex flex-wrap justify-center gap-2 max-w-4xl mx-auto mt-6">
-                {techs.map((t) => (
-                  <span
-                    key={t.name}
-                    className="px-3 py-1 rounded-full text-sm text-white/70 bg-white/5 border border-white/15 hover:bg-white/10 hover:text-white transition-colors"
-                  >
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* ── Fun fact ── */}
-            <div className="mb-24 max-w-3xl mx-auto">
-              <h3 className="text-xl font-bold text-white mb-4 text-center">
-                Fun Fact
-              </h3>
-              <Card className="bg-white/5 backdrop-blur-sm border border-white/10">
-                <CardContent className="p-6">
-                  <p className="text-white/80 italic text-center">
-                    "{funFact}"
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* ── Closing ── */}
-            <div className="text-center">
-              <Text3DFlip
-                as="h2"
-                className="justify-center text-3xl md:text-4xl font-black text-white mb-6"
-                flipTextClassName="text-white/40"
-              >
-                Let's Connect
-              </Text3DFlip>
-              <p className="text-xl text-white/70 mb-8 max-w-2xl mx-auto">
-                Whether you want to discuss a project, talk about technology, or
-                just say hello, I'd love to hear from you!
-              </p>
-              <Button
-                asChild
-                size="lg"
-                className="bg-white text-black hover:bg-white/90"
-              >
-                <Link href="/contact">Get In Touch</Link>
-              </Button>
-
-              <div className="mt-8 text-white/60 font-mono text-sm">
-                <p>while(alive) {'{'}</p>
-                <p className="ml-4">code();</p>
-                <p className="ml-4">learn();</p>
-                <p className="ml-4">create();</p>
-                <p>{'}'}</p>
-              </div>
-            </div>
+                  <TechIcon name={t.name} className="h-4 w-4" />
+                  {t.name}
+                </motion.li>
+              ))}
+            </ul>
           </div>
-        </div>
+        </section>
+
+        {/* ── Off the record ── */}
+        <section className="mx-auto max-w-5xl px-4 pb-24 md:px-8 md:pb-32">
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Off the record</p>
+          <blockquote className="relative mt-6 border-l-4 pl-6 md:pl-10" style={{ borderColor: ORANGE }}>
+            <p className="font-art text-[clamp(1.4rem,2.8vw,2.4rem)] font-semibold leading-snug text-foreground">{funFact}</p>
+          </blockquote>
+        </section>
+
+        {/* ── Closing: the next chapter ── */}
+        <section className="relative overflow-hidden border-t border-border/70">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-[min(1100px,95vw)] -translate-y-1/2 opacity-40">
+            <Image src={adam.src} alt="" width={adam.w} height={adam.h} sizes="1100px" className="h-auto w-full" />
+          </div>
+          <div className="relative mx-auto max-w-[1700px] px-4 py-32 text-center md:px-8 md:py-44">
+            <p className="font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: ORANGE }}>Chapter 04 · Not written yet</p>
+            <h2 className="mx-auto mt-6 max-w-5xl font-display text-[clamp(2.4rem,7vw,7rem)] uppercase leading-[1.12] text-foreground">
+              The next chapter could be <span style={{ color: ORANGE }}>yours</span>
+            </h2>
+            <Link
+              href="/contact"
+              className="mt-10 inline-flex items-center gap-3 rounded-full px-7 py-4 font-art text-sm font-bold uppercase tracking-[0.12em] text-[#111322] transition-transform duration-300 hover:-rotate-1"
+              style={{ background: ORANGE }}
+            >
+              Start a project <span aria-hidden>→</span>
+            </Link>
+            <p className="mt-10 font-mono text-[10px] uppercase tracking-[0.24em] text-muted-foreground">
+              Behind: {adam.title}, after {adam.artist}
+            </p>
+          </div>
+        </section>
       </main>
       <FooterSection />
     </div>

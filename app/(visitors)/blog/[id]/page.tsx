@@ -2,41 +2,17 @@
 
 import { useEffect, useRef, useState, use } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  Calendar,
-  Clock,
-  Tag,
-  Share2,
-  Bookmark,
-  MessageSquare,
-  ThumbsUp,
-} from 'lucide-react';
-import { Button } from '@/app/(visitors)/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@/app/(visitors)/components/ui/card';
-import { Badge } from '@/app/(visitors)/components/ui/badge';
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from '@/app/(visitors)/components/ui/avatar';
-import { Separator } from '@/app/(visitors)/components/ui/separator';
+import { Bookmark, Share2, ThumbsUp } from 'lucide-react';
 import {
   Terminal,
   TypingAnimation,
   AnimatedSpan,
 } from '@/components/ui/terminal';
-import { DemoOne } from '@/app/(visitors)/components/Newbg';
-import BlogScene from '@/app/(visitors)/components/blog-scene';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { blogPosts, getPostById, type ContentBlock } from '../data';
+import Rule from '@/app/(visitors)/components/art/Rule';
 
 const author = {
   name: 'DERRICK MUGISHA',
@@ -48,7 +24,7 @@ const author = {
 function BlockRenderer({ block }: { block: ContentBlock }) {
   if (block.type === 'h2') {
     return (
-      <h2 className="text-2xl md:text-3xl font-bold text-white mt-12 mb-5">
+      <h2 className="mb-5 mt-14 font-display text-[clamp(1.4rem,2.4vw,2rem)] uppercase leading-[1.25] text-foreground">
         {block.text}
       </h2>
     );
@@ -56,7 +32,7 @@ function BlockRenderer({ block }: { block: ContentBlock }) {
 
   if (block.type === 'p') {
     return (
-      <p className="text-base md:text-lg text-white/80 leading-8 mb-6">
+      <p className="mb-6 font-art text-[1.08rem] leading-[1.85] text-foreground/80 md:text-lg">
         {block.text}
       </p>
     );
@@ -65,7 +41,7 @@ function BlockRenderer({ block }: { block: ContentBlock }) {
   // Terminal block — commands type out, code and output fade in sequence
   return (
     <div className="my-6">
-      <Terminal className="w-full max-w-none max-h-none bg-[#0a0a0c] border-white/15">
+      <Terminal className="w-full max-w-none max-h-none rounded-2xl border-white/15 bg-[#0a0a0c]">
         {block.lines.map((line, i) =>
           line.kind === 'cmd' ? (
             <TypingAnimation key={i} duration={20} className="text-green-400">
@@ -94,6 +70,7 @@ export default function BlogPostPage({
 }) {
   const [liked, setLiked] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
+  const [shared, setShared] = useState(false);
   const articleRef = useRef<HTMLDivElement>(null);
 
   const resolvedParams = use(params);
@@ -137,27 +114,15 @@ export default function BlogPostPage({
   if (!post) {
     return (
       <div className="relative min-h-screen w-full">
-        <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
-          <DemoOne />
-        </div>
-        <div className="container mx-auto px-4 pt-32">
-          <div className="text-center py-12 text-white/70">
-            <h2 className="text-2xl font-bold text-white mb-4">
-              Post Not Found
-            </h2>
-            <p>
-              The blog post you're looking for doesn't exist or has been
-              removed.
-            </p>
-            <Button
-              asChild
-              variant="outline"
-              className="mt-4 text-white border-white/20 hover:bg-white/10"
-            >
-              <Link href="/blog">Browse All Posts</Link>
-            </Button>
-          </div>
-        </div>
+        <main className="mx-auto max-w-3xl px-4 pb-32 pt-40 text-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Journal · 404</p>
+          <h1 className="mt-6 font-display text-[clamp(2.2rem,6vw,4.5rem)] uppercase leading-[1.15] text-foreground">Post not found</h1>
+          <p className="mt-4 font-art text-lg text-foreground/70">This article doesn&apos;t exist, or it has been taken down.</p>
+          <Link href="/blog" className="mt-8 inline-flex rounded-full bg-foreground px-6 py-3 font-art text-sm font-bold uppercase tracking-[0.12em] text-background">
+            Browse all posts
+          </Link>
+        </main>
+        <FooterSection />
       </div>
     );
   }
@@ -171,164 +136,129 @@ export default function BlogPostPage({
     ),
   ].slice(0, 2);
 
+  const VIOLET = '#a98bff';
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: post.title, url });
+      else await navigator.clipboard.writeText(url);
+      setShared(true);
+      setTimeout(() => setShared(false), 2000);
+    } catch {
+      /* the visitor closed the share sheet */
+    }
+  };
+  const action =
+    'inline-flex items-center gap-2 rounded-full border-2 px-4 py-2 font-art text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2';
+
   return (
     <div className="relative min-h-screen w-full">
-      {/* Full Screen Background */}
-      <div className="fixed inset-0 w-full h-full -z-10 brightness-[1.6]">
-        <DemoOne />
-      </div>
-      <BlogScene />
-
-      <main className="pt-28 pb-12">
-        <div className="container mx-auto px-4">
-          <div className="max-w-4xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="mb-16"
-            >
-              <div className="mb-8 text-center">
-                <Badge className="mb-4 bg-white/10 text-white hover:bg-white/20">
-                  {post.category}
-                </Badge>
-                <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6">
-                  {post.title}
-                </h1>
-                <div className="flex items-center justify-center space-x-4 text-white/70">
-                  <span className="flex items-center">
-                    <Calendar className="mr-1 h-4 w-4" />
-                    {formatDate(post.date)}
-                  </span>
-                  <span className="flex items-center">
-                    <Clock className="mr-1 h-4 w-4" />
-                    {post.readTime}
-                  </span>
-                </div>
-              </div>
-
-              <div className="mb-8 rounded-xl overflow-hidden border border-white/15">
-                <img
-                  src={post.image}
-                  alt={post.title}
-                  className="w-full h-auto max-h-[420px] object-cover"
-                />
-              </div>
-
-              <div className="flex items-center space-x-4 mb-10">
-                <Avatar>
-                  <AvatarImage src={author.avatar} alt={author.name} />
-                  <AvatarFallback>{author.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div>
-                  <div className="font-medium text-white">{author.name}</div>
-                  <div className="text-sm text-white/70">{author.bio}</div>
-                </div>
-              </div>
-
-              <div ref={articleRef} className="mb-8">
-                {post.content.map((block, i) => (
-                  <div key={i} data-blog-block>
-                    <BlockRenderer block={block} />
-                  </div>
-                ))}
-              </div>
-
-              <div className="flex flex-wrap gap-2 mb-8">
-                {post.tags.map((tag) => (
-                  <Badge
-                    key={tag}
-                    variant="outline"
-                    className="text-white/80 border-white/20"
-                  >
-                    <Tag className="mr-1 h-4 w-4" />
-                    {tag}
-                  </Badge>
-                ))}
-              </div>
-
-              <Separator className="bg-white/10 my-8" />
-
-              <div className="flex justify-between items-center">
-                <div className="flex space-x-4">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`flex items-center gap-2 ${liked ? 'text-white' : 'text-white/70'}`}
-                    onClick={() => setLiked(!liked)}
-                  >
-                    <ThumbsUp className="h-4 w-4" />
-                    {liked ? 'Liked' : 'Like'}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="flex items-center gap-2 text-white/70"
-                  >
-                    <MessageSquare className="h-4 w-4" />
-                    Comment
-                  </Button>
-                </div>
-                <div className="flex space-x-4">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={`flex items-center gap-2 ${bookmarked ? 'text-white' : 'text-white/70'}`}
-                    onClick={() => setBookmarked(!bookmarked)}
-                  >
-                    <Bookmark className="h-4 w-4" />
-                    {bookmarked ? 'Saved' : 'Save'}
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="flex items-center gap-2 text-white/70"
-                  >
-                    <Share2 className="h-4 w-4" />
-                    Share
-                  </Button>
-                </div>
-              </div>
-
-              <Separator className="bg-white/10 my-8" />
-
-              <Card className="bg-black/60 backdrop-blur-sm border border-white/10">
-                <CardHeader>
-                  <CardTitle className="text-white">Related Posts</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {relatedPosts.map((related) => (
-                      <Link
-                        key={related.id}
-                        href={`/blog/${related.id}`}
-                        className="group"
-                      >
-                        <div className="flex items-start space-x-4">
-                          <div className="w-16 h-16 rounded overflow-hidden flex-shrink-0">
-                            <img
-                              src={related.image}
-                              alt={related.title}
-                              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
-                            />
-                          </div>
-                          <div>
-                            <h3 className="font-medium text-white group-hover:text-white/70 transition-colors line-clamp-2">
-                              {related.title}
-                            </h3>
-                            <p className="text-sm text-white/70">
-                              {formatDate(related.date)}
-                            </p>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
+      <main className="pb-24" style={{ '--accent': VIOLET } as React.CSSProperties}>
+        <header className="mx-auto max-w-[1700px] px-4 pt-32 md:px-8 md:pt-40">
+          <p className="flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.24em]">
+            <span style={{ color: VIOLET }}>{post.category}</span>
+            <Rule color={VIOLET} className="max-w-[10rem]" />
+          </p>
+          <h1 className="mt-10 max-w-6xl font-display text-[clamp(1.9rem,4.4vw,4.2rem)] uppercase leading-[1.2] text-foreground">
+            {post.title}
+          </h1>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-border/60 pt-5 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+            <span className="flex items-center gap-3 normal-case tracking-normal">
+              <img src={author.avatar} alt="" className="h-8 w-8 rounded-full bg-[#efe7d6] object-cover" />
+              <span className="font-art text-sm font-semibold text-foreground">Derrick Mugisha</span>
+            </span>
+            <span>{formatDate(post.date)}</span>
+            <span>{post.readTime}</span>
+            <span style={{ color: VIOLET }}>{post.category}</span>
           </div>
+        </header>
+
+        <figure className="mx-auto mt-10 max-w-[1700px] px-4 md:px-8">
+          <div className="relative aspect-[21/9] overflow-hidden rounded-[2rem] bg-black">
+            <img src={post.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+        </figure>
+
+        <div className="mx-auto mt-14 grid max-w-[1700px] gap-12 px-4 md:px-8 lg:grid-cols-12">
+          <aside className="hidden lg:col-span-3 lg:block">
+            <div className="sticky top-32 space-y-6">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">In this article</p>
+              <ol className="space-y-3">
+                {post.content
+                  .filter((b): b is Extract<ContentBlock, { type: 'h2' }> => b.type === 'h2')
+                  .map((b, i) => (
+                    <li key={b.text} className="flex gap-3 font-art text-sm leading-snug text-foreground/70">
+                      <span className="font-mono text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
+                      {b.text}
+                    </li>
+                  ))}
+              </ol>
+            </div>
+          </aside>
+
+          <article className="min-w-0 lg:col-span-7">
+            <div ref={articleRef}>
+              {post.content.map((block, i) => (
+                <div key={i} data-blog-block>
+                  <BlockRenderer block={block} />
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-12 flex flex-wrap gap-x-4 gap-y-2 border-t border-border/70 pt-8">
+              {post.tags.map((tag) => (
+                <Link key={tag} href="/blog" className="font-art text-sm text-foreground/70 hover:text-[var(--accent)]">
+                  #{tag}
+                </Link>
+              ))}
+            </div>
+
+            <div className="mt-8 flex flex-wrap gap-3">
+              <button
+                type="button"
+                aria-pressed={liked}
+                onClick={() => setLiked(!liked)}
+                className={`${action} ${liked ? 'border-[var(--accent)] bg-[var(--accent)] text-[#111322]' : 'border-border text-foreground/80 hover:border-foreground/60'}`}
+              >
+                <ThumbsUp className="h-4 w-4" /> {liked ? 'Liked' : 'Like'}
+              </button>
+              <button
+                type="button"
+                aria-pressed={bookmarked}
+                onClick={() => setBookmarked(!bookmarked)}
+                className={`${action} ${bookmarked ? 'border-[var(--accent)] bg-[var(--accent)] text-[#111322]' : 'border-border text-foreground/80 hover:border-foreground/60'}`}
+              >
+                <Bookmark className="h-4 w-4" /> {bookmarked ? 'Saved' : 'Save'}
+              </button>
+              <button type="button" onClick={share} className={`${action} border-border text-foreground/80 hover:border-foreground/60`}>
+                <Share2 className="h-4 w-4" /> {shared ? 'Link copied' : 'Share'}
+              </button>
+            </div>
+          </article>
         </div>
+
+        {relatedPosts.length > 0 && (
+          <section className="mx-auto mt-24 max-w-[1700px] px-4 md:px-8">
+            <div className="mb-8 flex items-center gap-4 font-mono text-[11px] uppercase tracking-[0.24em]">
+              <span style={{ color: VIOLET }}>Keep reading</span>
+              <Rule color={VIOLET} />
+              <Link href="/blog" className="text-muted-foreground hover:text-foreground">All articles →</Link>
+            </div>
+            <div className="grid gap-8 md:grid-cols-2">
+              {relatedPosts.map((related) => (
+                <Link key={related.id} href={`/blog/${related.id}`} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                  <div className="relative aspect-[16/9] overflow-hidden rounded-[1.5rem] bg-black">
+                    <img src={related.image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  </div>
+                  <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
+                    {related.category} · {formatDate(related.date)}
+                  </p>
+                  <h3 className="mt-2 font-art text-xl font-bold leading-snug text-foreground transition-colors group-hover:text-[var(--accent)]">{related.title}</h3>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </main>
       <FooterSection />
     </div>
