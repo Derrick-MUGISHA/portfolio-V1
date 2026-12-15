@@ -1,10 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { getAuth } from 'firebase-admin/auth';
 import { initAdmin } from './lib/firebase-admin';
-
-// Initialize Firebase Admin if it hasn't been initialized
-initAdmin();
 
 export async function proxy(request: NextRequest) {
   const session = request.cookies.get('admin-session')?.value;
@@ -22,7 +18,7 @@ export async function proxy(request: NextRequest) {
 
     try {
       // Verify the session cookie
-      const decodedClaims = await getAuth().verifySessionCookie(session, true);
+      const decodedClaims = await initAdmin().auth.verifySessionCookie(session, true);
 
       // Check if user has admin role
       if (!decodedClaims.admin) {
