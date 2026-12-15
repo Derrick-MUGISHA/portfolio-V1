@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     });
 
     // Set cookie
-    cookies().set({
+    (await cookies()).set({
       name: 'admin-session',
       value: sessionCookie,
       maxAge: SESSION_DURATION / 1000,
@@ -42,6 +42,6 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE() {
   // Clear session cookie
-  cookies().delete('admin-session');
+  (await cookies()).delete('admin-session');
   return NextResponse.json({ success: true });
 }

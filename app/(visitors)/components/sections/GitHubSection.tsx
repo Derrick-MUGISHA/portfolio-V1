@@ -1,11 +1,14 @@
 'use client';
 
-import { Suspense } from 'react';
-import { motion } from 'framer-motion';
-import { Github } from 'lucide-react';
-import { Button } from '@/app/(visitors)/components/ui/button';
+import { useCallback, useState } from 'react';
+import { SiGithub as Github } from 'react-icons/si';
 import GitHubActivity from '@/app/(visitors)/components/github-activity';
 import type { GitHubData } from '@/types/github';
+import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
+import ContributionStory from '@/app/(visitors)/components/art/ContributionStory';
+import RepoGallery from '@/app/(visitors)/components/art/RepoGallery';
+
+const USERNAME = 'Derrick-MUGISHA';
 
 function GitHubSkeleton() {
   return (
@@ -26,76 +29,57 @@ interface GitHubSectionProps {
 }
 
 export default function GitHubSection({ data, loading }: GitHubSectionProps) {
+  // if the live contribution data can't load, fall back to the plain calendar
+  const [storyFailed, setStoryFailed] = useState(false);
+  const onFailed = useCallback(() => setStoryFailed(true), []);
+
   return (
-    <section className="py-24 relative overflow-hidden">
-      <div className="absolute inset-0 bg-muted/30 dark:bg-card/50 backdrop-blur-md" />
+    <section className="relative pt-24">
+      <div className="absolute inset-0 bg-muted/30 dark:bg-card/50" />
 
       <div className="container mx-auto px-4 relative z-10">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
-          transition={{ duration: 0.5 }}
-          className="max-w-2xl mx-auto text-center mb-16"
-        >
-          <motion.span
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.35 }}
-            className="inline-block text-xs font-bold tracking-widest uppercase text-muted-foreground mb-4 px-4 py-1.5 glass rounded-full"
-          >
-            Open Source
-          </motion.span>
-          <h2 className="section-title">GitHub Activity</h2>
-          <p className="text-muted-foreground mt-2 text-sm sm:text-base leading-relaxed">
-            Stay updated with my latest code contributions and projects.
-          </p>
-          <motion.p
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, delay: 0.25 }}
-            className="font-mono text-xs text-muted-foreground mt-3"
-          >
-            {`git commit -m "Fixed bugs that shouldn't exist in parallel universes"`}
-          </motion.p>
-        </motion.div>
+        {/* Chapter heading */}
+        <ChapterHeading
+          index="05"
+          eyebrow="In the open"
+          title="Open Source"
+          description="A year of real GitHub activity, replayed day by day as you scroll."
+        />
+      </div>
 
-        {/* Content */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="max-w-7xl mx-auto"
-        >
-          {loading ? <GitHubSkeleton /> : <GitHubActivity data={data} />}
+      {/* pinned scroll story — outside any transformed wrapper so the pin works */}
+      {!storyFailed && (
+        <div className="relative z-10">
+          <ContributionStory username={USERNAME} onFailed={onFailed} />
+        </div>
+      )}
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.4 }}
-            className="mt-8 text-center"
-          >
-            <Button
-              asChild
-              variant="outline"
-              className="rounded-full gap-2 font-semibold glass border-border hover:bg-foreground hover:text-background transition-all"
+      {/* the repos panel slides up over the finished contribution wall */}
+      <div className="relative z-20 flex flex-col rounded-t-[2.5rem] bg-background pb-6 pt-24 shadow-[0_-40px_80px_-20px_rgba(0,0,0,0.6)] md:h-[100svh] md:min-h-[640px] md:motion-safe:-mt-[100svh]">
+        <div className="mx-auto flex min-h-0 w-full max-w-[1700px] flex-1 flex-col px-3 md:px-8">
+          <div className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4 px-1">
+            <h3 className="font-display text-[clamp(1.8rem,4vw,3.6rem)] uppercase leading-none text-foreground">
+              What&apos;s in the <span className="text-[#a98bff]">repos</span>
+            </h3>
+            <a
+              href={`https://github.com/${USERNAME}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-foreground hover:text-background"
             >
-              <a
-                href="https://github.com/Derrick-MUGISHA"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Github className="h-4 w-4" />
-                View GitHub Profile
-              </a>
-            </Button>
-          </motion.div>
-        </motion.div>
+              <Github className="h-4 w-4" /> View GitHub profile ↗
+            </a>
+          </div>
+
+          {storyFailed && data && <GitHubActivity data={data} showCalendar showRepos={false} />}
+          {loading ? (
+            <GitHubSkeleton />
+          ) : data?.repositories.length ? (
+            <RepoGallery repos={data.repositories} username={USERNAME} />
+          ) : (
+            <p className="px-1 text-foreground/60">Repositories couldn&apos;t load right now. They&apos;re all on GitHub.</p>
+          )}
+        </div>
       </div>
     </section>
   );

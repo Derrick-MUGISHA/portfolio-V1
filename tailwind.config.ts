@@ -1,7 +1,7 @@
 import type { Config } from 'tailwindcss';
 
 const config = {
-  darkMode: ['class'],
+  darkMode: 'class',
   content: [
     './pages/**/*.{ts,tsx}',
     './components/**/*.{ts,tsx}',
@@ -19,6 +19,13 @@ const config = {
       },
     },
     extend: {
+      // the site's one easing curve, named because arbitrary easing values clash with tailwindcss-animate
+      transitionTimingFunction: { studio: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      fontFamily: {
+        display: ['Dynamix', 'sans-serif'],
+        art: ['var(--font-art)', 'sans-serif'],
+        hand: ['var(--font-hand)', 'cursive'],
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
