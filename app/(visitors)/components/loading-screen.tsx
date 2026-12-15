@@ -1,112 +1,124 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { createTimeline } from 'animejs';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import LineMosaic from '@/app/(visitors)/components/art/LineMosaic';
+import Rule from '@/app/(visitors)/components/art/Rule';
 
-export default function LoadingScreen() {
-  // Start true so there's no flash of content on first visit
-  const [isLoading, setIsLoading] = useState(true);
-  const [showIcon, setShowIcon] = useState(false);
+// Each command types out, then prints its result, like the hero's intro terminal.
+const STEPS = [
+  { cmd: 'whoami', out: 'derrick mugisha · full stack developer & ui/ux designer' },
+  { cmd: 'cd ~/portfolio', out: '' },
+  { cmd: 'ls projects/', out: '12 projects · 10 repositories · 5 certificates' },
+  { cmd: 'git status --short', out: 'nothing to commit, working tree clean' },
+  { cmd: 'npm run open', out: 'ready · live from Kigali, Rwanda' },
+];
+
+/**
+ * The loading screen: the same structure as the home intro. The tiny white-line
+ * masterpieces cover the screen, the terminal types in the middle and the wavy
+ * progress bar counts to 100.
+ */
+export function TerminalLoader({ onFinish }: { onFinish?: () => void }) {
+  const screen = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
-    const hasVisited = localStorage.getItem('hasVisitedPortfolio');
-
-    if (hasVisited) {
-      setIsLoading(false);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setProgress(100);
+      onFinish?.();
       return;
     }
 
-    const iconTimer = setTimeout(() => setShowIcon(true), 200);
-
-    const slowNetwork =
-      (navigator as any).connection?.effectiveType === '2g' ||
-      (navigator as any).connection?.saveData;
-
-    const delay = slowNetwork ? 3000 : 1800;
-    const loadingTimer = setTimeout(() => {
-      setIsLoading(false);
-      localStorage.setItem('hasVisitedPortfolio', 'true');
-    }, delay);
-
+    const counter = { value: 0 };
+    const timeline = createTimeline({ autoplay: false, onComplete: () => onFinish?.() });
+    timeline.add(counter, {
+      value: 100,
+      duration: 3200,
+      ease: 'linear',
+      onUpdate: () => setProgress(Math.floor(counter.value)),
+      onComplete: () => setLeaving(true),
+    });
+    if (onFinish && screen.current) {
+      timeline.add(screen.current, { opacity: 0, duration: 450 }, '+=500');
+    }
+    timeline.play();
     return () => {
-      clearTimeout(iconTimer);
-      clearTimeout(loadingTimer);
+      timeline.revert();
     };
-  }, []);
+  }, [onFinish]);
+
+  const position = (progress * STEPS.length) / 100;
+  const active = Math.min(Math.floor(position), STEPS.length - 1);
+  const done = progress >= 100;
 
   return (
-    <AnimatePresence>
-      {isLoading && (
-        <motion.div
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.02 }}
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black"
-        >
-          <div className="relative flex flex-col items-center">
-            <AnimatePresence>
-              {showIcon && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.7, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  transition={{
-                    duration: 0.5,
-                    type: 'spring',
-                    stiffness: 260,
-                    damping: 22,
-                  }}
-                  className="relative"
-                >
-                  <div className="w-20 h-20 md:w-28 md:h-28 relative z-10 rounded-full border border-white/10 bg-white/5 backdrop-blur-md overflow-hidden shadow-2xl">
-                    <img
-                      src="/logo-icon.png"
-                      alt="Derrick Mugisha"
-                      className="w-full h-full object-contain p-2"
-                    />
-                  </div>
+    <div ref={screen} className="fixed inset-0 z-[9999] overflow-hidden bg-[#0b0b0d]">
+      <span role="status" className="sr-only">Loading Derrick’s portfolio</span>
+      <LineMosaic leaving={leaving && !!onFinish} />
 
-                  {/* Glow ring */}
-                  <motion.div
-                    className="absolute inset-0 rounded-full border border-white/10"
-                    animate={{ scale: [1, 1.4, 1], opacity: [0.5, 0, 0.5] }}
-                    transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
-                  />
+      <div aria-hidden className="terminal terminal--intro">
+        <div className="terminal__bar">
+          <span className="terminal__dots"><i /><i /><i /></span>
+          <span>derrick@portfolio · zsh</span>
+          <span className="terminal__skip">loading</span>
+        </div>
 
-                  {/* Ambient glow */}
-                  <motion.div
-                    className="absolute inset-0 bg-gradient-to-r from-violet-600/30 to-sky-600/30 rounded-full blur-2xl -z-10"
-                    animate={{ scale: [1, 1.3, 1], opacity: [0.4, 0.7, 0.4] }}
-                    transition={{ duration: 2.5, repeat: Infinity, ease: 'easeInOut' }}
-                  />
-                </motion.div>
-              )}
-            </AnimatePresence>
+        <div className="terminal__log">
+          {STEPS.slice(0, active + 1).map((step, i) => {
+            const typed = i < active || done ? step.cmd : step.cmd.slice(0, Math.ceil(step.cmd.length * (position - i) * 1.6));
+            const finished = i < active || done;
+            return (
+              <div key={step.cmd}>
+                <p className="terminal__line terminal__line--cmd">
+                  <span className="terminal__prompt">~ $ </span>
+                  {typed}
+                  {i === active && !done && <span className="terminal__caret">▌</span>}
+                </p>
+                {finished && step.out && (
+                  <p className="terminal__line terminal__line--ok">
+                    <span className="terminal__tick">✓ </span>
+                    {step.out}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
-            {/* Progress bar */}
-            <motion.div
-              className="mt-10 h-[2px] bg-white/10 rounded-full overflow-hidden"
-              style={{ width: 160 }}
-            >
-              <motion.div
-                className="h-full bg-gradient-to-r from-violet-500 via-sky-400 to-violet-500 rounded-full"
-                initial={{ x: '-100%' }}
-                animate={{ x: '100%' }}
-                transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut', delay: 0.3 }}
-              />
-            </motion.div>
-
-            {/* Label */}
-            <motion.p
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6, duration: 0.4 }}
-              className="text-white/40 mt-5 text-xs font-mono tracking-widest uppercase"
-            >
-              Loading...
-            </motion.p>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        <div className="flex items-center gap-4 border-t border-white/10 px-[1.1em] py-[0.9em]">
+          <Rule color="#98d8ff" progress={progress / 100} />
+          <span className="w-[3.5ch] text-right text-[0.85em] tabular-nums text-white/70">{progress}%</span>
+        </div>
+      </div>
+    </div>
   );
+}
+
+export default function LoadingScreen() {
+  const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    // The home hero plays its own terminal build, so skip the full-screen intro there.
+    if (pathname === '/') return;
+    try {
+      setVisible(!localStorage.getItem('hasVisitedPortfolio'));
+    } catch {
+      setVisible(true);
+    }
+  }, [pathname]);
+
+  const finish = useCallback(() => {
+    setVisible(false);
+    try {
+      localStorage.setItem('hasVisitedPortfolio', 'true');
+    } catch {
+      // The intro still finishes when browser storage is unavailable.
+    }
+  }, []);
+
+  return visible ? <TerminalLoader onFinish={finish} /> : null;
 }

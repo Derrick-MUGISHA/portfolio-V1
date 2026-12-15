@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from 'next/types';
-import { Inter } from 'next/font/google';
+import { Caveat, Inter, Syne } from 'next/font/google';
 import '@/app/globals.css';
 import { ThemeProvider } from '@/app/(visitors)/components/theme-provider';
 import { QueryProvider } from '@/app/(visitors)/components/query-provider';
 import { ReduxProvider } from '@/app/(visitors)/components/redux-provider';
-import ResponsiveNavigation from '@/app/(visitors)/components/shared/responsive-navigation';
+import SiteHeader from '@/app/(visitors)/components/shared/site-header';
 import LoadingScreen from '@/app/(visitors)/components/loading-screen';
 import FloatingSettings from '@/app/(visitors)/components/floating-settings';
+import SmoothScroll from '@/app/(visitors)/components/art/SmoothScroll';
 import 'remixicon/fonts/remixicon.css';
 import Script from 'next/script';
 
@@ -15,6 +16,12 @@ const inter = Inter({
   display: 'swap',
   preload: true,
 });
+
+// Second voice for sentences, project titles and captions.
+const syne = Syne({ subsets: ['latin'], display: 'swap', variable: '--font-art', weight: ['500', '600', '700', '800'] });
+// Handwriting for the doodled annotations.
+const caveat = Caveat({ subsets: ['latin'], display: 'swap', variable: '--font-hand', weight: ['500', '700'] });
+
 
 export const metadata: Metadata = {
   title: 'DERRICK MUGISHA - Full Stack Software Developer',
@@ -125,14 +132,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={inter.className}>
+      <body className={`${inter.className} ${syne.variable} ${caveat.variable}`}>
         <ReduxProvider>
           <ThemeProvider
             attribute="class"
@@ -141,8 +148,9 @@ export default function RootLayout({
             themes={['light', 'dark']}
           >
             <QueryProvider>
+              <SmoothScroll />
               <LoadingScreen />
-              <ResponsiveNavigation />
+              <SiteHeader />
               {children}
               <FloatingSettings />
             </QueryProvider>

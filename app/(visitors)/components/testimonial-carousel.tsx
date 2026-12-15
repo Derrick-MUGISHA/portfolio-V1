@@ -9,7 +9,7 @@ import {
   AvatarImage,
 } from '@/app/(visitors)/components/ui/avatar';
 
-const testimonials = [
+export const testimonials = [
   {
     id: 1,
     name: 'KENT',

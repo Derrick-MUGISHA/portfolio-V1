@@ -36,7 +36,7 @@ const HEADING_LEVELS = [1, 2, 3, 4, 5, 6] as const;
 // Tailwind can't see into the editor's generated DOM, so content styles are
 // declared here as arbitrary variants on the wrapper.
 const CONTENT_STYLES = [
-  '[&_.tiptap]:min-h-[400px] [&_.tiptap]:p-4 [&_.tiptap]:outline-none',
+  '[&_.tiptap]:min-h-[400px] [&_.tiptap]:p-4 [&_.tiptap]:outline-hidden',
   '[&_.tiptap]:text-white [&_.tiptap]:leading-relaxed',
   '[&_.tiptap_h1]:text-3xl [&_.tiptap_h1]:font-bold [&_.tiptap_h1]:mt-6 [&_.tiptap_h1]:mb-3',
   '[&_.tiptap_h2]:text-2xl [&_.tiptap_h2]:font-bold [&_.tiptap_h2]:mt-5 [&_.tiptap_h2]:mb-3',
@@ -78,7 +78,7 @@ function ToolbarButton({
       title={label}
       aria-label={label}
       aria-pressed={active}
-      className={`rounded p-1.5 text-white transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
+      className={`rounded-sm p-1.5 text-white transition-colors disabled:cursor-not-allowed disabled:opacity-30 ${
         active ? 'bg-white/25' : 'hover:bg-white/10'
       }`}
     >
@@ -148,7 +148,7 @@ function Toolbar({ editor }: { editor: Editor }) {
             }
           }}
           aria-label="Text style"
-          className="mr-1 rounded bg-white/10 px-2 py-1 text-sm text-white outline-none [&>option]:bg-neutral-900"
+          className="mr-1 rounded-sm bg-white/10 px-2 py-1 text-sm text-white outline-hidden [&>option]:bg-neutral-900"
         >
           <option value="">Normal</option>
           {HEADING_LEVELS.map((level) => (
@@ -309,12 +309,12 @@ function Toolbar({ editor }: { editor: Editor }) {
                 ? 'https://example.com (empty to remove link)'
                 : 'https://example.com/image.jpg'
             }
-            className="flex-1 rounded border border-white/10 bg-white/5 px-2 py-1 text-sm text-white placeholder:text-white/40 outline-none focus:border-white/30"
+            className="flex-1 rounded-sm border border-white/10 bg-white/5 px-2 py-1 text-sm text-white placeholder:text-white/40 outline-hidden focus:border-white/30"
           />
           <button
             type="button"
             onClick={applyUrl}
-            className="rounded bg-white/20 px-3 py-1 text-sm text-white hover:bg-white/30"
+            className="rounded-sm bg-white/20 px-3 py-1 text-sm text-white hover:bg-white/30"
           >
             Apply
           </button>
@@ -324,7 +324,7 @@ function Toolbar({ editor }: { editor: Editor }) {
               setUrlFor(null);
               setUrl('');
             }}
-            className="rounded px-3 py-1 text-sm text-white/70 hover:bg-white/10"
+            className="rounded-sm px-3 py-1 text-sm text-white/70 hover:bg-white/10"
           >
             Cancel
           </button>
