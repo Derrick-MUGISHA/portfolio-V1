@@ -87,6 +87,23 @@ pnpm dev
 
 Visit `http://localhost:3000` to view it in the browser.
 
+### Run with Docker
+
+The image uses Next.js standalone output: a small Node server with only the files it needs, running as a non-root user. Values are read from `.env`, which is never copied into the image.
+
+```bash
+# production build, served on http://localhost:3000
+docker compose up --build -d
+
+# use another port
+APP_PORT=8080 docker compose up --build -d
+
+# development with hot reload on http://localhost:3001
+docker compose --profile dev watch
+```
+
+Stop everything with `docker compose --profile dev down`.
+
 ---
 
 ## 📜 Scripts

@@ -10,6 +10,9 @@ const nextConfig = {
   // Verification builds can use their own folder (NEXT_DIST_DIR=.next-verify)
   // so they never wipe the running dev server's .next.
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  // Docker builds set BUILD_STANDALONE=1: the output then holds only the files
+  // the server needs (see Dockerfile). Vercel and local builds are unchanged.
+  output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,
   typescript: {
     ignoreBuildErrors: true,
   },

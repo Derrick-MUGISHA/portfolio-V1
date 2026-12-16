@@ -1,0 +1,23 @@
+# installed / built inside the image
+node_modules
+.next
+.next-*
+out
+build
+*.tsbuildinfo
+
+# secrets never go into the image (they are passed when the container starts)
+.env
+.env.*
+
+# local tooling and history
+.git
+.github
+.vscode
+.idea
+.claude
+AGENTS.md
+npm-debug.log*
+Dockerfile
+docker-compose*.yml
+.dockerignore
