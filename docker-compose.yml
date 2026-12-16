@@ -1,0 +1,61 @@
+# Production:  docker compose up --build -d      -> http://localhost:3000
+# Hot reload:  docker compose --profile dev watch -> http://localhost:3001
+# Another port: APP_PORT=8080 docker compose up --build -d
+#
+# Values come from .env (not copied into the image): the public Firebase keys
+# are passed to the build, the server secrets only to the running container.
+
+x-public-env: &public-env
+  NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
+  NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}
+  NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET: ${NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:-}
+  NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID: ${NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID:-}
+  NEXT_PUBLIC_FIREBASE_APP_ID: ${NEXT_PUBLIC_FIREBASE_APP_ID:-}
+  NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID: ${NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID:-}
+
+services:
+  web:
+    build:
+      context: .
+      target: runner
+      args: *public-env
+    image: portfolio-v1:latest
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  dev:
+    profiles: [dev]
+    build:
+      context: .
+      target: dev
+    image: portfolio-v1:dev
+    env_file:
+      - path: .env
+        required: false
+    ports:
+      - "${DEV_PORT:-3001}:3000"
+    init: true
+    develop:
+      watch:
+        # source edits are copied in; Next's own watcher reloads the page
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - node_modules/
+            - .next/
+            - .next-verify/
+            - .git/
+        # new dependencies: rebuild the image
+        - action: rebuild
+          path: package.json
+        - action: rebuild
+          path: package-lock.json
