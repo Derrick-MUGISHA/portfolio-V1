@@ -1,5 +1,6 @@
 'use client';
 
+import { FaLinkedinIn } from 'react-icons/fa6';
 import Link from 'next/link';
 import { navigateHome } from '@/lib/smooth-scroll';
 import { usePathname } from 'next/navigation';
@@ -114,6 +115,16 @@ export default function SiteHeader() {
           </Link>
         ))}
       </nav>
+      <a
+        href="https://www.linkedin.com/in/derrickmugisha/"
+        className={styles.linkedin}
+        aria-label="Derrick Mugisha on LinkedIn"
+        title="LinkedIn"
+        target="_blank"
+        rel="me noopener noreferrer"
+      >
+        <FaLinkedinIn aria-hidden="true" />
+      </a>
       <Link href="/contact" aria-current={active('/contact') ? 'page' : undefined} className={styles.talk}>
         Let&apos;s talk <span className={styles.arrow} aria-hidden><Arrow dir="right" /></span>
       </Link>

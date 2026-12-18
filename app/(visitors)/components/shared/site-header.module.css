@@ -100,6 +100,23 @@
 .label { line-height: 1; }
 .link:is(:hover, :focus-visible, [aria-current='page']) { background: var(--c); color: #111322; outline: none; }
 
+.linkedin {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #0a66c2;
+  color: white;
+  font-size: 1.25rem;
+}
+.linkedin:is(:hover, :focus-visible) { background: #004182; }
+@media (min-width: 651px) and (max-width: 850px) {
+  .index { display: none; }
+  .link { padding-inline: .55em; }
+  .bar { gap: .6rem; }
+}
+
 .talk {
   display: inline-flex; align-items: center; gap: .5em;
   padding: .8em 1.3em;
@@ -119,7 +136,8 @@
   /* top: the mark on the left, "Let's talk" on the right; the links move to the dock */
   .bar { padding: 1rem; }
   .bar > .nav { display: none; }
-  .talk { margin-left: auto; padding: .6em 1em; font-size: .8rem; }
+  .linkedin { margin-left: auto; }
+  .talk { padding: .6em 1em; font-size: .8rem; }
 
   .dock {
     position: fixed;
