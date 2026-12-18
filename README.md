@@ -1,161 +1,55 @@
-# Derrick Mugisha – Portfolio V1
+# Derrick Mugisha · Developer portfolio
 
-[![Live Site](https://res.cloudinary.com/dvl1iht4u/image/upload/v1752015956/Screenshot_2025-07-09_010404_sqcu7s.png)](https://derrickmugisha.vercel.app)
-[![GitHub Repo](https://img.shields.io/badge/GitHub-Repo-black?style=for-the-badge&logo=github)](https://github.com/Derrick-MUGISHA/portfolio-V1)
+[Portfolio](https://derr1ck.vercel.app) · [GitHub](https://github.com/Derrick-MUGISHA) · [Search release checklist](md/seo.md)
 
-> A modern, fully responsive portfolio website built with **Next.js**, **TypeScript**, and **Tailwind CSS**.  
-> Showcasing my projects, skills, and professional experience as a full-stack developer.
+Derrick Mugisha is a full stack developer and UI/UX designer based in Kigali, Rwanda. This repository powers his project gallery, development journal, service pages and contact form. It uses Next.js 16 App Router, React, TypeScript and Tailwind CSS, with GSAP and Three.js for interactive scenes.
 
----
+## Run locally
 
-## 🌐 Live Demo
+Use Node.js 24 and npm. Run these commands from the repository root.
 
-🔗 **Visit here**: [https://derrickmugisha.vercel.app](https://derrickmugisha.vercel.app)
-
----
-
-## 🖼️ Screenshots
-
-### 🏠 Home Page
-
-![Home Page](https://res.cloudinary.com/dvl1iht4u/image/upload/v1752015956/Screenshot_2025-07-09_010404_sqcu7s.png)
-
-### 📂 Projects Section
-
-![Projects](./public/screenshots/projects.png)
-
-### 📱 Responsive Design
-
-![Mobile View](./public/screenshots/mobile.png)
-
-> 📸 _All screenshots are located in the `/public/screenshots` folder._
-
----
-
-## 🚀 Tech Stack
-
-- **Framework**: [Next.js](https://nextjs.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Package Manager**: [PNPM](https://pnpm.io/)
-- **Deployment**: [Vercel](https://vercel.com/)
-- **Version Control**: Git + GitHub
-
----
-
-## 📁 Folder Structure
-
+```sh
+npm ci
+npm run dev
 ```
 
-portfolio-site/
-├── app/                  # Next.js App Router structure
-├── components/           # Reusable UI components
-├── hooks/                # Custom React hooks
-├── lib/                  # Utility functions
-├── public/               # Static assets (images, screenshots, etc.)
-│   └── screenshots/      # 📸 UI preview images
-├── styles/               # Global CSS and Tailwind configurations
-├── types/                # TypeScript types
-├── .env                  # Environment variables
-├── package.json          # Project config and dependencies
-└── tailwind.config.mts    # Tailwind configuration
+Open [localhost:3000](http://localhost:3000). The public project gallery and journal use local data. Firebase and Gmail require separate configuration. The build downloads Inter, Syne and Caveat from Google Fonts.
 
+## Configure integrations
+
+Use an untracked `.env.local` for local development. Configure the same variables in your hosting environment. For Docker Compose, use `.env` and run `docker compose up --build`.
+
+| Setting | Purpose |
+| --- | --- |
+| `SITE_URL` | Public HTTPS origin for canonical links, social cards, structured data and the sitemap. Defaults to `https://derr1ck.vercel.app`. Set before building. |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase web app configuration. These values are included in the browser bundle at build time. |
+| `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Server credentials for Firebase Admin. The private key accepts escaped newlines. |
+| `ADMIN_SETUP_SECRET` | Server secret for admin setup. |
+| `EMAIL_USER`, `EMAIL_PASSWORD` | Gmail credentials used by the server email handler. |
+
+Keep private credentials out of source control and browser code. See [SECURITY.md](SECURITY.md) for vulnerability reporting.
+
+## Update the portfolio
+
+| Change | Source |
+| --- | --- |
+| Homepage and animated sections | `app/(visitors)/home-page.tsx` and `app/(visitors)/components/` |
+| Project detail pages | [lib/projects.ts](lib/projects.ts) |
+| Homepage gallery order and local thumbnails | [lib/showcase.ts](lib/showcase.ts) and `public/images/` |
+| Published articles | [blog/data.ts](app/%28visitors%29/blog/data.ts) |
+| Page titles and descriptions | Each public route’s `page.tsx` and [lib/seo.ts](lib/seo.ts) |
+| Firebase administration and session checks | `app/admin/`, `app/api/` and [proxy.ts](proxy.ts) |
+
+Keep existing IDs stable because they form public URLs. Match each gallery ID to a project. Add new article and project IDs to the corresponding local data file, then rebuild. The sitemap and detail routes use those files directly. Publishing in the admin interface alone does not update these static routes.
+
+## Verify a production build
+
+```sh
+npm run build
+npm run check:seo
+npm start
 ```
 
----
+For a custom domain, pass the expected production origin to the check, for example `npm run check:seo -- https://example.com`. Production builds use Webpack so they can run in environments that restrict Turbopack worker ports. Set `NEXT_DIST_DIR=.next-verify` for both build and check to keep a running dev server’s output separate.
 
-## 🧰 Getting Started
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/Derrick-MUGISHA/portfolio-V1.git
-cd portfolio-V1
-```
-
-### 2. Install dependencies
-
-```bash
-pnpm install
-```
-
-### 3. Run the development server
-
-```bash
-pnpm dev
-```
-
-Visit `http://localhost:3000` to view it in the browser.
-
-### Run with Docker
-
-The image uses Next.js standalone output: a small Node server with only the files it needs, running as a non-root user. Values are read from `.env`, which is never copied into the image.
-
-```bash
-# production build, served on http://localhost:3000
-docker compose up --build -d
-
-# use another port
-APP_PORT=8080 docker compose up --build -d
-
-# development with hot reload on http://localhost:3001
-docker compose --profile dev watch
-```
-
-Stop everything with `docker compose --profile dev down`.
-
----
-
-## 📜 Scripts
-
-| Command      | Description               |
-| ------------ | ------------------------- |
-| `pnpm dev`   | Start development server  |
-| `pnpm build` | Build for production      |
-| `pnpm start` | Run production server     |
-| `pnpm lint`  | Lint codebase (if set up) |
-
----
-
-## 🔐 Security
-
-For any security-related issues, please refer to [`SECURITY.md`](./SECURITY.md).
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [`LICENSE`](./LICENSE) file for more information.
-
----
-
-## 🙋‍♂️ About Me
-
-I'm **Derrick Mugisha**, a passionate software engineer focused on building clean, fast, and accessible web applications.
-
-- 💼 Portfolio: [derrickmugisha.vercel.app](https://derrickmugisha.vercel.app)
-- 🐙 GitHub: [@Derrick-MUGISHA](https://github.com/Derrick-MUGISHA)
-- 📫 Email: `derrickmugisha169@gmail.com`
-
----
-
-## ✨ Contributions
-
-Pull requests, suggestions, or improvements are welcome! Feel free to fork and contribute.
-
-### **How to Use This on GitHub:**
-
-1. **Upload Screenshots**:  
-   Add your screenshots (e.g., `home.png`, `projects.png`, `mobile.png`) to the `public/screenshots/` directory in your repo.
-
-2. **Replace Placeholder Paths**:  
-   Ensure that the image paths like `./public/screenshots/home.png` correspond to the location where you've uploaded your screenshots.
-
-3. **Commit Changes**:  
-   After adding the screenshots and updating the README file, run the following commands to commit and push your changes:
-
-```bash
-   git add .
-   git commit -m "Add updated README with screenshots"
-   git push origin master
-```
+Follow the [search release checklist](md/seo.md) after deploying. Review the [license](LICENSE) before reusing this repository.

@@ -1,3 +1,4 @@
+import { site } from '@/lib/seo';
 import type { Metadata, Viewport } from 'next/types';
 import { Caveat, Inter, Syne } from 'next/font/google';
 import '@/app/globals.css';
@@ -21,29 +22,8 @@ const caveat = Caveat({ subsets: ['latin'], display: 'swap', variable: '--font-h
 
 
 export const metadata: Metadata = {
-  title: 'DERRICK MUGISHA - Full Stack Software Developer',
-  description:
-    'Derrick Mugisha — Full Stack Software Developer & UI/UX Designer based in Kigali, Rwanda. Specializing in React, Next.js, TypeScript, Python, Java, and building exceptional digital experiences.',
-
-  keywords: [
-    'Derrick Mugisha',
-    'Derrick MUGISHA',
-    'software developer Rwanda',
-    'full stack developer Kigali',
-    'Next.js developer',
-    'React developer',
-    'TypeScript developer',
-    'UI UX designer',
-    'web developer Africa',
-    'Python developer',
-    'Java developer',
-    'portfolio',
-  ],
-
-  metadataBase: new URL('https://derr1ck.vercel.app'),
-  alternates: {
-    canonical: 'https://derr1ck.vercel.app',
-  },
+  metadataBase: site,
+  title: 'Derrick Mugisha',
   verification: {
     google: 'dIz5T8N4WLx8VeWF01M2IA1-MU3QmOrj0WWqAX5hcXE',
   },
@@ -51,31 +31,6 @@ export const metadata: Metadata = {
     icon: '/favicon.ico',
     shortcut: '/logo-icon.png',
     apple: '/apple-touch-icon.png',
-  },
-  openGraph: {
-    title: 'DERRICK MUGISHA - Full Stack Software Developer',
-    description:
-      'Explore the portfolio of Derrick Mugisha – Developer, Designer, and Tech Visionary building beautiful digital experiences.',
-    url: 'https://derr1ck.vercel.app',
-    siteName: 'Derrick Mugisha Portfolio',
-    images: [
-      {
-        url: '/images/188050182.png',
-        width: 1200,
-        height: 630,
-        alt: 'Derrick Mugisha Portfolio Preview',
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'DERRICK MUGISHA - Full Stack Software Developer',
-    description:
-      'Explore the portfolio of Derrick Mugisha – Developer, Designer, and Tech Visionary.',
-    images: ['/images/188050182.png'],
-    creator: '@__derr1ck__',
   },
 };
 
@@ -89,40 +44,6 @@ export const viewport: Viewport = {
   ],
 };
 
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Derrick Mugisha',
-  url: 'https://derr1ck.vercel.app',
-  image: 'https://derr1ck.vercel.app/images/188050182.png',
-  sameAs: [
-    'https://github.com/Derrick-MUGISHA',
-    'https://www.linkedin.com/in/derrickmugisha/',
-    'https://x.com/__derr1ck__',
-  ],
-  jobTitle: 'Full Stack Software Developer',
-  worksFor: {
-    '@type': 'Organization',
-    name: 'Freelance',
-  },
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Kigali',
-    addressCountry: 'RW',
-  },
-  knowsAbout: [
-    'React',
-    'Next.js',
-    'TypeScript',
-    'JavaScript',
-    'Python',
-    'Java',
-    'Node.js',
-    'UI/UX Design',
-    'Full Stack Development',
-  ],
-};
-
 export default function RootLayout({
   children,
 }: {
@@ -130,12 +51,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-        />
-      </head>
       <body className={`${inter.className} ${syne.variable} ${caveat.variable}`}>
         <ThemeProvider
           attribute="class"
