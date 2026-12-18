@@ -26,7 +26,7 @@ export default function ResponsiveNav() {
     {
       name: 'LinkedIn',
       icon: 'linkedin',
-      url: 'https://linkedin.com/in/erichirwa',
+      url: 'https://www.linkedin.com/in/derrickmugisha/',
     },
     { name: 'Twitter', icon: 'twitter', url: 'https://twitter.com/erichirwa' },
     {

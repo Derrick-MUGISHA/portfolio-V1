@@ -14,7 +14,7 @@ import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const SOCIALS: { name: string; handle: string; href: string; Icon: IconType; color: string; ink: string }[] = [
   { name: 'GitHub', handle: '@Derrick-MUGISHA', href: 'https://github.com/Derrick-MUGISHA', Icon: SiGithub, color: '#f0f0f0', ink: '#0d1117' },
-  { name: 'LinkedIn', handle: 'Mugisha Derrick', href: 'https://www.linkedin.com/in/mugisha-derrick-479788332', Icon: FaLinkedinIn, color: '#0a66c2', ink: '#ffffff' },
+  { name: 'LinkedIn', handle: 'Mugisha Derrick', href: 'https://www.linkedin.com/in/derrickmugisha/', Icon: FaLinkedinIn, color: '#0a66c2', ink: '#ffffff' },
   { name: 'X', handle: '@__derr1ck__', href: 'https://x.com/__derr1ck__', Icon: SiX, color: '#f0f0f0', ink: '#000000' },
   { name: 'WhatsApp', handle: '+250 793 094 202', href: 'https://wa.me/250793094202', Icon: SiWhatsapp, color: '#25d366', ink: '#06301a' },
   { name: 'Email', handle: 'derrickmugisha169@gmail.com', href: 'mailto:derrickmugisha169@gmail.com', Icon: SiGmail, color: '#ea4335', ink: '#ffffff' },

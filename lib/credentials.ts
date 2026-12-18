@@ -1,0 +1,41 @@
+export const certificates = [
+  {
+    id: 'bigwin', date: 'Jul 2023', title: 'BIGWIN DSP Employment Exams',
+    issuer: 'Ministry of ICT & Innovation, Rwanda',
+    image: 'https://i.postimg.cc/sDhFYncX/0479290133-MD.png',
+    link: 'https://drive.google.com/file/d/1-qEq9EoG8sGKAx1MdpZrQi2Sz73hC26u/view?usp=drive_link',
+    skills: ['Digital skills'],
+    description: 'I earned my digital skills credential through Rwanda’s BIGWIN DSP employment exams.',
+  },
+  {
+    id: 'igire', date: 'Oct 2024', title: 'Software Development Fundamentals',
+    issuer: 'IGIRE Rwanda Organization',
+    image: 'https://i.postimg.cc/gkVp9S67/Derrick-MUGISHA.png',
+    link: 'https://drive.google.com/file/d/1Fc9Cti9rRJ3ql_C4xCQYIfFjJG_SIswl/view?usp=drive_link',
+    skills: ['JavaScript', 'React', 'Node.js', 'Git'],
+    description: 'I practised building web applications with a team, from interface design to working code.',
+  },
+  {
+    id: 'rwd', date: 'Dec 2024', title: 'Responsive Web Design',
+    issuer: 'freeCodeCamp',
+    image: 'https://i.postimg.cc/C56qwhtF/www-freecodecamp-org-certification-MUGISHA-Derrick-responsive-web-design.png',
+    link: 'https://www.freecodecamp.org/certification/MUGISHA__Derrick/responsive-web-design',
+    skills: ['HTML', 'CSS', 'Accessibility'],
+    description: 'I built responsive layouts using semantic HTML, Flexbox and CSS Grid.',
+  },
+  {
+    id: 'js', date: 'Jan 2025', title: 'JavaScript Algorithms and Data Structures',
+    issuer: 'freeCodeCamp',
+    image: 'https://i.postimg.cc/XJsZgNnw/www-freecodecamp-org-certification-MUGISHA-Derrick-javascript-algorithms-and-data-structures-v8.png',
+    link: 'https://www.freecodecamp.org/certification/MUGISHA__Derrick/javascript-algorithms-and-data-structures-v8',
+    skills: ['JavaScript', 'Data structures', 'Algorithms'],
+    description: 'I solved JavaScript challenges using data structures, recursion and functional programming.',
+  },
+  {
+    id: 'sixcode', date: 'Sep 2026', title: 'Certificate of Software Engineering',
+    issuer: 'SixCode Academy', image: '/sixcode-SIX-SE-00227.png',
+    link: 'https://sixcode.africa/verify/227',
+    skills: ['React', 'Next.js', 'Vue', 'Angular', 'Svelte', 'TypeScript', 'JavaScript', 'Node.js'],
+    description: 'On 1 September 2026, I earned the Verified Software Engineer badge with a score of 100% in a live full-stack interview.',
+  },
+];

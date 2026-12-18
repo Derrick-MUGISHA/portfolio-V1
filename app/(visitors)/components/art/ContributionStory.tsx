@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Arrow from '@/app/(visitors)/components/art/Arrow';
@@ -203,7 +203,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
     return { cols, rows: bands * 7, cells };
   }, [days, bands]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const section = root.current;
     const board = grid.current;
     if (!section || !board || !days || !stats || !steps.length) return;
@@ -212,7 +212,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
     const dayEls = Array.from(board.querySelectorAll<HTMLElement>('[data-day]'));
     const palette = () => (document.documentElement.classList.contains('dark') ? DARK : LIGHT);
     let shown = -1; // index of the last filled day
-    let stepIndex = 0;
+    let stepIndex = -1;
 
     const paint = (target: number) => {
       const colors = palette();
@@ -265,41 +265,44 @@ export default function ContributionStory({ username, onFailed }: { username: st
 
     const media = gsap.matchMedia();
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      paint(-1);
+      // Measure the sticky stage in svh so mobile browser chrome cannot
+      // change the scroll distance independently of the calendar.
+      const stage = section.querySelector<HTMLElement>('[data-stage]');
+      if (!stage) return;
+      const fillDistance = () => stage.offsetHeight * FILL_SCREENS;
+      const sync = (self: ScrollTrigger) => {
+        const p = Math.min(1, self.progress / FILL_SHARE);
+        paint(Math.round(p * days.length) - 1);
+      };
       const trigger = ScrollTrigger.create({
         trigger: section,
         start: 'top top',
-        end: () => `+=${window.innerHeight * FILL_SCREENS}`,
-        scrub: true,
-        onUpdate: (self) => {
-          const p = Math.min(1, self.progress / FILL_SHARE);
-          paint(Math.round(p * days.length) - 1);
+        end: () => `+=${fillDistance()}`,
+        onUpdate: sync,
+        onRefresh: sync,
+      });
+      sync(trigger);
+      const sink = gsap.to(stage, {
+        scale: 0.92,
+        opacity: 0.35,
+        ease: 'none',
+        force3D: true,
+        scrollTrigger: {
+          trigger: section,
+          start: () => `top+=${fillDistance()} top`,
+          end: () => `+=${stage.offsetHeight}`,
+          scrub: true,
         },
       });
-      // then the next panel slides over the finished wall: it sinks back a little
-      const stage = section.querySelector<HTMLElement>('[data-stage]');
-      const sink = stage
-        ? gsap.to(stage, {
-            scale: 0.92,
-            opacity: 0.35,
-            ease: 'none',
-            force3D: true,
-            scrollTrigger: {
-              trigger: section,
-              start: () => `top+=${window.innerHeight * FILL_SCREENS} top`,
-              end: () => `+=${window.innerHeight}`,
-              scrub: true,
-            },
-          })
-        : null;
       return () => {
+        paint(-1);
         trigger.kill();
-        sink?.scrollTrigger?.kill();
-        sink?.kill();
-        if (stage) gsap.set(stage, { clearProps: 'transform,opacity' });
+        sink.scrollTrigger?.kill();
+        sink.kill();
+        gsap.set(stage, { clearProps: 'transform,opacity' });
       };
     });
-    media.add('(max-width: 767px), (prefers-reduced-motion: reduce)', () => {
+    media.add('(prefers-reduced-motion: reduce)', () => {
       paint(days.length - 1);
       return () => paint(-1);
     });
@@ -314,7 +317,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
 
   return (
     <div ref={root} className="relative motion-safe:h-[520svh]">
-    <div data-stage className="sticky top-0 h-[100svh] min-h-[560px] w-full origin-top overflow-hidden">
+    <div data-stage className="sticky top-0 h-[100svh] w-full origin-top overflow-hidden">
       {/* the year — the whole screen */}
       <div
         ref={grid}
@@ -363,9 +366,9 @@ export default function ContributionStory({ username, onFailed }: { username: st
       />
 
       {/* story + counter, docked at the bottom */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/95 via-background/75 to-transparent pb-10 pt-28 md:pb-24">
-        <div className="pointer-events-auto mx-auto grid max-w-[1600px] items-end gap-6 px-5 md:grid-cols-12 md:px-[4vw]">
-          <div className="relative min-h-[9.5rem] md:col-span-7">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/95 via-background/75 to-transparent pb-20 pt-16 md:pb-24 md:pt-28">
+        <div className="pointer-events-auto mx-auto grid max-w-[1600px] items-end gap-3 px-5 md:gap-6 md:grid-cols-12 md:px-[4vw]">
+          <div className="relative md:min-h-[9.5rem] md:col-span-7">
             {steps.map((s, i) => (
               <div
                 key={s.kicker}
@@ -392,7 +395,7 @@ export default function ContributionStory({ username, onFailed }: { username: st
             >
               {stats ? fmt(stats.total) : '…'}
             </span>
-            <p className="mt-5 flex flex-wrap items-center gap-x-2 font-mono text-sm text-foreground/70 md:justify-end">
+            <p className="mt-2 flex flex-wrap items-center gap-x-2 font-mono text-xs md:mt-5 md:text-sm text-foreground/70 md:justify-end">
               <span ref={dateLabel}>{days ? fmtDate(days[days.length - 1].date) : ''}</span>
               <span className="text-foreground/30">/</span>
               <span ref={activeLabel}>{stats ? `${stats.active} active days` : ''}</span>

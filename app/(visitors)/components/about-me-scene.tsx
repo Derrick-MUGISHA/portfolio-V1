@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export default function AboutMeScene() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,7 +41,6 @@ export default function AboutMeScene() {
     controls.autoRotateSpeed = 0.5;
 
     // Tech stack logos as 3D text
-    const fontLoader = new THREE.FontLoader();
     const techStack = [
       { text: 'React', color: 0x61dafb, position: [-5, 3, 0] },
       { text: 'Node.js', color: 0x68a063, position: [5, 3, 0] },

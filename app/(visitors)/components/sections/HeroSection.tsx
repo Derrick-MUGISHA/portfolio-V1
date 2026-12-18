@@ -8,7 +8,6 @@ import SpinBadge from '@/app/(visitors)/components/art/SpinBadge';
 import HeroTerminal, { introState, type BuildStep } from '@/app/(visitors)/components/art/HeroTerminal';
 import styles from './hero.module.css';
 import LineMosaic from '@/app/(visitors)/components/art/LineMosaic';
-import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 /** Deterministic pseudo-random in [-1, 1] so animations are stable between runs. */
 const rand = (i: number, k: number) => {
@@ -182,9 +181,13 @@ export default function HeroSection(_props: { onScrollDown?: () => void }) {
         <SpinBadge href="/contact" label="Start a project" />
       </div>
 
-      <footer className={styles.footer} data-build="cta" data-fade>
-        <Link href="/work" className="art-link">Selected work <span className="arrow"><Arrow /></span></Link>
-        <span className={styles.hint} aria-hidden>Move to look · click a tile to open</span>
+      <footer className={styles.footer} data-ready={built} data-build="cta" aria-hidden="true">
+        <span className={styles.prompt}>~/derrick $</span>
+        <code className={styles.command}>
+          <span>render</span>(<em>scene</em>, scroll)
+        </code>
+        <span className={styles.progress} />
+        <span className={styles.percent} />
       </footer>
     </section>
   );

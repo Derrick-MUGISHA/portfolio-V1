@@ -7,19 +7,12 @@ export default function Hero() {
       <div className="relative flex w-full flex-col items-center px-6 pt-10 lg:w-1/2 lg:px-12 bg-[#D9D9D9] text-black border-r-2 border-gray-300">
         <span className="text-center text-2xl font-bold lg:text-3xl bg-[#D9D9D9] rounded-full px-4 py-2 border-2 border-gray-500">
           <TextType
-            text={['Text typing effect', 'for your websites', 'Happy coding!']}
+            text={['Derrick Mugisha', 'Full-stack developer', 'UI/UX designer']}
             typingSpeed={75}
             pauseDuration={1500}
             showCursor
             cursorCharacter="_"
-            texts={[
-              'Welcome to React Bits! Good to see you!',
-              'Build some amazing experiences!',
-            ]}
             deletingSpeed={50}
-            variableSpeedEnabled={false}
-            variableSpeedMin={60}
-            variableSpeedMax={120}
             cursorBlinkDuration={0.5}
           />
         </span>

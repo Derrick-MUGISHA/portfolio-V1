@@ -12,5 +12,6 @@ export interface Repository {
 
 export interface GitHubData {
   username: string;
+  totals: { publicRepos: number; originalRepos: number; stars: number; forks: number };
   repositories: Repository[];
 }

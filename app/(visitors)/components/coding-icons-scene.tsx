@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export default function CodingIconsScene() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ export default function CodingIconsScene() {
     const iconSize = 1.2;
 
     // Define coding languages with colors
-    const languages = [
+    const languages: { name: string; color: number; position: number[]; updateLabel?: () => void }[] = [
       { name: 'JavaScript', color: 0xf7df1e, position: [-5, 3, 0] },
       { name: 'Python', color: 0x3776ab, position: [5, 3, 0] },
       { name: 'React', color: 0x61dafb, position: [-5, 0, 0] },

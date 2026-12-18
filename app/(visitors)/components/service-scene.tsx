@@ -2,7 +2,7 @@
 
 import { useRef, useEffect } from 'react';
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
 export default function ServiceScene() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -61,7 +61,7 @@ export default function ServiceScene() {
       0x563d7c, // Bootstrap purple
     ];
 
-    const orbitingNodes = [];
+    const orbitingNodes: { node: THREE.Mesh; angle: number; radius: number; speed: number; orbitY: number }[] = [];
 
     for (let i = 0; i < 8; i++) {
       // Create orbit
@@ -111,7 +111,7 @@ export default function ServiceScene() {
       opacity: 0.3,
     });
 
-    const lines = [];
+    const lines: { line: THREE.Line; nodeInfo: (typeof orbitingNodes)[number] }[] = [];
 
     for (const nodeInfo of orbitingNodes) {
       const lineGeometry = new THREE.BufferGeometry();
