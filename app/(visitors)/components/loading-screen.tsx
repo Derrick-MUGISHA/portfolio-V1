@@ -10,7 +10,7 @@ import Rule from '@/app/(visitors)/components/art/Rule';
 const STEPS = [
   { cmd: 'whoami', out: 'derrick mugisha · full stack developer & ui/ux designer' },
   { cmd: 'cd ~/portfolio', out: '' },
-  { cmd: 'ls projects/', out: '12 projects · 10 repositories · 5 certificates' },
+  { cmd: 'ls projects/', out: 'projects · GitHub repositories · certificates' },
   { cmd: 'git status --short', out: 'nothing to commit, working tree clean' },
   { cmd: 'npm run open', out: 'ready · live from Kigali, Rwanda' },
 ];

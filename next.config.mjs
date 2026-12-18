@@ -13,9 +13,6 @@ const nextConfig = {
   // Docker builds set BUILD_STANDALONE=1: the output then holds only the files
   // the server needs (see Dockerfile). Vercel and local builds are unchanged.
   output: process.env.BUILD_STANDALONE === '1' ? 'standalone' : undefined,
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com' },

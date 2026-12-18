@@ -197,22 +197,50 @@
 
 /* ── Badge + footer ────────────────────────────────────── */
 .badge { position: absolute; right: 3vw; bottom: 22%; }
-.footer { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; padding-right: 4.5rem; text-transform: uppercase; letter-spacing: .05em; font-size: 1.05rem; }
-.footer > a { font-size: 1.15em; font-weight: 700; }
-.hint { display: none; margin-inline: auto; color: #c5c9d4; font-size: .72em; letter-spacing: .14em; }
-:global(html.has-webgl) .hint { display: inline; }
-@media (hover: none) { :global(html.has-webgl) .hint { display: none; } }
-.footer > button { margin-left: auto; }
-:global(html.has-webgl) .footer > button { margin-left: 0; }
-.scrollLine { display: inline-block; width: 2.5rem; height: 1px; background: currentColor; transform-origin: left; }
-@media (prefers-reduced-motion: no-preference) {
-  .scrollLine { animation: scrollLine 1.8s cubic-bezier(.65, 0, .35, 1) infinite; }
+.footer {
+  display: flex;
+  align-items: center;
+  gap: .8em;
+  font: 500 clamp(.75rem, 1vw, .95rem)/1.6 ui-monospace, monospace;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 5px #000;
 }
-@keyframes scrollLine {
-  0% { transform: scaleX(0); transform-origin: left; }
-  50% { transform: scaleX(1); transform-origin: left; }
-  50.1% { transform-origin: right; }
-  100% { transform: scaleX(0); transform-origin: right; }
+.prompt, .percent { color: var(--highlight); }
+.command {
+  font: inherit;
+  overflow: hidden;
+  width: calc(21ch + 2px);
+  border-right: 2px solid var(--highlight);
+}
+.command span { color: #b8f55a; }
+.command em { color: #ff98cd; font-style: normal; }
+.progress {
+  width: clamp(3rem, 8vw, 9rem);
+  height: 2px;
+  background: #ffffff40;
+}
+.progress::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--highlight);
+  transform-origin: left;
+  transform: scaleX(var(--exit, 0));
+}
+.percent::after {
+  counter-reset: progress calc(var(--exit, 0) * 100);
+  content: counter(progress) '%';
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer[data-ready='true'] .command {
+    animation: typeCommand 1.25s steps(21) .6s backwards, blinkCaret 1s steps(1) infinite;
+  }
+}
+@keyframes typeCommand { from { width: 0; } to { width: calc(21ch + 2px); } }
+@keyframes blinkCaret { 50% { border-color: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .progress, .percent { display: none; }
 }
 
 /* ── WebGL wallpaper takes over ────────────────────────── */
@@ -227,7 +255,9 @@
   .s3 { left: 4%; top: 28%; }
 }
 @media (max-width: 650px) {
-  .hero { padding: 1rem; }
+  .hero { padding: 1rem 1rem 5rem; }
+  .intro { padding-top: 2.5rem; }
+  .medusa { height: 100svh; }
   .header { gap: 1rem; flex-wrap: wrap; }
   .header { border-bottom: 0; height: 4.8rem; }
   .status { display: none; }
@@ -235,15 +265,15 @@
   .navLink { padding: .45em .5em; font-size: .7rem; letter-spacing: 0; }
   .talk { margin-left: auto; padding: .6em 1em; font-size: .8rem; }
   .services { display: none; }
-  .badge { --size: 6.5rem; right: 1rem; }
-  .badge :global(.spin-badge) { --size: 6.5rem; }
-  .footer { padding-right: 3.5rem; gap: .8rem; }
+  .badge { display: none; }
+
+  .prompt { display: none; }
   .s2, .s3 { display: none; }
   .s1 { left: auto; right: 0; top: -2.6em; }
   .sticker { font-size: .72rem; }
   .kicker { font-size: .8rem; letter-spacing: .02em; }
   .stBig { font-size: 1.7em; }
-  .footer { font-size: .9rem; }
+  .footer { font-size: .72rem; }
 }
 
 /* Scroll-out: a black-and-white line drawing of Medusa (after Caravaggio)
@@ -264,7 +294,7 @@
 .medusa > span {
   grid-area: 1 / 1;
   display: block;
-  width: min(88vh, 92vw);
+  width: min(84svh, 86vw);
   aspect-ratio: 1266 / 1300;
   background: center / contain no-repeat url('/images/medusa-lines.webp');
   transform: scale(calc(.82 + var(--e) * .22)) rotate(calc(var(--e) * -8deg));

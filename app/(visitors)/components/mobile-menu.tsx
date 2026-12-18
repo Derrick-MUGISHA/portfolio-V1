@@ -35,7 +35,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
     {
       name: 'LinkedIn',
       icon: <Linkedin className="h-5 w-5" />,
-      url: 'https://www.linkedin.com/in/derrickmugisha',
+      url: 'https://www.linkedin.com/in/derrickmugisha/',
     },
     {
       name: 'Twitter',

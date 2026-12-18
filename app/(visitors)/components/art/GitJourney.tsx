@@ -25,13 +25,24 @@ const LANES: { name: string; color: string; x: number }[] = [
 ];
 
 /** How each timeline entry sits in the graph (same order as timelineEvents). */
-const STORY: { lane: Lane; fork?: Lane; merge?: Lane; message: string; chapter: string }[] = [
-  { lane: 0, message: 'init: first lines of code', chapter: 'it starts here' },
-  { lane: 1, fork: 1, message: 'feat(design): interfaces people enjoy', chapter: 'a new branch' },
-  { lane: 0, merge: 1, message: 'merge design → frontend', chapter: 'branches merge' },
-  { lane: 2, fork: 2, message: 'feat(backend): APIs & databases', chapter: 'going deeper' },
-  { lane: 0, merge: 2, message: 'release: shipping product UI', chapter: 'today' },
-];
+const STORY: { lane: Lane; fork?: Lane; merge?: Lane; message: string; chapter: string }[] = timelineEvents.map((event) => {
+  if (event.credential) {
+    return { lane: 0, message: `cert: ${event.credential.date}`, chapter: 'credential ↗' };
+  }
+  switch (event.title) {
+    case 'UI/UX Designer':
+      return { lane: 1, fork: 1, message: 'feat(design): interfaces', chapter: 'design' };
+    case 'Frontend Developer':
+      return event.company === 'Vidaripay'
+        ? { lane: 0, merge: 2, message: 'release: financial products', chapter: 'product development' }
+        : { lane: 0, merge: 1, message: 'merge design → frontend', chapter: 'frontend' };
+    case 'Backend Developer':
+      return { lane: 2, fork: 2, message: 'feat(backend): APIs', chapter: 'backend' };
+    default:
+      return { lane: 0, message: `work: ${event.company}`, chapter: event.year };
+  }
+});
+
 
 /** Decorative short "commit hash" derived from the entry, stable between renders. */
 function hash(text: string) {
@@ -46,7 +57,10 @@ const DOT_Y = 28; // px from the row top: where curves land and the commit dot s
 function GraphCell({ index, last }: { index: number; last: boolean }) {
   const step = STORY[index];
   const lane = LANES[step.lane];
-  const side = step.fork ?? step.merge;
+  // Credentials can fall between a design/backend role and its merge.
+  const previousBranch = STORY.slice(0, index).reverse().find((item) => item.fork || item.merge);
+  const continuing = step.merge === undefined ? previousBranch?.fork : undefined;
+  const side = step.fork ?? step.merge ?? continuing;
   const sideLane = side !== undefined ? LANES[side] : null;
   const main = LANES[0];
   const first = index === 0;
@@ -81,6 +95,7 @@ function GraphCell({ index, last }: { index: number; last: boolean }) {
       ) : (
         line(main.x, main.color, first ? DOT_Y : 40)
       )}
+      {continuing && sideLane && line(sideLane.x, sideLane.color, 0)}
       {step.fork !== undefined && sideLane && line(sideLane.x, sideLane.color, 40)}
       {/* commit dot (HTML so it stays round) */}
       <span
@@ -162,7 +177,9 @@ function GitJourneyVertical() {
 
                 {step.chapter && (
                   <Annotation color={lane.color} arrow="left" className="mt-4" rotate={i % 2 ? 3 : -4}>
-                    {step.chapter}
+                    {event.credential ? (
+                      <a href={event.credential.link} target="_blank" rel="noopener noreferrer" className="pointer-events-auto underline">{step.chapter}</a>
+                    ) : step.chapter}
                   </Annotation>
                 )}
               </motion.article>
@@ -196,9 +213,9 @@ function GitJourneyVertical() {
 
 /* ── Pinned, scrolls right <- left, on every screen ───────────────────────── */
 
-const MAIN_Y = 96; // lane strip: main lane y
+const MAIN_Y = 76; // lane strip: main lane y
 const SIDE_Y = 34; // branch lane y
-const STRIP_H = 130;
+const STRIP_H = 102;
 
 type Dims = { card: number; gap: number; pad: number; end: number };
 /** Pixel layout for a screen width: desktop keeps 480px cards, a phone gets ~80vw ones. */
@@ -206,15 +223,16 @@ function dimsFor(vw: number): Dims {
   return {
     card: Math.min(480, Math.round(vw * 0.8)),
     gap: Math.round(Math.min(200, Math.max(72, vw * 0.14))),
-    pad: Math.round(Math.min(640, vw * 0.5)), // the history enters from the right
-    end: Math.min(520, Math.round(vw * 0.85)), // closing "next chapter" panel
+    pad: vw < 768 ? Math.round(vw * 0.1) : Math.round(Math.min(640, vw * 0.5)),
+    end: Math.min(520, Math.round(vw * 0.8)), // closing "next chapter" panel
   };
 }
 
 function useDims() {
-  const [dims, setDims] = useState(() => dimsFor(typeof window === 'undefined' ? 1440 : window.innerWidth));
+  const [dims, setDims] = useState(() => dimsFor(1440));
   useEffect(() => {
     let width = window.innerWidth;
+    setDims(dimsFor(width));
     let timer = 0;
     // phones resize the height as the address bar moves: only a new width re-lays the graph
     const onResize = () => {
@@ -246,18 +264,18 @@ function HorizontalGraph({ n, width, dims }: { n: number; width: number; dims: D
   const lastX = x(n - 1);
 
   return (
-    <svg aria-hidden width={width} height={STRIP_H} className="absolute left-0 top-0 overflow-visible">
+    <svg data-history-graph aria-hidden width={width} height={STRIP_H} className="absolute left-0 top-0 overflow-visible">
       {/* main: solid through the history, dashed into the future */}
-      <path data-main d={`M${x(0)} ${MAIN_Y} L${lastX} ${MAIN_Y}`} stroke={LANES[0].color} strokeWidth={4} fill="none" strokeLinecap="round" />
+      <path d={`M${x(0)} ${MAIN_Y} L${lastX} ${MAIN_Y}`} stroke={LANES[0].color} strokeWidth={4} fill="none" strokeLinecap="round" />
       <path d={`M${lastX + 24} ${MAIN_Y} L${width - 40} ${MAIN_Y}`} stroke={`${LANES[0].color}88`} strokeWidth={3} strokeDasharray="10 10" fill="none" />
       {branches.map((b) => {
         const fx = x(b.from);
         const mx = x(b.to);
         const d = `M${fx - 170 * k} ${MAIN_Y} C ${fx - 100 * k} ${MAIN_Y}, ${fx - 110 * k} ${SIDE_Y}, ${fx - 40 * k} ${SIDE_Y} L${mx - 170 * k} ${SIDE_Y} C ${mx - 100 * k} ${SIDE_Y}, ${mx - 110 * k} ${MAIN_Y}, ${mx - 30 * k} ${MAIN_Y}`;
-        return <path key={b.from} data-branch d={d} stroke={LANES[b.lane].color} strokeWidth={4} fill="none" strokeLinecap="round" />;
+        return <path key={b.from} d={d} stroke={LANES[b.lane].color} strokeWidth={4} fill="none" strokeLinecap="round" />;
       })}
       {STORY.slice(0, n).map((step, i) => (
-        <g key={i} data-dot style={{ transformOrigin: `${x(i)}px ${laneY(step.lane)}px` }}>
+        <g key={i}>
           <circle cx={x(i)} cy={laneY(step.lane)} r={16} fill={`${LANES[step.lane].color}33`} />
           <circle cx={x(i)} cy={laneY(step.lane)} r={9} fill="#0b0b0d" stroke={LANES[step.lane].color} strokeWidth={4} />
           {i === n - 1 && <circle cx={x(i)} cy={laneY(step.lane)} r={3.5} fill={LANES[step.lane].color} />}
@@ -284,92 +302,85 @@ function GitJourneyHorizontal() {
     const media = gsap.matchMedia();
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      const distance = () => Math.max(0, rail.scrollWidth - window.innerWidth);
+      const distance = () => Math.max(0, rail.offsetWidth - root.clientWidth);
 
-      // Every lane is "inked" up to a pen that sits at 70% of the screen width,
-      // so the graph is always drawn exactly as far as you have scrolled.
-      const inks = Array.from(rail.querySelectorAll<SVGPathElement>('[data-main], [data-branch]')).map((path) => {
-        const box = path.getBBox();
-        const length = path.getTotalLength();
-        path.style.strokeDasharray = `${length}`;
-        path.style.strokeDashoffset = `${length}`;
-        return { path, length, from: box.x, span: Math.max(1, box.width) };
-      });
-      const ink = () => {
-        const pen = -Number(gsap.getProperty(rail, 'x')) + window.innerWidth * 0.7;
-        inks.forEach(({ path, length, from, span }) => {
-          const t = Math.min(1, Math.max(0, (pen - from) / span));
-          path.style.strokeDashoffset = `${length * (1 - t)}`;
-        });
+      // Draw the entire SVG through one moving edge so branches and dots
+      // always appear together, even when the user reverses direction.
+      const graph = rail.querySelector<SVGSVGElement>('[data-history-graph]');
+      if (!graph) return;
+      const graphWidth = graph.width.baseVal.value;
+      let active = -1;
+      const updateJourney = () => {
+        const offset = -Number(gsap.getProperty(rail, 'x'));
+        const viewport = root.clientWidth;
+        const progress = offset / Math.max(1, graphWidth - viewport);
+        const edge = offset + viewport * (0.72 + 0.28 * progress);
+        graph.style.clipPath = `inset(0 ${Math.max(0, graphWidth - edge)}px 0 0)`;
+
+        const center = viewport / 2 + offset - dims.card / 2;
+        const nearest = Math.round((center - dims.pad) / (dims.card + dims.gap));
+        const i = Math.max(0, Math.min(n - 1, nearest));
+        if (active === i) return;
+        active = i;
+        const event = timelineEvents[i];
+        if (year.current) year.current.textContent = event.year;
+        if (commit.current) commit.current.textContent = `${hash(event.title + event.company + i)} · ${STORY[i].message}`;
       };
 
       const move = gsap.to(rail, {
         x: () => -distance(),
         ease: 'none',
-        onUpdate: ink,
+        onUpdate: updateJourney,
         scrollTrigger: {
           trigger: root,
           start: 'top top',
-          // 1.6× scroll per pixel of travel: the story glides instead of rushing past
-          end: () => `+=${distance() * 1.6}`,
+          end: () => `+=${distance()}`,
           pin: true,
-          scrub: 1,
+          pinSpacing: true,
+          anticipatePin: 1,
+          onRefresh: updateJourney,
+          scrub: true,
           invalidateOnRefresh: true,
         },
       });
 
-      ink();
+      updateJourney();
 
-      // commits: dot pops, card swings up into place
+      // Reveal each card as it enters the viewport.
       rail.querySelectorAll<HTMLElement>('[data-hcard]').forEach((card, i) => {
-        const dot = rail.querySelectorAll('[data-dot]')[i];
         gsap.fromTo(card, { y: 80, rotate: i % 2 ? 4 : -4, opacity: 0 }, {
           y: 0,
           rotate: 0,
           opacity: 1,
           ease: 'power2.out',
-          scrollTrigger: { trigger: card, containerAnimation: move, start: 'left 95%', end: 'left 60%', scrub: 0.5 },
-        });
-        if (dot) {
-          gsap.fromTo(dot, { scale: 0 }, {
-            scale: 1,
-            ease: 'back.out(3)',
-            scrollTrigger: { trigger: card, containerAnimation: move, start: 'left 80%', end: 'left 70%', scrub: 0.3 },
-          });
-        }
-        // HUD shows the commit in focus
-        ScrollTrigger.create({
-          trigger: card,
-          containerAnimation: move,
-          start: 'left 55%',
-          end: 'right 55%',
-          onToggle: (self) => {
-            if (!self.isActive) return;
-            const event = timelineEvents[i];
-            if (year.current) year.current.textContent = event.year;
-            if (commit.current) commit.current.textContent = `${hash(event.title + event.company + i)} · ${STORY[i].message}`;
-          },
+          scrollTrigger: { trigger: card, containerAnimation: move, start: 'left 72%', end: 'left 55%', scrub: true },
         });
       });
+      // Recalculate downstream scroll positions after the pin changes width.
+      const refresh = requestAnimationFrame(() => ScrollTrigger.refresh());
+      return () => {
+        cancelAnimationFrame(refresh);
+        graph.style.removeProperty('clip-path');
+      };
     });
 
     return () => media.revert();
-  }, [dims]);
+  }, [dims, n]);
 
   return (
     <div ref={section} className="relative flex h-svh flex-col justify-center overflow-hidden">
       {/* HUD: stays put while the history slides past */}
-      <div className="pointer-events-none absolute inset-x-0 top-[10vh] z-10 flex items-end justify-between gap-4 px-[6vw] md:top-[12vh]">
-        <p className="min-w-0 font-mono text-xs text-foreground/70 md:text-sm">
+      <div className="pointer-events-none absolute inset-x-0 top-[10svh] z-10 flex items-end justify-between gap-4 px-[6vw] md:top-[12svh]">
+        <p className="min-w-0 font-mono text-[10px] text-foreground/70 md:text-sm">
           <span style={{ color: LANES[0].color }}>~/derrick</span> $ git log --graph --story
-          <span ref={commit} className="mt-1 block text-[#ffd84d]">{hash(timelineEvents[0].title + timelineEvents[0].company + 0)} · {STORY[0].message}</span>
+          <span ref={commit} className="mt-1 block truncate text-[#ffd84d]">{hash(timelineEvents[0].title + timelineEvents[0].company + 0)} · {STORY[0].message}</span>
         </p>
         <span ref={year} className="font-display text-[clamp(3rem,7vw,7rem)] leading-none text-transparent" style={{ WebkitTextStroke: `2px ${LANES[0].color}` }}>
           {timelineEvents[0].year}
         </span>
       </div>
 
-      <div ref={track} className="relative mt-[10vh] will-change-transform" style={{ width }}>
+      <div ref={track} className="relative mt-[10svh] md:mt-[18svh] shrink-0 will-change-transform" style={{ width }}>
         <HorizontalGraph n={n} width={width} dims={dims} />
         <ol className="relative flex items-start" style={{ paddingLeft: dims.pad, gap: dims.gap, paddingTop: STRIP_H + 18 }}>
           {timelineEvents.slice(0, n).map((event, i) => {
@@ -405,7 +416,9 @@ function GitJourneyHorizontal() {
                   ))}
                 </ul>
                 <Annotation color={lane.color} arrow="left" className="mt-4" rotate={i % 2 ? 3 : -4}>
-                  {step.chapter}
+                  {event.credential ? (
+                      <a href={event.credential.link} target="_blank" rel="noopener noreferrer" className="pointer-events-auto underline">{step.chapter}</a>
+                    ) : step.chapter}
                 </Annotation>
               </li>
             );
@@ -422,14 +435,14 @@ function GitJourneyHorizontal() {
   );
 }
 
-/** Every screen gets the pinned horizontal history; reduced motion reads it vertically. */
+/** Use the unpinned list only for reduced motion. */
 export default function GitJourney() {
   return (
     <>
-      <div className="hidden motion-safe:block">
+      <div className="journey-horizontal">
         <GitJourneyHorizontal />
       </div>
-      <div className="container mx-auto max-w-5xl px-4 motion-safe:hidden">
+      <div className="container mx-auto max-w-5xl px-4 journey-vertical">
         <GitJourneyVertical />
       </div>
     </>

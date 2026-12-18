@@ -29,23 +29,53 @@
 .bar :is(a, button) { pointer-events: auto; }
 .bar :is(a, button):focus-visible { outline: 2px solid #faf9f5; outline-offset: 3px; }
 
-.mark { font-size: 2rem; line-height: 1; color: #faf9f5; perspective: 400px; }
-/* DM on the front, the photo on the back; hovering spins it round */
-.flip {
+.mark { font-size: 2rem; line-height: 1; color: #faf9f5; }
+.shred {
   position: relative;
-  display: grid;
-  place-items: center;
+  display: block;
   width: 2.2em;
   height: 1.15em;
-  transform-style: preserve-3d;
-  transition: transform .7s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
 }
-.front, .back { grid-area: 1 / 1; backface-visibility: hidden; }
-.back { display: grid; place-items: center; transform: rotateY(180deg); }
-.back img { width: 1.35em; height: 1.35em; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #faf9f5; }
-.mark:is(:hover, :focus-visible) .flip { transform: rotateY(180deg); }
+.strip, .letters, .portrait {
+  position: absolute;
+  inset: -.25em 0;
+  display: grid;
+  place-items: center;
+}
+.letters, .portrait {
+  inset: 0;
+  /* Slight overlap keeps adjacent strips seamless at fractional pixel sizes. */
+  clip-path: inset(0 calc(90% - var(--left) - .45px) 0 calc(var(--left) - .45px));
+  transform-origin: calc(var(--left) + 5%) 50%;
+  transition: transform .42s cubic-bezier(.2, .85, .3, 1.25), opacity .23s;
+  transition-delay: calc(300ms - var(--delay));
+}
+.portrait::before {
+  content: '';
+  width: 1.35em;
+  height: 1.35em;
+  border-radius: 50%;
+  background: center / cover url('/images/avatar-128.webp');
+  box-shadow: 0 0 0 2px #faf9f5;
+}
+.portrait {
+  opacity: 0;
+  transform: translate(var(--drift), calc(-1 * var(--drop))) rotate(var(--spin)) scaleY(.45);
+  transition-delay: calc(198ms - var(--delay));
+}
+.mark:is(:hover, :focus-visible) .letters {
+  opacity: 0;
+  transform: translate(var(--drift), var(--drop)) rotate(var(--spin)) scaleY(.4);
+  transition-delay: var(--delay);
+}
+.mark:is(:hover, :focus-visible) .portrait {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(110ms + var(--delay));
+}
 @media (prefers-reduced-motion: reduce) {
-  .flip { transition-duration: .01s; }
+  .mark .strip > span { transition: none; transform: none; }
 }
 
 .nav {
@@ -140,13 +170,18 @@
   /* where you are: filled in the page's colour, with its name */
   .dockItem[aria-current='page'] { background: var(--c); color: #111322; }
   .dockItem[aria-current='page'] .dockLabel { max-width: 6rem; opacity: 1; }
+  .dockItem:not([aria-current='page']), .dock[data-folded] .dockItem { gap: 0; }
+  @media (max-width: 390px) {
+    .dockItem { padding: 0; gap: 0; }
+    .dockLabel { display: none; }
+  }
   .dockItem:focus-visible { outline: 2px solid #faf9f5; outline-offset: 2px; }
 
   /* scrolling: everything folds into the icon of the current page */
   .dock[data-folded] .dockItem:not([aria-current='page']) {
     max-width: 0; min-width: 0; padding: 0; margin: 0; opacity: 0; pointer-events: none;
   }
-  .dock[data-folded] .dockItem[aria-current='page'] { padding: 0; min-width: 2.75rem; }
+  .dock[data-folded] .dockItem[aria-current='page'] { padding: 0; width: 2.75rem; }
   .dock[data-folded] .dockLabel { max-width: 0; opacity: 0; }
 }
 @media (max-width: 650px) and (prefers-reduced-motion: reduce) {

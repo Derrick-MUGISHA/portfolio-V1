@@ -14,19 +14,28 @@ interface GitHubRepository {
 }
 
 export async function fetchGitHubData(username: string): Promise<GitHubData> {
-  const response = await fetch(
-    `https://api.github.com/users/${encodeURIComponent(username)}/repos?type=owner&sort=pushed&per_page=100`,
-  );
-  if (!response.ok) {
-    throw new Error(`GitHub repository request failed (${response.status})`);
+  const repos: GitHubRepository[] = [];
+  for (let page = 1; ; page++) {
+    const response = await fetch(
+      `https://api.github.com/users/${encodeURIComponent(username)}/repos?type=owner&sort=full_name&per_page=100&page=${page}`,
+    );
+    if (!response.ok) throw new Error(`GitHub repository request failed (${response.status})`);
+    const batch: GitHubRepository[] = await response.json();
+    repos.push(...batch);
+    if (batch.length < 100) break;
   }
 
-  const repos: GitHubRepository[] = await response.json();
   const projects = repos
     .filter((repo) => !repo.fork && repo.name.toLowerCase() !== username.toLowerCase())
-    .slice(0, 10);
+    .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   return {
     username,
+    totals: {
+      publicRepos: repos.length,
+      originalRepos: projects.length,
+      stars: repos.reduce((sum, repo) => sum + repo.stargazers_count, 0),
+      forks: repos.reduce((sum, repo) => sum + repo.forks_count, 0),
+    },
     repositories: projects.map((repo) => ({
       id: String(repo.id),
       name: repo.name,

@@ -1,17 +1,20 @@
 'use client';
 
 import { useScrollProgress } from '@/hooks/use-scroll-progress';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, useReducedMotion, useTransform, type MotionValue } from 'framer-motion';
 import { IconCloud } from '@/components/ui/icon-cloud';
 import ChapterHeading from '@/app/(visitors)/components/art/ChapterHeading';
-import TechIcon from '@/app/(visitors)/components/art/TechIcon';
+import { useTheme } from 'next-themes';
+import TechIcon, { cloudIcon } from '@/app/(visitors)/components/art/TechIcon';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import { STUDIES } from '@/lib/masterpieces';
 import Rule from '@/app/(visitors)/components/art/Rule';
 import Arrow from '@/app/(visitors)/components/art/Arrow';
+
+import { certificates } from '@/lib/credentials';
 
 const storyImages = [
   {
@@ -50,51 +53,6 @@ const storyImages = [
 ];
 
 // Studies as points in time — grounded in real certifications and programs
-const studies = [
-  {
-    year: '2020',
-    title: 'Responsive Web Design',
-    place: 'freeCodeCamp',
-    description:
-      'The first structured step of the journey: HTML, CSS, and the discipline of building pages that work on every screen. Roughly 300 hours of hands-on work.',
-    image:
-      'https://i.postimg.cc/C56qwhtF/www-freecodecamp-org-certification-MUGISHA-Derrick-responsive-web-design.png',
-  },
-  {
-    year: '2021',
-    title: 'JavaScript Algorithms & Data Structures',
-    place: 'freeCodeCamp',
-    description:
-      'Going deeper than syntax, learning how to think in algorithms, structure data, and solve problems before writing a single line.',
-    image:
-      'https://i.postimg.cc/XJsZgNnw/www-freecodecamp-org-certification-MUGISHA-Derrick-javascript-algorithms-and-data-structures-v8.png',
-  },
-  {
-    year: '2021',
-    title: 'Digital Skills Certificate',
-    place: 'Rwanda Education Board',
-    description:
-      'National recognition of digital competency, the foundation that opened the door to everything that followed.',
-    image: 'https://i.postimg.cc/sDhFYncX/0479290133-MD.png',
-  },
-  {
-    year: '2022',
-    title: 'Web Development Bootcamp',
-    place: 'SheCanCode',
-    description:
-      'Twelve intensive weeks of web development fundamentals: UI/UX design, HTML, CSS, JavaScript, and shipping real projects with a real team.',
-    image: 'https://i.postimg.cc/gkVp9S67/Derrick-MUGISHA.png',
-  },
-  {
-    year: '2025',
-    title: 'Full-Stack Development Intern',
-    place: 'Codveda Technologies',
-    description:
-      'Putting it all together in production: frontend and backend work across diverse projects, APIs, database performance, and robust, user-friendly solutions.',
-    image: 'https://i.postimg.cc/BncDhf9V/internship-offer-letter.png',
-  },
-];
-
 const funFacts = [
   'I once debugged a production issue while on a roller coaster. Talk about debugging under pressure!',
   "My first computer had less processing power than today's smart toasters. It took 5 minutes to load Minesweeper.",
@@ -105,34 +63,34 @@ const funFacts = [
   'I can type at 120 WPM, but only when writing code. Ask me to type normal English and I suddenly forget how keyboards work.',
 ];
 
-// All languages & tools shown in the icon cloud (simpleicons slugs)
+// All languages & tools shown in the icon cloud
 const techs = [
-  { name: 'JavaScript', slug: 'javascript' },
-  { name: 'TypeScript', slug: 'typescript' },
-  { name: 'React', slug: 'react' },
-  { name: 'Next.js', slug: 'nextdotjs' },
-  { name: 'Three.js', slug: 'threedotjs' },
-  { name: 'Tailwind CSS', slug: 'tailwindcss' },
-  { name: 'Framer Motion', slug: 'framer' },
-  { name: 'Redux', slug: 'redux' },
-  { name: 'SASS', slug: 'sass' },
-  { name: 'HTML', slug: 'html5' },
-  { name: 'CSS', slug: 'css' },
-  { name: 'Node.js', slug: 'nodedotjs' },
-  { name: 'Express', slug: 'express' },
-  { name: 'MongoDB', slug: 'mongodb' },
-  { name: 'PostgreSQL', slug: 'postgresql' },
-  { name: 'Firebase', slug: 'firebase' },
-  { name: 'GraphQL', slug: 'graphql' },
-  { name: 'Python', slug: 'python' },
-  { name: 'Java', slug: 'openjdk' },
-  { name: 'Git', slug: 'git' },
-  { name: 'GitHub', slug: 'github' },
-  { name: 'Docker', slug: 'docker' },
-  { name: 'Vercel', slug: 'vercel' },
-  { name: 'Jest', slug: 'jest' },
-  { name: 'Webpack', slug: 'webpack' },
-  { name: 'Figma', slug: 'figma' },
+  { name: 'JavaScript' },
+  { name: 'TypeScript' },
+  { name: 'React' },
+  { name: 'Next.js' },
+  { name: 'Three.js' },
+  { name: 'Tailwind CSS' },
+  { name: 'Framer Motion' },
+  { name: 'Redux' },
+  { name: 'SASS' },
+  { name: 'HTML' },
+  { name: 'CSS' },
+  { name: 'Node.js' },
+  { name: 'Express' },
+  { name: 'MongoDB' },
+  { name: 'PostgreSQL' },
+  { name: 'Firebase' },
+  { name: 'GraphQL' },
+  { name: 'Python' },
+  { name: 'Java' },
+  { name: 'Git' },
+  { name: 'GitHub' },
+  { name: 'Docker' },
+  { name: 'Vercel' },
+  { name: 'Jest' },
+  { name: 'Webpack' },
+  { name: 'Figma' },
 ];
 
 const ORANGE = '#ffa94d';
@@ -178,7 +136,6 @@ function Opening() {
   const artY = useTransform(p, [0, 1], ['10%', '-20%']);
   const artO = useTransform(p, [0, 0.3, 0.7], [0.15, 0.45, 0]);
   const captionO = useTransform(p, [0.6, 0.8], [0, 1]);
-  const photoScale = useTransform(p, [0, 1], [1.25, 1]);
   const wanderer = STUDIES[8];
 
   if (reduce) {
@@ -188,7 +145,7 @@ function Opening() {
           About <span style={{ color: ORANGE }}>me</span>
         </h1>
         <p className="mt-6 max-w-2xl font-art text-xl leading-snug text-foreground/80">
-          Full-stack developer and UI/UX designer in Kigali. I build products people can trust, from the interface down to the server.
+          I’m Derrick Mugisha, a full-stack software engineer and UI/UX designer in Kigali, Rwanda. I earned SixCode Academy’s Verified Software Engineer badge in 2026.
         </p>
       </section>
     );
@@ -208,8 +165,7 @@ function Opening() {
           <motion.img
             src="https://res.cloudinary.com/dvl1iht4u/image/upload/f_auto,q_auto,w_1600,c_limit/v1750875742/IMG_20250622_160124_375_vgbjus.jpg"
             alt="Derrick Mugisha speaking at the VidariPay conference"
-            style={{ scale: photoScale }}
-            className="h-full w-full object-cover grayscale"
+            className="h-full w-full object-contain py-[10svh] grayscale"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/30" />
         </motion.div>
@@ -228,7 +184,7 @@ function Opening() {
         <motion.div style={{ opacity: captionO }} className="absolute inset-x-0 bottom-0 mx-auto grid max-w-[1700px] gap-6 px-4 pb-12 md:grid-cols-12 md:px-8">
           <p className="font-display text-[clamp(2rem,4.5vw,4.4rem)] uppercase leading-[1.12] text-white md:col-span-7">Derrick Mugisha</p>
           <p className="font-art text-lg leading-snug text-white/85 md:col-span-5 md:self-end">
-            Full-stack developer and UI/UX designer in Kigali. I build products people can trust, from the interface down to the server.
+            I’m Derrick Mugisha, a full-stack software engineer and UI/UX designer in Kigali, Rwanda. I earned SixCode Academy’s Verified Software Engineer badge in 2026.
           </p>
         </motion.div>
 
@@ -290,7 +246,7 @@ function Photo({ progress, at, k, src, alt }: { progress: MotionValue<number>; a
   const o = useTransform(progress, span(at - 0.03, at + 0.01), [0, 1]);
   return (
     <motion.figure style={{ x, rotate: r, opacity: o, top: `${k * 12}%` }} className="absolute left-[12%] w-[62%] bg-[#efe7d6] p-2 pb-8 shadow-[0_30px_60px_-20px_rgba(0,0,0,0.9)]">
-      <img src={src} alt={alt} loading="lazy" className="aspect-[4/5] w-full object-cover" />
+      <img src={src} alt={alt} loading="lazy" className="aspect-[4/5] w-full object-contain" />
       <figcaption className="absolute bottom-2 left-3 font-mono text-[9px] uppercase tracking-[0.16em] text-[#3a352c]">{alt}</figcaption>
     </motion.figure>
   );
@@ -350,21 +306,27 @@ function Timeline() {
     return () => window.removeEventListener('resize', measure);
   }, []);
 
-  const cards = studies.map((study, index) => (
-    <article key={`${study.year}-${study.title}`} className="flex w-[min(82vw,440px)] shrink-0 flex-col">
-      <span className="font-display text-[clamp(4rem,8vw,7rem)] leading-[1.1]" style={{ WebkitTextStroke: `2px ${ORANGE}`, color: 'transparent' }}>
-        {study.year}
+  const cards = certificates.map((study, index) => (
+    <article key={`${study.date}-${study.title}`} className="flex w-[min(82vw,440px)] shrink-0 flex-col">
+      <span className="font-display text-[clamp(2.4rem,5vw,4rem)] leading-[1.1]" style={{ WebkitTextStroke: `2px ${ORANGE}`, color: 'transparent' }}>
+        {study.date}
       </span>
       <div className={`mt-4 bg-[#efe7d6] p-2 pb-3 shadow-[0_24px_50px_-24px_rgba(0,0,0,0.9)] ${index % 2 ? 'rotate-[1.5deg]' : '-rotate-[1.5deg]'}`}>
         <div className="relative aspect-[16/10] overflow-hidden bg-white">
-          <img src={study.image} alt={study.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover object-[50%_35%]" />
+          <img src={study.image} alt={study.title} loading="lazy" className="absolute inset-0 h-full w-full object-contain" />
         </div>
       </div>
       <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.24em]" style={{ color: ORANGE }}>
-        {String(index + 1).padStart(2, '0')} · {study.place}
+        {String(index + 1).padStart(2, '0')} · {study.issuer}
       </p>
       <h3 className="mt-2 font-display text-[clamp(1.3rem,2vw,1.9rem)] uppercase leading-[1.22] text-foreground">{study.title}</h3>
       <p className="mt-2 font-art text-base leading-relaxed text-foreground/70">{study.description}</p>
+      {study.link && (
+        <div className="mt-3 flex flex-wrap gap-4 text-sm underline underline-offset-4">
+          <a href={study.image} target="_blank" rel="noopener noreferrer">View certificate</a>
+          <a href={study.link} target="_blank" rel="noopener noreferrer">{study.id === 'sixcode' ? 'Verify SIX-SE-00227' : 'Credential ↗'}</a>
+        </div>
+      )}
     </article>
   ));
 
@@ -399,6 +361,8 @@ function Timeline() {
 }
 
 export default function AboutPage() {
+  const { resolvedTheme } = useTheme();
+  const icons = useMemo(() => techs.map(({ name }) => cloudIcon(name, resolvedTheme !== 'light')), [resolvedTheme]);
   // Picked on the client after mount so server and client HTML always match
   const [funFact, setFunFact] = useState(funFacts[0]);
   useEffect(() => {
@@ -418,7 +382,7 @@ export default function AboutPage() {
           <ChapterHeading index="04" eyebrow="Toolbox" title="Tools of the trade" description="Languages, frameworks and tools I ship with. Drag the sphere to turn it." />
           <div className="grid items-center gap-10 lg:grid-cols-12">
             <div className="relative flex items-center justify-center overflow-hidden lg:col-span-6">
-              <IconCloud images={techs.map((t) => `https://cdn.simpleicons.org/${t.slug}/ffffff`)} />
+              <IconCloud icons={icons} />
             </div>
             <ul className="flex flex-wrap gap-2 lg:col-span-6">
               {techs.map((t, i) => (

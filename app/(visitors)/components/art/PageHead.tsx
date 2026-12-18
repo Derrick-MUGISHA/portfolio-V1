@@ -3,6 +3,7 @@
 import { useScrollProgress } from '@/hooks/use-scroll-progress';
 import Image from 'next/image';
 import Link from 'next/link';
+import { navigateHome } from '@/lib/smooth-scroll';
 import { useRef } from 'react';
 import { motion, useReducedMotion, useTransform } from 'framer-motion';
 import ChapterHeading from './ChapterHeading';
@@ -222,6 +223,7 @@ function SplitHead({ index, eyebrow, title, description, study = 0, meta }: Page
     <section className="relative mx-auto max-w-[1700px] px-4 pb-10 pt-32 md:px-8 md:pt-40">
       <Link
         href="/"
+        onNavigate={navigateHome}
         className="mb-10 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
       >
         <span aria-hidden><Arrow dir="left" /></span> Home <span aria-hidden className="opacity-40">/</span> <span style={{ color }}>{eyebrow}</span>

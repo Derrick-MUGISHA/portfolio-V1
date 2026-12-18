@@ -2,7 +2,8 @@
 
 import { motion, useReducedMotion } from 'framer-motion';
 import { Card, CardContent } from '@/app/(visitors)/components/ui/card';
-import { GraduationCap, Palette, Code2, Server, Layers } from 'lucide-react';
+import { GraduationCap, Palette, Code2, Server, Layers, Award } from 'lucide-react';
+import { certificates } from '@/lib/credentials';
 import type { LucideIcon } from 'lucide-react';
 
 export type TimelineEvent = {
@@ -13,9 +14,10 @@ export type TimelineEvent = {
   technologies: string[];
   highlight: boolean;
   Icon: LucideIcon;
+  credential?: (typeof certificates)[number];
 };
 
-export const timelineEvents: TimelineEvent[] = [
+const roles: TimelineEvent[] = [
   {
     year: '2023',
     title: 'Junior Developer Bootcamp',
@@ -66,7 +68,40 @@ export const timelineEvents: TimelineEvent[] = [
     highlight: true,
     Icon: Layers,
   },
+  {
+    year: '2025',
+    title: 'Full-Stack Development Intern',
+    company: 'Codveda Technologies',
+    description: 'Worked on frontend features, backend APIs and database performance.',
+    technologies: ['React', 'Node.js', 'MongoDB'],
+    highlight: false,
+    Icon: Layers,
+  },
+  {
+    year: '2026',
+    title: 'Software development & mentorship',
+    company: 'IGIRE Rwanda Organization',
+    description: 'Built web projects for IGIRE Rwanda and supported learners as they developed their own applications.',
+    technologies: ['Web development', 'Mentoring'],
+    highlight: true,
+    Icon: Code2,
+  },
 ];
+
+export const timelineEvents: TimelineEvent[] = [
+  ...roles,
+  ...certificates.map((cert) => ({
+    year: cert.date.slice(-4),
+    title: cert.title,
+    company: cert.issuer,
+    description: cert.description,
+    technologies: cert.skills,
+    highlight: true,
+    Icon: Award,
+    credential: cert,
+  })),
+].sort((a, b) => a.year.localeCompare(b.year));
+
 
 export default function Timeline() {
   const prefersReducedMotion = useReducedMotion();

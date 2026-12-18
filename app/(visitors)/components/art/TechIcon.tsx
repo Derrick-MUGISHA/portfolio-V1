@@ -1,6 +1,9 @@
 import type { IconType } from 'react-icons';
 import { RiCodeSSlashLine, RiInvisionFill } from 'react-icons/ri';
 import {
+  SiAngular,
+  SiSvelte,
+  SiVuedotjs,
   SiCss,
   SiDocker,
   SiFirebase,
@@ -38,6 +41,9 @@ import {
  * InVision comes from remixicon and Adobe XD is drawn as its tile.
  */
 const SI: Record<string, { Icon: IconType; color: string }> = {
+  vue: { Icon: SiVuedotjs, color: '#42B883' },
+  angular: { Icon: SiAngular, color: '#DD0031' },
+  svelte: { Icon: SiSvelte, color: '#FF3E00' },
   react: { Icon: SiReact, color: '#61DAFB' },
   'node.js': { Icon: SiNodedotjs, color: '#5FA04E' },
   express: { Icon: SiExpress, color: 'currentColor' },
@@ -67,6 +73,13 @@ const SI: Record<string, { Icon: IconType; color: string }> = {
   vercel: { Icon: SiVercel, color: 'currentColor' },
   jest: { Icon: SiJest, color: '#C21325' },
 };
+
+// Canvas SVGs do not inherit the page's text color.
+export function cloudIcon(name: string, dark: boolean) {
+  const { Icon, color } = SI[name.toLowerCase()];
+  const ink = color === 'currentColor' ? (dark ? '#ffffff' : '#141414') : color;
+  return <Icon key={name} size={100} color={ink} />;
+}
 
 const RI: Record<string, { Icon: IconType; color: string }> = {
   invision: { Icon: RiInvisionFill, color: '#FF3366' },

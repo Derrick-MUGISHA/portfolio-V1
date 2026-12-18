@@ -631,7 +631,16 @@ html.has-webgl img[data-gl][data-gl-ready] {
   outline: none;
 }
 @media (max-width: 650px) {
-  .terminal--docked { display: none; }
+  .terminal--docked {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    flex: none;
+    background: #090b10df;
+    font-size: .72rem;
+  }
+  .terminal--docked .terminal__log { max-height: clamp(3.2rem, 12svh, 7rem); overflow: auto; }
+  .terminal--docked .terminal__input input { font-size: 16px; }
 }
 
 /* Chapter accent text/doodles: deepen the pastel inks on the light theme. */
@@ -653,4 +662,18 @@ html:not(.dark) [data-ink] { filter: brightness(0.62) saturate(1.6); }
 @keyframes rule-wave {
   from { -webkit-mask-position: 0 50%; mask-position: 0 50%; }
   to { -webkit-mask-position: 40px 50%; mask-position: 40px 50%; }
+}
+
+.journey-horizontal { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey-horizontal { display: block; }
+  .journey-vertical { display: none; }
+}
+
+/* Leave room for the fixed navigation above and below short mobile screens. */
+@media (max-height: 740px) {
+  .journey-horizontal [data-hcard] h3 { margin-top: .4rem; font-size: 1.1rem; }
+  .journey-horizontal [data-hcard] p { margin-top: .3rem; font-size: .78rem; line-height: 1.35; }
+  .journey-horizontal [data-hcard] ul { margin-top: .5rem; gap: .25rem; font-size: .68rem; }
+  .journey-horizontal [data-hcard] li { padding-block: .1rem; }
 }

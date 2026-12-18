@@ -56,7 +56,7 @@ export default function GitHubSection({ data, loading }: GitHubSectionProps) {
       )}
 
       {/* the repos panel slides up over the finished contribution wall */}
-      <div className="relative z-20 flex flex-col rounded-t-[2.5rem] bg-background pb-6 pt-24 shadow-[0_-40px_80px_-20px_rgba(0,0,0,0.6)] md:h-[100svh] md:min-h-[640px] md:motion-safe:-mt-[100svh]">
+      <div className={`relative z-20 flex flex-col rounded-t-[2.5rem] bg-background pb-6 pt-24 shadow-[0_-40px_80px_-20px_rgba(0,0,0,0.6)] md:h-[100svh] md:min-h-[640px] ${storyFailed ? '' : 'motion-safe:-mt-[100svh]'}`}>
         <div className="mx-auto flex min-h-0 w-full max-w-[1700px] flex-1 flex-col px-3 md:px-8">
           <div className="mb-4 flex shrink-0 flex-wrap items-end justify-between gap-4 px-1">
             <h3 className="font-display text-[clamp(1.8rem,4vw,3.6rem)] uppercase leading-none text-foreground">
@@ -76,7 +76,7 @@ export default function GitHubSection({ data, loading }: GitHubSectionProps) {
           {loading ? (
             <GitHubSkeleton />
           ) : data?.repositories.length ? (
-            <RepoGallery repos={data.repositories} username={USERNAME} />
+            <RepoGallery repos={data.repositories.slice(0, 10)} username={USERNAME} />
           ) : (
             <p className="px-1 text-foreground/60">Repositories couldn&apos;t load right now. They&apos;re all on GitHub.</p>
           )}

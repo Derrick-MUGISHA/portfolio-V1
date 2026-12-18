@@ -124,12 +124,12 @@ export function IconCloud({ icons, images }: IconCloudProps) {
   }, [icons, images])
 
   // Handle mouse events
-  const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect()
     if (!rect || !canvasRef.current) return
 
-    const x = e.clientX - rect.left
-    const y = e.clientY - rect.top
+    const x = (e.clientX - rect.left) * e.currentTarget.width / rect.width
+    const y = (e.clientY - rect.top) * e.currentTarget.height / rect.height
 
     const ctx = canvasRef.current.getContext("2d")
     if (!ctx) return
@@ -184,11 +184,11 @@ export function IconCloud({ icons, images }: IconCloudProps) {
     setLastMousePos({ x: e.clientX, y: e.clientY })
   }
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = canvasRef.current?.getBoundingClientRect()
     if (rect) {
-      const x = e.clientX - rect.left
-      const y = e.clientY - rect.top
+      const x = (e.clientX - rect.left) * e.currentTarget.width / rect.width
+      const y = (e.clientY - rect.top) * e.currentTarget.height / rect.height
       setMousePos({ x, y })
     }
 
@@ -311,11 +311,12 @@ export function IconCloud({ icons, images }: IconCloudProps) {
       ref={canvasRef}
       width={640}
       height={640}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-      className="rounded-lg max-w-full h-auto"
+      onPointerDown={handleMouseDown}
+      onPointerMove={handleMouseMove}
+      onPointerUp={handleMouseUp}
+      onPointerCancel={handleMouseUp}
+      onPointerLeave={handleMouseUp}
+      className="touch-pan-y rounded-lg max-w-full h-auto"
       aria-label="Interactive 3D Icon Cloud"
       role="img"
     />

@@ -15,92 +15,15 @@ import PageHead from '@/app/(visitors)/components/art/PageHead';
 import { tattoo } from '@/lib/masterpieces';
 import { featuredProjects } from '@/lib/projects';
 
-interface Certificate {
-  id: string;
-  title: string;
-  issuer: string;
-  date: string;
-  image: string;
-  link: string;
-  skills: string[];
-}
+import { certificates } from '@/lib/credentials';
 
+type Certificate = (typeof certificates)[number];
 type Project = (typeof featuredProjects)[number];
 
 type WorkItem =
   | { kind: 'project'; id: string; project: Project }
   | { kind: 'repo'; id: string; repo: Repository }
   | { kind: 'cert'; id: string; cert: Certificate };
-
-const certificates: Certificate[] = [
-  {
-    id: 'cert1',
-    title: 'Web Development',
-    issuer: 'SheCanCode',
-    date: '2022',
-    image: 'https://i.postimg.cc/gkVp9S67/Derrick-MUGISHA.png',
-    link: 'https://drive.google.com/file/d/1Fc9Cti9rRJ3ql_C4xCQYIfFjJG_SIswl/view?usp=drive_link',
-    skills: [
-      'JavaScript',
-      'React',
-      'Node.js',
-      'Express',
-      'MongoDB',
-      'TypeScript',
-      'Tailwind CSS',
-      'Git',
-      'GitHub',
-      'HTML',
-      'CSS',
-    ],
-  },
-  {
-    id: 'cert2',
-    title: 'Digital Skill certificate',
-    issuer: 'Rwanda Eduction Board',
-    date: '2021',
-    image: 'https://i.postimg.cc/sDhFYncX/0479290133-MD.png',
-    link: 'https://drive.google.com/file/d/1-qEq9EoG8sGKAx1MdpZrQi2Sz73hC26u/view?usp=drive_link',
-    skills: ['React', 'Redux', 'React Hooks', 'Context API'],
-  },
-  {
-    id: 'cert3',
-    title: 'freeCodeCamp frontend development',
-    issuer: 'freeCodeCamp',
-    date: '2020',
-    image:
-      'https://i.postimg.cc/C56qwhtF/www-freecodecamp-org-certification-MUGISHA-Derrick-responsive-web-design.png',
-    link: 'https://www.freecodecamp.org/certification/MUGISHA__Derrick/responsive-web-design',
-    skills: ['React', 'Redux', 'JavaScript', 'HTML', 'CSS'],
-  },
-  {
-    id: 'cert4',
-    title: 'javaScript Algorithms and Data Structures',
-    issuer: 'freeCodeCamp',
-    date: '2021',
-    image:
-      'https://i.postimg.cc/XJsZgNnw/www-freecodecamp-org-certification-MUGISHA-Derrick-javascript-algorithms-and-data-structures-v8.png',
-    link: 'https://www.freecodecamp.org/certification/MUGISHA__Derrick/javascript-algorithms-and-data-structures-v8',
-    skills: ['javascript', 'Data Structures', 'Algorithms'],
-  },
-  {
-    id: 'cert5',
-    title: 'Internship',
-    issuer: 'Codveda Technology',
-    date: '2025',
-    image: 'https://i.postimg.cc/BncDhf9V/internship-offer-letter.png',
-    link: 'https://example.com/cert5',
-    skills: [
-      'Frontend',
-      'Backend',
-      'Node.js',
-      'MongoDB',
-      'Express.js',
-      'React',
-      'Redux',
-    ],
-  },
-];
 
 // Round-robin the three sources so the grid feels mixed, not grouped
 function interleave(
@@ -192,10 +115,25 @@ export default function WorkPage() {
           title="The Work"
           description="Products, open-source repositories and certificates in one wall. Open any piece to read all of it."
           study={0}
-          meta={[`${featuredProjects.length} projects`, `${counts.repo || '…'} public repositories`, `${certificates.length} certificates`]}
+          meta={[`${featuredProjects.length} projects`, `${gitHubData?.totals.publicRepos ?? '…'} public repositories`, `${certificates.length} certificates`]}
         />
 
         <div className="mx-auto max-w-[1700px] px-4 md:px-8">
+          <section id="artifacts" className="mb-14 scroll-mt-28 border-y border-border py-8">
+            <h2 className="font-display text-4xl uppercase">Project artifacts</h2>
+            <div className="mt-5 grid gap-4 md:grid-cols-3">
+              {[
+                ['Source code', 'Video search and filtering', 'https://github.com/Derrick-MUGISHA/youtube'],
+                ['Interactive demo', 'Multilingual text to speech', 'https://speech-xgo8.onrender.com'],
+                ['Credential', 'SixCode · SIX-SE-00227', '/sixcode-SIX-SE-00227.png'],
+              ].map(([label, title, href]) => (
+                <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-border p-5 hover:border-current">
+                  <span className="font-mono text-xs uppercase">{label} ↗</span>
+                  <span className="mt-2 block font-art text-xl font-bold">{title}</span>
+                </a>
+              ))}
+            </div>
+          </section>
           {/* filter */}
           <div role="tablist" aria-label="Filter the work" className="mb-10 flex flex-wrap gap-2">
             {FILTERS.map(({ key, label }) => {
@@ -239,7 +177,7 @@ export default function WorkPage() {
                         src={src}
                         alt=""
                         loading="lazy"
-                        className={`${tall ? 'absolute inset-0 h-full w-full object-cover' : 'h-auto w-full'} ${item.kind === 'cert' ? 'object-top' : ''} transition duration-700 group-hover:scale-[1.06] group-hover:brightness-50`}
+                        className={`${tall ? 'absolute inset-0 h-full w-full object-cover' : 'h-auto w-full'} ${item.kind === 'cert' ? '!object-contain' : 'group-hover:scale-[1.06]'} transition duration-700 group-hover:brightness-50`}
                       />
                     </div>
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-3 p-4 text-left opacity-0 transition duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">

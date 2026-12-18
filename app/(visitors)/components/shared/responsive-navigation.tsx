@@ -25,7 +25,7 @@ const socialLinks = [
   {
     name: 'LinkedIn',
     icon: Linkedin,
-    url: 'https://www.linkedin.com/in/mugisha-derrick-479788332',
+    url: 'https://www.linkedin.com/in/derrickmugisha/',
   },
   { name: 'X', icon: Twitter, url: 'https://x.com/__derr1ck__' },
 ];

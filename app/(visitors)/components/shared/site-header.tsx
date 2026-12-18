@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { navigateHome } from '@/lib/smooth-scroll';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { BriefcaseBusiness, House, Layers, Mail, PenLine, UserRound } from 'lucide-react';
 import styles from './site-header.module.css';
 import Arrow from '@/app/(visitors)/components/art/Arrow';
@@ -46,6 +47,7 @@ function MobileDock({ pathname }: { pathname: string }) {
           <Link
             key={href}
             href={href}
+            onNavigate={href === HOME.href ? navigateHome : undefined}
             aria-label={label}
             aria-current={on ? 'page' : undefined}
             className={styles.dockItem}
@@ -79,13 +81,23 @@ export default function SiteHeader() {
   return (
     <>
     <header className={styles.bar} data-scrolled={scrolled ? '' : undefined}>
-      <Link href="/" aria-label="Derrick Mugisha, home" aria-current={pathname === '/' ? 'page' : undefined} className={styles.mark}>
-        {/* hover: the mark spins round and shows the photo on its back */}
-        <span className={styles.flip}>
-          <span className={styles.front}>DM</span>
-          <span className={styles.back}>
-            <img src="/images/avatar-128.webp" alt="" width={64} height={64} decoding="async" />
-          </span>
+      <Link href="/" onNavigate={navigateHome} aria-label="Derrick Mugisha, home" aria-current={pathname === '/' ? 'page' : undefined} className={styles.mark}>
+        <span className={styles.shred} aria-hidden="true">
+          {Array.from({ length: 10 }, (_, i) => {
+            const strip = {
+              '--left': `${i * 10}%`,
+              '--delay': `${i * 22}ms`,
+              '--drift': `${(i - 4.5) * 3}px`,
+              '--drop': `${(i % 2 ? 1 : -1) * (20 + (i * 7) % 18)}px`,
+              '--spin': `${(i % 2 ? 1 : -1) * (16 + i * 2)}deg`,
+            } as CSSProperties;
+            return (
+              <span key={i} className={styles.strip} style={strip}>
+                <span className={styles.letters}>DM</span>
+                <span className={styles.portrait} />
+              </span>
+            );
+          })}
         </span>
       </Link>
       <nav aria-label="Main" className={styles.nav}>

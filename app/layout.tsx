@@ -97,7 +97,7 @@ const jsonLd = {
   image: 'https://derr1ck.vercel.app/images/188050182.png',
   sameAs: [
     'https://github.com/Derrick-MUGISHA',
-    'https://www.linkedin.com/in/mugisha-derrick-479788332',
+    'https://www.linkedin.com/in/derrickmugisha/',
     'https://x.com/__derr1ck__',
   ],
   jobTitle: 'Full Stack Software Developer',

@@ -5,7 +5,6 @@ import dynamic from 'next/dynamic';
 import styles from './components/sections/hero.module.css';
 import { useQuery } from '@tanstack/react-query';
 import { fetchGitHubData } from '@/lib/github';
-import { featuredProjects } from '@/lib/projects';
 import { scrollToTarget } from '@/lib/smooth-scroll';
 import SectionIndex from '@/app/(visitors)/components/art/SectionIndex';
 import ScrollMarquee from '@/app/(visitors)/components/art/ScrollMarquee';
@@ -53,15 +52,15 @@ export default function Homepage() {
     if (approachRef.current) scrollToTarget(approachRef.current);
   }, []);
 
-  const repos = gitHubData?.repositories;
+  const totals = gitHubData?.totals;
   const stats = useMemo<Stat[]>(
     () => [
-      { value: featuredProjects.length, label: 'Projects built' },
-      { value: repos ? repos.length : null, label: 'Public repositories' },
-      { value: repos ? repos.reduce((sum, r) => sum + r.stars, 0) : null, label: 'GitHub stars' },
-      { value: 3, label: 'Disciplines · design, front, back' },
+      { value: totals?.originalRepos ?? null, label: 'Original projects on GitHub' },
+      { value: totals?.publicRepos ?? null, label: 'Public repositories' },
+      { value: totals?.stars ?? null, label: 'GitHub stars' },
+      { value: totals?.forks ?? null, label: 'Forks received' },
     ],
-    [repos],
+    [totals],
   );
 
   return (
