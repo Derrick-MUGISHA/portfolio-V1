@@ -16,7 +16,7 @@ export function pageMetadata(path: string, title: string, description: string, a
       ...(article ? { type: 'article', publishedTime: article.date } : { type: 'website' }),
     },
     twitter: {
-      card: article ? 'summary_large_image' : 'summary',
+      card: 'summary',
       title, description, images, creator: '@__derr1ck__',
     },
   };

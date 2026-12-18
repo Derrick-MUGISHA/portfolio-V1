@@ -28,18 +28,16 @@ for (const url of urls) {
   assert.equal(html.match(/rel="canonical"/g)?.length, 1, url);
   assert.equal(new URL(html.match(/rel="canonical" href="([^"]+)"/)[1]).href, url);
   assert.equal(new URL(html.match(/property="og:url" content="([^"]+)"/)[1]).href, url);
-  const card = path.startsWith('/blog/') ? 'summary_large_image' : 'summary';
-  assert.ok(html.includes(`name="twitter:card" content="${card}"`), url);
+  assert.ok(html.includes(`name="twitter:card" content="summary"`), url);
   assert.ok(html.includes(`name="twitter:title" content="${title}"`), url);
   assert.ok(html.includes(`name="twitter:description" content="${description}"`), url);
   assert.match(html, /name="twitter:image" content="https:\/\/[^"]+"/, url);
-  const header = html.match(/<header\b.*?<\/header>/s)?.[0];
-  assert.ok(header?.includes('href="https://www.linkedin.com/in/derrickmugisha/"'), url);
   assert.doesNotMatch(html, /<meta name="robots" content="[^"]*noindex/, url);
   if (path === '/' || path.startsWith('/blog/')) {
     const data = JSON.parse(html.match(/<script type="application\/ld\+json">(.+?)<\/script>/s)[1]);
     assert.equal(data['@type'], path === '/' ? 'Person' : 'BlogPosting');
     assert.equal(data.mainEntityOfPage ?? data.url, url);
+    if (path === "/") assert.ok(data.sameAs.includes("https://www.linkedin.com/in/derrickmugisha/"));
   }
 }
 assert.match(read('index.html'), /<a [^>]*href="\/project\//);

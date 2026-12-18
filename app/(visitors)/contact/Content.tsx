@@ -94,7 +94,6 @@ export default function ContactPage() {
   const label = 'font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground';
   const lines = [
     { k: 'Email', v: 'derrickmugisha169@gmail.com', href: 'mailto:derrickmugisha169@gmail.com' },
-    { k: 'LinkedIn', v: 'Derrick Mugisha', href: 'https://www.linkedin.com/in/derrickmugisha/' },
     { k: 'WhatsApp', v: '+250 793 094 202', href: 'https://wa.me/250793094202' },
     { k: 'Phone', v: '+250 793 094 202', href: 'tel:+250793094202' },
   ];
