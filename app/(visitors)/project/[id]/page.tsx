@@ -1,8 +1,8 @@
-'use client';
+import { notFound } from 'next/navigation';
+import { pageMetadata } from '@/lib/seo';
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useMemo, use } from 'react';
 import FooterSection from '@/app/(visitors)/components/sections/FooterSection';
 import TechIcon from '@/app/(visitors)/components/art/TechIcon';
 import { featuredProjects } from '@/lib/projects';
@@ -11,29 +11,24 @@ import Arrow from '@/app/(visitors)/components/art/Arrow';
 
 const LIME = '#b8f55a';
 
-export default function ProjectPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
-  const index = useMemo(() => featuredProjects.findIndex((p) => p.id === id), [id]);
-  const project = index >= 0 ? featuredProjects[index] : undefined;
+type Props = { params: Promise<{ id: string }> };
 
-  if (!project) {
-    return (
-      <div className="relative min-h-screen w-full">
-        <main className="mx-auto max-w-3xl px-4 pb-32 pt-40 text-center">
-          <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-muted-foreground">Work · 404</p>
-          <h1 className="mt-6 font-display text-[clamp(2.2rem,6vw,4.5rem)] uppercase leading-[1.15] text-foreground">Project not found</h1>
-          <Link href="/work" className="mt-8 inline-flex rounded-full bg-foreground px-6 py-3 font-art text-sm font-bold uppercase tracking-[0.12em] text-background">
-            See all the work
-          </Link>
-        </main>
-        <FooterSection />
-      </div>
-    );
-  }
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return featuredProjects.map(({ id }) => ({ id }));
+}
+
+export async function generateMetadata({ params }: Props) {
+  const { id } = await params;
+  const project = featuredProjects.find(item => item.id === id) ?? notFound();
+  return pageMetadata(`/project/${id}`, `${project.title} | Derrick Mugisha`, project.description);
+}
+
+export default async function ProjectPage({ params }: Props) {
+  const { id } = await params;
+  const index = featuredProjects.findIndex(item => item.id === id);
+  const project = featuredProjects[index] ?? notFound();
 
   const next = featuredProjects[(index + 1) % featuredProjects.length];
   const no = String(index + 1).padStart(2, '0');

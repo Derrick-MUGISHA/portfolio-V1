@@ -1,39 +1,47 @@
-import type { Metadata } from 'next/types';
 import Homepage from './(visitors)/home-page';
+import { pageMetadata, site, portrait } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Home | Derrick Mugisha',
-  description:
-    'Welcome to the portfolio of Derrick Mugisha, a creative software engineer focused on building beautiful digital solutions.',
-  openGraph: {
-    title: 'DERRICK MUGISHA - Stack Developer & Designer',
-    description:
-      'Creative software engineer building sleek user interfaces and robust backend systems.',
-    url: 'https://derr1ck.vercel.app/',
-    siteName: 'Derrick Mugisha Portfolio',
-    images: [
-      {
-        url: '/images/188050182.png',
-        width: 1200,
-        height: 630,
-        alt: 'Derrick Mugisha OG image',
-      },
-    ],
-    locale: 'en_US',
-    type: 'website',
+export const metadata = pageMetadata(
+  '/',
+  'Derrick Mugisha | Full Stack Developer in Kigali, Rwanda',
+  'Explore web apps, UI/UX design and open source projects by Derrick Mugisha, a full stack developer based in Kigali, Rwanda. Read his articles or discuss a project.',
+);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Derrick Mugisha',
+  url: site.href,
+  image: new URL(portrait, site).href,
+  sameAs: [
+    'https://github.com/Derrick-MUGISHA',
+    'https://www.linkedin.com/in/derrickmugisha/',
+    'https://x.com/__derr1ck__',
+  ],
+  jobTitle: 'Full Stack Software Developer',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Kigali',
+    addressCountry: 'RW',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'DERRICK MUGISHA - Full Stack Developer & Designer',
-    description:
-      'Creative software engineer building sleek user interfaces and robust backend systems.',
-    images: [
-      'https://clone-15su.onrender.com/images/IMG-20231225-WA0019-removebg-preview__1_-removebg-preview.png',
-    ],
-    creator: 'https://x.com/__derr1ck__?t=IwhvURRPQKJQTS4HEbCsHQ&s=09',
-  },
+  knowsAbout: [
+    'React',
+    'Next.js',
+    'TypeScript',
+    'JavaScript',
+    'Python',
+    'Java',
+    'Node.js',
+    'UI/UX Design',
+    'Full Stack Development',
+  ],
 };
 
 export default function Home() {
-  return <Homepage />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <Homepage />
+    </>
+  );
 }

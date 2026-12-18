@@ -37,6 +37,7 @@ COPY . .
 
 # Public Firebase config is compiled into the browser code, so it is needed at
 # build time. These values are public by design; secrets are not passed here.
+ARG SITE_URL
 ARG NEXT_PUBLIC_FIREBASE_API_KEY
 ARG NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
 ARG NEXT_PUBLIC_FIREBASE_PROJECT_ID

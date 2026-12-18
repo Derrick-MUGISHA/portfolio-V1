@@ -6,6 +6,7 @@
 # are passed to the build, the server secrets only to the running container.
 
 x-public-env: &public-env
+  SITE_URL: ${SITE_URL:-https://derr1ck.vercel.app}
   NEXT_PUBLIC_FIREBASE_API_KEY: ${NEXT_PUBLIC_FIREBASE_API_KEY:-}
   NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: ${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:-}
   NEXT_PUBLIC_FIREBASE_PROJECT_ID: ${NEXT_PUBLIC_FIREBASE_PROJECT_ID:-}

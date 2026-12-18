@@ -17,14 +17,14 @@ import HeroSection from '@/app/(visitors)/components/sections/HeroSection';
 const WebGLStage = dynamic(() => import('@/app/(visitors)/components/art/WebGLStage'), { ssr: false });
 
 // ─── Dynamic (below the fold — lazy load for faster initial render) ─────────
-const HorizontalWall = dynamic(() => import('@/app/(visitors)/components/art/HorizontalWall'), { ssr: false });
-const ServicesSection = dynamic(() => import('@/app/(visitors)/components/sections/ServicesSection'), { ssr: false });
+const HorizontalWall = dynamic(() => import('@/app/(visitors)/components/art/HorizontalWall'));
+const ServicesSection = dynamic(() => import('@/app/(visitors)/components/sections/ServicesSection'));
 const JourneySection = dynamic(() => import('@/app/(visitors)/components/sections/JourneySection'), { ssr: false });
 const GitHubSection = dynamic(() => import('@/app/(visitors)/components/sections/GitHubSection'), { ssr: false });
 const SketchWall = dynamic(() => import('@/app/(visitors)/components/art/SketchWall'), { ssr: false });
 const TestimonialsSection = dynamic(() => import('@/app/(visitors)/components/sections/TestimonialsSection'), { ssr: false });
-const ContactCTASection = dynamic(() => import('@/app/(visitors)/components/sections/ContactCTASection'), { ssr: false });
-const FooterSection = dynamic(() => import('@/app/(visitors)/components/sections/FooterSection'), { ssr: false });
+const ContactCTASection = dynamic(() => import('@/app/(visitors)/components/sections/ContactCTASection'));
+const FooterSection = dynamic(() => import('@/app/(visitors)/components/sections/FooterSection'));
 
 // Chapter order shown in the fixed index rail (ids live on the sections below).
 const chapters = [

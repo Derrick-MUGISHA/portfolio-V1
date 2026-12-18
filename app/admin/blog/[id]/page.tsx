@@ -2,7 +2,7 @@
 
 import type React from 'react';
 
-import { useState, useEffect } from 'react';
+import { use, useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { db, storage } from '@/lib/firebase';
 import {
@@ -36,8 +36,8 @@ const RichTextEditor = dynamic(
   { ssr: false },
 );
 
-export default function BlogPostEditor({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default function BlogPostEditor({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const isNewPost = id === 'new';
   const [post, setPost] = useState({
     title: '',

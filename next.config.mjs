@@ -38,8 +38,16 @@ const nextConfig = {
     removeConsole: { exclude: ['error'] },
   },
 
+  async redirects() {
+    return [{ source: '/Home', destination: '/', permanent: true }];
+  },
+
   async headers() {
     return [
+      {
+        source: '/admin/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
       {
         source: '/(.*)',
         headers: [
