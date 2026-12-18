@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { navigateHome } from '@/lib/smooth-scroll';
 import { usePathname } from 'next/navigation';
 import { type CSSProperties, useEffect, useState } from 'react';
 import { BriefcaseBusiness, House, Layers, Mail, PenLine, UserRound } from 'lucide-react';
@@ -46,6 +47,7 @@ function MobileDock({ pathname }: { pathname: string }) {
           <Link
             key={href}
             href={href}
+            onNavigate={href === HOME.href ? navigateHome : undefined}
             aria-label={label}
             aria-current={on ? 'page' : undefined}
             className={styles.dockItem}
@@ -79,7 +81,7 @@ export default function SiteHeader() {
   return (
     <>
     <header className={styles.bar} data-scrolled={scrolled ? '' : undefined}>
-      <Link href="/" aria-label="Derrick Mugisha, home" aria-current={pathname === '/' ? 'page' : undefined} className={styles.mark}>
+      <Link href="/" onNavigate={navigateHome} aria-label="Derrick Mugisha, home" aria-current={pathname === '/' ? 'page' : undefined} className={styles.mark}>
         <span className={styles.shred} aria-hidden="true">
           {Array.from({ length: 10 }, (_, i) => {
             const strip = {
